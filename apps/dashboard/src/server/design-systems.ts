@@ -1,5 +1,5 @@
 import 'server-only';
-import { parseArtifacts, type DesignSystem } from '@ds/tokens';
+import { parseArtifacts, type DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
 import { DEFAULT_TENANT, seedTenants } from '../tenants';
 import { builtInKinds, presets } from './catalog';
 import { createCatalogApi } from './catalog-api';

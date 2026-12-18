@@ -7,7 +7,7 @@
  * workers see the new pointers on their next request (file stamps, or the pointer revision in MongoDB). Exits 1 if any
  * tenant failed.
  */
-import { FsDesignSystemStore } from '@ds/tokens/store';
+import { FsDesignSystemStore } from '@brewflocktechnologies-ui/design-tokens/store';
 import { builtInStoreRoot } from '../src/server/built-in-root';
 import { presets } from '../src/server/catalog';
 import { storageConfig } from '../src/server/config';

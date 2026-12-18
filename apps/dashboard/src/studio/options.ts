@@ -2,7 +2,7 @@
  * Choices the Studio offers, shared by the forms (client) and the server-side
  * validation, so both accept exactly the same values. Pure data.
  */
-import type { Seed } from '@ds/token-compiler';
+import type { Seed } from '@brewflocktechnologies-ui/design-tokens/compile';
 
 /**
  * System font stacks: for the seed wizard's font family, and as the fallback

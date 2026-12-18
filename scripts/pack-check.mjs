@@ -22,7 +22,7 @@ const run = (cmd, args, cwd) =>
   execSync([cmd, ...args.map((a) => `"${a}"`)].join(' '), { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 
 const packages = {
-  '@ds/lit': {
+  '@brewflocktechnologies-ui/lit-components': {
     dir: 'packages/lit',
     entries: ['dist/index.js', 'dist/index.d.ts', 'dist/define.js', 'dist/define.d.ts', 'dist/custom-elements.json'],
   },
@@ -74,7 +74,7 @@ writeFileSync(
       private: true,
       type: 'module',
       dependencies: {
-        '@ds/lit': `file:${tarballs['@ds/lit']}`,
+        '@brewflocktechnologies-ui/lit-components': `file:${tarballs['@brewflocktechnologies-ui/lit-components']}`,
         '@ds/react': `file:${tarballs['@ds/react']}`,
         lit: '^3.3.3',
         react: '^19.3.1',
@@ -91,8 +91,8 @@ run('npm', ['install', '--no-audit', '--no-fund', '--loglevel=error'], app);
 
 writeFileSync(
   join(app, 'smoke.mjs'),
-  `import { DsButton, elements } from '@ds/lit';
-import '@ds/lit/define';
+  `import { DsButton, elements } from '@brewflocktechnologies-ui/lit-components';
+import '@brewflocktechnologies-ui/lit-components/define';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { Button, cn } from '@ds/react';
@@ -113,8 +113,8 @@ for (const [what, ok] of Object.entries(smoke)) check(ok, `node import: ${what}`
 
 writeFileSync(
   join(app, 'consumer.ts'),
-  `import { DsButton, DsChatComposer, type SendDetail } from '@ds/lit';
-import '@ds/lit/define';
+  `import { DsButton, DsChatComposer, type SendDetail } from '@brewflocktechnologies-ui/lit-components';
+import '@brewflocktechnologies-ui/lit-components/define';
 import { Button, Card, Input, cn, type ButtonProps } from '@ds/react';
 import { buttonVariants } from '@ds/react/components/ui/button';
 

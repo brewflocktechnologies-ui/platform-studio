@@ -11,8 +11,8 @@
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PublishBlockedError, type DtcgDocument } from '@ds/token-compiler';
-import { FsDesignSystemStore } from '@ds/tokens/store';
+import { PublishBlockedError, type DtcgDocument } from '@brewflocktechnologies-ui/design-tokens/compile';
+import { FsDesignSystemStore } from '@brewflocktechnologies-ui/design-tokens/store';
 import { builtInStoreRoot } from '../src/server/built-in-root';
 import { presets } from '../src/server/catalog';
 import { storageConfig } from '../src/server/config';

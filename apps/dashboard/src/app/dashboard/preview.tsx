@@ -13,7 +13,7 @@
 import { useMemo, type DetailedHTMLProps, type HTMLAttributes, type ReactNode } from 'react';
 import { DesignSystemProvider } from '@ds/engine/react';
 import { Button, Card, Input } from '@ds/react';
-import { colorModes, type ColorMode, type DesignSystem } from '@ds/tokens';
+import { colorModes, type ColorMode, type DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
 
 type LitElementProps<T = object> = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & T;
 

@@ -18,7 +18,7 @@ import {
   type CanonicalTokenMap,
   type ColorMode,
   type ColorModePreference,
-} from '@ds/tokens';
+} from '@brewflocktechnologies-ui/design-tokens';
 import { assertValidOrigin, isSecureOrLocal } from './origin';
 
 export type Direction = 'ltr' | 'rtl';

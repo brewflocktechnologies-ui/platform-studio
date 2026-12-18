@@ -1,4 +1,4 @@
-import { assertValidSystemId } from '@ds/tokens';
+import { assertValidSystemId } from '@brewflocktechnologies-ui/design-tokens';
 import { fonts } from '../../../../server/design-systems';
 
 /**

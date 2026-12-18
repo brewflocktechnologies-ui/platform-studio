@@ -20,7 +20,7 @@
  * `refresh: true` when the last one was rejected or is about to expire.
  * `undefined` means the visitor isn't signed in: the panel says so.
  */
-import { assertValidSystemId, assertValidVersion } from '@ds/tokens';
+import { assertValidSystemId, assertValidVersion } from '@brewflocktechnologies-ui/design-tokens';
 import { assertTokensShape, cdnBase, configUrl, effectiveDataset, isRecord, pointerUrl, readEmbedConfigLeniently, readWidgetSettingsResponse, tokensUrl } from './config';
 import type * as Launcher from './launcher';
 

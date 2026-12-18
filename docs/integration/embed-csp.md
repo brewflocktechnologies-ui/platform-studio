@@ -1,6 +1,6 @@
 # Host Content Security Policy for the chat embed
 
-What a host page's CSP must allow for the chat embed (`<ds-chat-widget-v1>`), from proposal 001 §3.3. It is derived from the code in `packages/embed` (`config.ts`, `loader.ts`, `fonts.ts`, `widget.ts`, `server.ts`), and the policies below run with zero violations in Chromium, Firefox and WebKit (see [Verification](#verification)).
+What a host page's CSP must allow for the chat embed (`<ds-chat-widget-v1>`). It is derived from the code in `packages/embed` (`config.ts`, `loader.ts`, `fonts.ts`, `widget.ts`, `server.ts`), and the policies below run with zero violations in Chromium, Firefox and WebKit (see [Verification](#verification)).
 
 In the examples, `https://app.example.com` is **our origin**: the platform origin that serves `/embed/v1/`, `/ds/` and `/fonts/`. In production that is the dashboard's `PLATFORM_ORIGIN`. The loader, the chunks, the panel, the design-system files and the web fonts all come from that one origin: `cdnBase` in `packages/embed/src/config.ts` derives everything from the loader's own URL.
 
@@ -102,7 +102,7 @@ Everything under `/embed/`, `/ds/` and `/fonts/` is served with `Access-Control-
 
 ## Verification
 
-**Automated, in Chromium, Firefox and WebKit** (`apps/embed-fixture/e2e/embed.spec.ts`, "web fonts" group, part of `pnpm embed:e2e`):
+**Automated in MVPDS** (its `apps/embed-fixture`, not part of this repository), in Chromium, Firefox and WebKit:
 - The fixture serves `/strict-csp.html` with the allow-list policy above and `/strict-csp-nonce.html` with a per-response nonce on every script and `'strict-dynamic'`. Both come from `hostCsp()` in `apps/embed-fixture/host-csp.ts`, with our origin `http://localhost:5175` in place of `https://app.example.com`. The test checks that the response carries exactly that policy.
 - Each page loads the `fontdemo` system, which ships a web font (Geist, OFL). The test checks that the font is `loaded` in the host document and in the panel, opens the panel, sends a message, and asserts **zero** `securitypolicyviolation` events, no CSP console errors and no page errors.
 - Alongside: the panel runs under its own CSP without violations; `panel.html` is served only under its canonical path, uncached (`no-store`), and always with its CSP; a non-allow-listed origin gets no panel.

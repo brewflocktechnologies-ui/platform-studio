@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Card } from '@ds/react';
-import { parseArtifacts } from '@ds/tokens';
+import { parseArtifacts } from '@brewflocktechnologies-ui/design-tokens';
 import { store } from '../../server/design-systems';
 import { requestSystemId, requestTenant } from '../../server/request';
 import { ModePicker } from './mode-picker';

@@ -13,7 +13,7 @@ import {
   type DesignSystemArtifacts,
   type DesignSystemManifest,
   type DesignSystemStore,
-} from '@ds/tokens';
+} from '@brewflocktechnologies-ui/design-tokens';
 import { isDuplicateKey, openCollections, type Artifact, type DbProvider } from './client';
 
 const toFiles = (artifacts: DesignSystemArtifacts): Artifact[] => artifactNames.map((name) => ({ name, content: artifacts[name] }));

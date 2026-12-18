@@ -8,8 +8,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { canonicalTokenNames, parseArtifacts } from '@ds/tokens';
-import { importSource } from '@ds/token-compiler';
+import { canonicalTokenNames, parseArtifacts } from '@brewflocktechnologies-ui/design-tokens';
+import { importSource } from '@brewflocktechnologies-ui/design-tokens/compile';
 import { importInput } from '../src/server/studio/inputs';
 import { tempStudio } from './helpers';
 

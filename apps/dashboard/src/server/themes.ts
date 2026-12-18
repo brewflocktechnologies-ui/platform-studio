@@ -3,7 +3,7 @@
  * then its variants), each with a few colours per mode. Read from the store, never from a request, and never
  * throws for one broken system: that entry says what is wrong and the rest still list.
  */
-import { colorModes, parseArtifacts, type ColorMode, type DesignSystemStore } from '@ds/tokens';
+import { colorModes, parseArtifacts, type ColorMode, type DesignSystemStore } from '@brewflocktechnologies-ui/design-tokens';
 import type { Tenant, TenantRegistry } from '../tenants';
 
 export interface ThemeColors {

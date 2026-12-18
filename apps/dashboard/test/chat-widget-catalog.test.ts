@@ -4,7 +4,7 @@
  * names a canonical token.
  */
 import { describe, expect, it } from 'vitest';
-import { canonicalTokenNames } from '@ds/tokens';
+import { canonicalTokenNames } from '@brewflocktechnologies-ui/design-tokens';
 import { widgetFieldSpecs } from '../src/app/dashboard/chat-widget-fields';
 import { chatWidgetCatalog, type CatalogRow } from '../src/app/dashboard/chat-widget-catalog';
 import { WIDGET_FIELDS } from '../src/server/studio/widget';

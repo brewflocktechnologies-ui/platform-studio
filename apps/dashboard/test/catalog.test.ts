@@ -6,7 +6,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { generateEmbedSigningKey } from '@ds/embed-auth';
-import { canonicalVersion } from '@ds/tokens';
+import { canonicalVersion } from '@brewflocktechnologies-ui/design-tokens';
 import { createCatalogApi, type CatalogResponse } from '../src/server/catalog-api';
 import { builtInKinds } from '../src/server/catalog';
 import { catalogToken, catalogTokenProblem } from '../src/server/config';

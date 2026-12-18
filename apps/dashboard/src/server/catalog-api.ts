@@ -1,7 +1,7 @@
 /**
  * The all-tenants design-system catalogue: `GET /api/design-systems`.
  *
- * Read server to server by the lab and the Storybooks' dev servers (see packages/platform-client), so
+ * Read server to server by other tools (a Vite dev server, a script), so
  * it sends NO CORS headers and a browser page on another origin cannot read it. It lists customers, so
  * unlike the public `/ds/...` files it needs `Authorization: Bearer <DS_CATALOG_TOKEN>`. With no token
  * configured the endpoint does not exist (404, indistinguishable from any unknown path). The token is
@@ -10,7 +10,7 @@
  * TODO(auth): replace the shared token with admin authentication, like the Studio.
  */
 import { createHash, timingSafeEqual } from 'node:crypto';
-import type { DesignSystemManifest, DesignSystemStore } from '@ds/tokens';
+import type { DesignSystemManifest, DesignSystemStore } from '@brewflocktechnologies-ui/design-tokens';
 import type { Tenant, TenantRegistry } from '../tenants';
 
 export type CatalogKind = 'preset' | 'fixture' | 'tenant' | 'other';

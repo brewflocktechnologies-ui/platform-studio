@@ -24,7 +24,7 @@ A tenant has a default design system (its id is the tenant id, `default` until i
 
 ## Platform catalogue
 
-Published tenants are listed by `GET /api/design-systems` on the dashboard (Bearer `DS_CATALOG_TOKEN`, refused in production). `@ds/platform-client` reads it in Node for the lab and both Storybooks, so the browser never holds the token. See [docs/integration/platform-catalog.md](docs/integration/platform-catalog.md).
+Published tenants are listed by `GET /api/design-systems` on the dashboard (Bearer `DS_CATALOG_TOKEN`, refused in production). Other tools read it server to server ([docs/integration/platform-catalog.md](docs/integration/platform-catalog.md)).
 
 ## Canonical Domains
 - Brand

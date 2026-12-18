@@ -12,7 +12,7 @@
  *   attributes apply (a hand-written snippet keeps working, and no 404 reaches the page's console).
  */
 import { createHash } from 'node:crypto';
-import { assertValidSystemId } from '@ds/tokens';
+import { assertValidSystemId } from '@brewflocktechnologies-ui/design-tokens';
 import { embedAttributes } from '@ds/embed/config';
 import { defaultWidget, storedWidget } from '../studio/widget';
 import { systemWidget } from '../studio/embed-settings';

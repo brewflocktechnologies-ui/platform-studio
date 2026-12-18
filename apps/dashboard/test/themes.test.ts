@@ -5,8 +5,8 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { parseArtifacts, type DesignSystem } from '@ds/tokens';
-import { findSystem } from '@ds/tokens/catalog';
+import { parseArtifacts, type DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
+import { findSystem } from '@brewflocktechnologies-ui/design-tokens/catalog';
 import { listThemes } from '../src/server/themes';
 import { seedInput } from '../src/server/studio/inputs';
 import { tempStudio } from './helpers';

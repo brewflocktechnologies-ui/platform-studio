@@ -7,7 +7,7 @@
  */
 import { useState, type ToggleEvent } from 'react';
 import { cn } from '@ds/react';
-import type { DesignSystem } from '@ds/tokens';
+import type { DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
 import type { ThemeEntry } from '../../../server/themes';
 import { DesignSystemPreview } from '../preview';
 import { Swatch } from '../ui';

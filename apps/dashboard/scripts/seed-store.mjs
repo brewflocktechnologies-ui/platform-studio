@@ -16,7 +16,7 @@ if (!target || (flag && flag !== '--clean')) {
   process.exit(2);
 }
 const storeRoot = resolve(target);
-const builtIn = join(dirname(createRequire(import.meta.url).resolve('@ds/tokens/systems.json')), 'ds');
+const builtIn = join(dirname(createRequire(import.meta.url).resolve('@brewflocktechnologies-ui/design-tokens/systems.json')), 'ds');
 
 if (flag === '--clean') {
   await rm(storeRoot, { recursive: true, force: true });

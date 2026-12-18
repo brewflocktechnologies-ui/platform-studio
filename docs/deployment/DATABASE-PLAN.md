@@ -1,5 +1,7 @@
 # Database plan
 
+> **Update:** a MongoDB implementation of the Studio repository, the design-system store and the font store now exists (`apps/dashboard/src/server/mongo`, enabled with `DS_STORAGE=mongo`). The PostgreSQL plan below was not built; read it as a design option.
+
 Moving the Studio's and the store's state from JSON files on disk to a database. Written from the code on branch `chat-widget-port`. It is a plan: nothing here is implemented, and the open decisions are at the end.
 
 ## 1. Current state (what the database replaces)
@@ -16,7 +18,7 @@ Two storage layers, both filesystem-backed and both behind an interface, so the 
 | `embed/<tenant>.json` | `allowedOrigins`, hashed `keys`, `widget`, `systemWidgets` (the customisation) | mutable, under a per-tenant lock |
 | `locks/<name>.lock` | exclusive locks across processes | transient |
 
-**Design-system store** (`DS_STORE_ROOT`, `packages/tokens/src/store-fs.ts`, interface `DesignSystemStore` in `system.ts`):
+**Design-system store** (`DS_STORE_ROOT`, `store-fs.ts` in the design-tokens package, interface `DesignSystemStore` in `system.ts`):
 
 - `ds/<id>/<version>/` with `tokens.css`, `tokens.json`, `manifest.json` (immutable once published).
 - `ds/<id>/current.json`: the version pointer (rollback moves it).
@@ -36,7 +38,7 @@ Two storage layers, both filesystem-backed and both behind an interface, so the 
 
 **Non-goals (first phase)**
 
-- Replacing the Studio's authentication. Admin auth is a separate item (`ROADMAP.md`, Deferred). The database does not make the Studio safe to expose; §8 explains.
+- Replacing the Studio's authentication. Admin auth is a separate item (deferred). The database does not make the Studio safe to expose; §8 explains.
 - Moving design-system CSS and fonts into the database. Those are binaries or generated files and go to object storage behind the CDN.
 - Multi-region replication.
 
@@ -158,7 +160,7 @@ Notes on the schema:
 - **`jsonb` for documents** means the existing TypeScript types stay the source of truth. Validation still runs in the app (`readWidget`, `tenantProblems`, the sanitiser), not in SQL. Do not duplicate those rules as CHECK constraints.
 - **`current_version` on `design_systems`** replaces `current.json`. The public `/ds/<id>/current.json` is generated from this row, with the same 60 s cache header.
 - **`artifacts` holds pointers.** The CSS, JSON and manifest files are stored in object storage, keyed by `<id>/<version>/<file>`, and the version row records each file's sha256. The public URLs stay as they are.
-- **`audit_log`** is in the schema from day one, because the ROADMAP lists "no audit trail" as a deferred gap. Writing it costs nothing now and fixes a gap later.
+- **`audit_log`** is in the schema from day one, because it was listed as "no audit trail" as a deferred gap. Writing it costs nothing now and fixes a gap later.
 
 ## 5. How the current guarantees map to the database
 

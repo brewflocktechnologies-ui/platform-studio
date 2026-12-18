@@ -1,5 +1,7 @@
 # Architectural Decisions
 
+> **Historical record.** These decisions were made in MVPDS. This repository kept the Studio, `@ds/react`, `@ds/embed`, `@ds/embed-auth` and the React and Next helpers of `@ds/engine`; the tokens, compiler, runtime and Lit components now come from the published `@brewflocktechnologies-ui/design-tokens` and `@brewflocktechnologies-ui/lit-components` packages. References below to `packages/tokens`, `packages/token-compiler`, `packages/lit`, `packages/platform-client`, the lab, the Storybooks, the embed fixture, the conformance suite and the proposal, roadmap and acceptance documents describe code and files that are not in this repository.
+
 ## Why Fluent 2 as Canonical Seed
 
 Fluent 2 provides rich enterprise semantics for:
@@ -31,7 +33,7 @@ Focus MVP on architecture validation, not component library development.
 
 # Proposal 001 ADRs (accepted 2026-11-20)
 
-Source: [proposal 001](docs/proposals/001-lit-and-shadcn-component-libraries.md). Section refs (§) point there.
+Source: proposal 001 (MVPDS, not in this repository). Section refs (§) point there.
 
 ## ADR: Bring your own design system, with generated modes
 
@@ -84,7 +86,7 @@ Versions are stored through a `DesignSystemStore` interface. The filesystem impl
 
 Presets are `default`, `material3`, `fluent2`. Fixture tenants are compiled over every preset as `acme--material3`, `globex--fluent2`, and so on; `platform` is the preset itself. **Deviations from the proposal:** ids carry no `preset:` prefix, because colons are invalid in Windows paths; and `platform` over a preset is the bare preset id (`fluent2`, not `platform--fluent2`), because platform has no overrides. Ids are lowercase letters, digits and dashes (max 64, no Windows reserved names); versions are strict semver.
 
-**Consequences.** The engine takes open ids and loaded maps. Engine entries: `@ds/engine` (framework-free core), `@ds/engine/react`, `@ds/engine/next` (server helpers), `@ds/engine/embed` (shadow-root theming on an inner `.ds-root`). The lab maps its theme and tenant switchers to the compiled id. *As built:* the store vendor is still open; the filesystem implementation serves the dashboard (see [ROADMAP.md](ROADMAP.md)).
+**Consequences.** The engine takes open ids and loaded maps. Engine entries: `@ds/engine` (framework-free core), `@ds/engine/react`, `@ds/engine/next` (server helpers), `@ds/engine/embed` (shadow-root theming on an inner `.ds-root`). The lab maps its theme and tenant switchers to the compiled id. *As built:* the store vendor is still open; the filesystem implementation serves the dashboard (see ROADMAP.md (MVPDS)).
 
 ## ADR: Canonical versioning with derive-or-fallback
 

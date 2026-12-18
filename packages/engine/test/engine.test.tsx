@@ -1,8 +1,8 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { DesignSystem } from '@ds/tokens';
-import { builtInSystems, findSystem, presetTokens } from '@ds/tokens/catalog';
-import { colorModeInitScript, resolveTokens, resolveTokensDetailed, toCssVariables } from '../src';
+import type { DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
+import { builtInSystems, findSystem, presetTokens } from '@brewflocktechnologies-ui/design-tokens/catalog';
+import { colorModeInitScript, resolveTokens, resolveTokensDetailed, toCssVariables } from '@brewflocktechnologies-ui/design-tokens/runtime';
 import {
   ColorModeProvider,
   DesignSystemProvider as Provider,
@@ -10,7 +10,7 @@ import {
   useDesignSystem,
   type DesignSystemProviderProps,
 } from '../src/react';
-import { adoptStyles, applyEmbedTokens, embedDeclarations, embedStyleText } from '../src/embed';
+import { adoptStyles, applyEmbedTokens, embedDeclarations, embedStyleText } from '@brewflocktechnologies-ui/design-tokens/runtime/embed';
 import { SYSTEM_COOKIE, documentAttributes, modeFromCookie, serializeModeCookie, serializeSystemCookie, systemFromCookie, systemModeScript, tokensStylesheetHref } from '../src/next';
 
 /**

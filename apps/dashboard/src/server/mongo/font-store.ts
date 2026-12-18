@@ -5,7 +5,7 @@
  */
 import { createHash } from 'node:crypto';
 import { Binary } from 'mongodb';
-import { assertValidSystemId } from '@ds/tokens';
+import { assertValidSystemId } from '@brewflocktechnologies-ui/design-tokens';
 import { FONT_QUOTA, FontQuotaError, woff2Problem, type FontStore } from '../studio/fonts';
 import { openCollections, type DbProvider } from './client';
 

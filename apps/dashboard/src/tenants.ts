@@ -20,7 +20,7 @@
  * the default tenant, never to another tenant; the Studio never falls back
  * (see `findTenantByHost`).
  */
-import { assertValidSystemId, presetList, variantSystemId } from '@ds/tokens';
+import { assertValidSystemId, presetList, variantSystemId } from '@brewflocktechnologies-ui/design-tokens';
 
 export interface Tenant {
   /** Stable id; also the id of the design system the Studio publishes for this tenant. */

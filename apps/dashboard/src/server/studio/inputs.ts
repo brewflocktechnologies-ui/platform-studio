@@ -3,8 +3,8 @@
  * `CompileInput`, so the Studio, publish and the recompile CLI compile exactly
  * the same thing from the same record.
  */
-import { colorModes } from '@ds/tokens';
-import { importSource, type CompileInput, type ImportInput, type ModeValues, type Seed, type TokenMapping } from '@ds/token-compiler';
+import { colorModes } from '@brewflocktechnologies-ui/design-tokens';
+import { importSource, type CompileInput, type ImportInput, type ModeValues, type Seed, type TokenMapping } from '@brewflocktechnologies-ui/design-tokens/compile';
 import { variantName, type Tenant } from '../../tenants';
 import { canonicalNames } from '../catalog';
 import { fontFamilyValue, manifestFont } from './fonts';

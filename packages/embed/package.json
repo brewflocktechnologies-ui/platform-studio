@@ -19,9 +19,8 @@
   },
   "dependencies": {
     "@ds/engine": "workspace:*",
-    "@ds/lit": "workspace:*",
-    "@ds/tokens": "workspace:*",
-    "lit": "3.3.3"
+    "lit": "3.3.3",
+    "@brewflocktechnologies-ui/design-tokens": "0.1.0"
   },
   "devDependencies": {
     "@size-limit/preset-small-lib": "14.3.0",
@@ -30,6 +29,7 @@
     "size-limit": "14.3.0",
     "typescript": "^5.7.2",
     "vite": "^6.0.7",
-    "vitest": "3.2.7"
+    "vitest": "3.2.7",
+    "@brewflocktechnologies-ui/lit-components": "0.2.0"
   }
 }

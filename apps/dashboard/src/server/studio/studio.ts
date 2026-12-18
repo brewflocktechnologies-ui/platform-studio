@@ -8,8 +8,8 @@
  * paths, the gate (through the compiler's own `publish`), existing versions.
  */
 import { createHash } from 'node:crypto';
-import { parseArtifacts, variantSystemId, type ColorMode, type DesignSystem, type DesignSystemStore } from '@ds/tokens';
-import { compileDesignSystem, publish, type CompileResult } from '@ds/token-compiler';
+import { parseArtifacts, variantSystemId, type ColorMode, type DesignSystem, type DesignSystemStore } from '@brewflocktechnologies-ui/design-tokens';
+import { compileDesignSystem, publish, type CompileResult } from '@brewflocktechnologies-ui/design-tokens/compile';
 import { DEFAULT_TENANT, isVariantOf, tenantProblems, variantProblem, type Tenant, type TenantRegistry } from '../../tenants';
 import type { FontStackId } from '../../studio/options';
 import { canonicalNames } from '../catalog';

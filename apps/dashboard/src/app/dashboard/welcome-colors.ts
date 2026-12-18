@@ -4,8 +4,8 @@
  * refuses a design system's.
  */
 import { welcomeColors, type EmbedChat } from '@ds/embed/config';
-import { colorModes, contrastRatio, type ColorMode, type DesignSystem } from '@ds/tokens';
-import presetData from '@ds/tokens/sources/welcome-color-presets.json';
+import { colorModes, contrastRatio, type ColorMode, type DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
+import presetData from '@brewflocktechnologies-ui/design-tokens/sources/welcome-color-presets.json';
 
 /** WCAG AA for text, the minimum the contrast gate asks of `color.foreground.on-brand` on the brand colours. */
 export const WELCOME_MIN_CONTRAST = 4.5;

@@ -1,4 +1,4 @@
-import { assertValidVersion, type DesignSystemStore } from '@ds/tokens';
+import { assertValidVersion, type DesignSystemStore } from '@brewflocktechnologies-ui/design-tokens';
 
 export interface PublishedSystem {
   /** The design system to render: the requested one, or the fallback when it has no usable version. */

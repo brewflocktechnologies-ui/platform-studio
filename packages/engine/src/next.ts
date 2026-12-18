@@ -8,8 +8,8 @@
  * `suppressHydrationWarning` is required: for `system`, `systemModeScript()` sets
  * data-ds-mode / color-scheme before React hydrates.
  */
-import { MODE_ATTRIBUTE, SYSTEM_ATTRIBUTE, assertValidSystemId, assertValidVersion, type ColorMode, type ColorModePreference } from '@ds/tokens';
-import { isColorModePreference } from './core';
+import { MODE_ATTRIBUTE, SYSTEM_ATTRIBUTE, assertValidSystemId, assertValidVersion, type ColorMode, type ColorModePreference } from '@brewflocktechnologies-ui/design-tokens';
+import { isColorModePreference } from '@brewflocktechnologies-ui/design-tokens/runtime';
 
 /** Cookie holding the user's mode preference (light, dark or system). */
 export const MODE_COOKIE = 'ds-mode';

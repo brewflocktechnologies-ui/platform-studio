@@ -18,7 +18,7 @@ import {
   type ColorModeMeta,
   type ColorModePreference,
   type DesignSystem,
-} from '@ds/tokens';
+} from '@brewflocktechnologies-ui/design-tokens';
 import {
   applySelection,
   applyTokens,
@@ -28,7 +28,7 @@ import {
   resolveTokens,
   watchSystemMode,
   writeSelection,
-} from './core';
+} from '@brewflocktechnologies-ui/design-tokens/runtime';
 import { serializeModeCookie } from './next';
 
 export interface DesignSystemContextValue {

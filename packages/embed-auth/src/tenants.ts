@@ -7,7 +7,7 @@
  * rotate its secret without downtime.
  */
 import { isValidOrigin, type OriginOptions } from '@ds/embed/origin';
-import { assertValidSystemId } from '@ds/tokens';
+import { assertValidSystemId } from '@brewflocktechnologies-ui/design-tokens';
 
 export interface TenantKey {
   /** Identifies the key for rotation and audit logs (never the secret). */

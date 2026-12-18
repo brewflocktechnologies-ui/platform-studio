@@ -88,18 +88,18 @@ Prerequisites: React 19, Tailwind 4 and a shadcn-style `components.json` with th
 
 ## Quality levels: Core and Adopted
 
-From proposal 001 §4 and the shadcn strategy ADR in `DECISIONS.md`.
+From the shadcn strategy ADR in `DECISIONS.md`.
 
 | | **Core** (`@ds/*` items) | **Adopted** (any other shadcn / registry block) |
 |---|---|---|
-| Source | Forked and owned by the platform; one implementation per runtime (`@ds/react`, mirrored by `@ds/lit`) | Pulled from shadcn or another registry (`-b base` for Base UI variants), kept close to upstream |
+| Source | Forked and owned by the platform; one implementation per runtime (`@ds/react`, mirrored by `@brewflocktechnologies-ui/lit-components`) | Pulled from shadcn or another registry (`-b base` for Base UI variants), kept close to upstream |
 | Styling | Canonical utilities only (`bg-brand`, `text-foreground-1`, `h-control`) | Through the bridge (`bg-primary`, `border-border`, `rounded-lg`) |
-| Arbitrary values, `/opacity` colours, palette classes | **Errors** (conformance tests in `packages/conformance`) | Warnings |
+| Arbitrary values, `/opacity` colours, palette classes | **Errors** (conformance tests in MVPDS) | Warnings |
 | Radix imports | Errors | **Errors** too (§10.3: Base UI only) |
 | Behaviour | Explicit hover / pressed tokens, control heights, success / warning, two-tone focus ring | Upstream behaviour |
 | Updates | `shadcn add @ds/<item> --overwrite`; diffs stay small because teams don't edit core | `shadcn diff` against upstream |
 
-A block is **promoted to Core** when it matters to the product: it is ported to canonical utilities and the missing vocabulary, added to `@ds/react` (and `@ds/lit` when the embed needs it), registered in `packages/conformance`, and published as a new `@ds/<item>`.
+A block is **promoted to Core** when it matters to the product: it is ported to canonical utilities and the missing vocabulary, added to `@ds/react` (and `@brewflocktechnologies-ui/lit-components` when the embed needs it), registered in `packages/conformance`, and published as a new `@ds/<item>`.
 
 ## Verification
 

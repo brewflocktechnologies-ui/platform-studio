@@ -101,4 +101,4 @@ These rules apply to every item: keep the architecture as it is; add no configs;
 4. **P0-1 with P2-4,** on their own track: authentication is a product decision, covering identity provider, roles and admin host.
 5. **Phase 3** at any point, one small change at a time.
 
-After each phase, update the baselines in `docs/regression/CHECKLIST.md` for the tests added.
+After each phase, run `pnpm test` and `pnpm dashboard:e2e`.

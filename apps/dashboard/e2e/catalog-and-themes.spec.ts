@@ -1,45 +1,57 @@
 /**
  * Newly onboarded tenants reach the other apps: the all-tenants catalogue (`GET /api/design-systems`) that the
- * lab's and Storybook's dev servers read through @ds/platform-client, and the admin themes gallery
+ * other tools read, and the admin themes gallery
  * (`/dashboard/themes`). The real dashboard on `next start` with the temp store from playwright.config.ts.
  */
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
-import { fetchCatalog, resolvePlatformConfig } from '@ds/platform-client';
+import { expect, test, type APIRequestContext } from '@playwright/test';
 import { E2E_CATALOG_TOKEN, E2E_PLATFORM_ORIGIN, E2E_PORT } from '../playwright.config';
 import { host, onboard, publish, submit, tokensOf } from './studio-helpers';
 
 const CATALOG_URL = `${E2E_PLATFORM_ORIGIN}/api/design-systems`;
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
-const config = () => resolvePlatformConfig({ DS_PLATFORM_URL: E2E_PLATFORM_ORIGIN, DS_CATALOG_TOKEN: E2E_CATALOG_TOKEN });
 const authorized = { Authorization: `Bearer ${E2E_CATALOG_TOKEN}` };
+
+interface CatalogSystem {
+  id: string;
+  label: string;
+  version: string;
+  kind: string;
+  tenant?: { id: string; name: string; host: string };
+  assets: { 'tokens.css': string; 'tokens.json': string; 'manifest.json': string };
+}
+/** The platform's raw catalogue (`GET /api/design-systems`), read with the token as any other reader would. */
+async function listCatalog(request: APIRequestContext): Promise<CatalogSystem[]> {
+  const response = await request.get(CATALOG_URL, { headers: authorized });
+  expect(response.status()).toBe(200);
+  return ((await response.json()) as { systems: CatalogSystem[] }).systems;
+}
 
 test.describe.configure({ mode: 'serial', timeout: 90_000 });
 test.use({ colorScheme: 'light' });
 
 test.describe('catalogue and themes gallery', () => {
-  test('a tenant published in the Studio appears in the catalogue, and the files pass the client\'s own checks', async ({ page }) => {
+  test('a tenant published in the Studio appears in the catalogue, and its files are the ones published', async ({ page, request }) => {
     await onboard(page, 'catalogco', 'Catalog Co');
     // Registered but not published: it renders a built-in, so it is not a tenant system yet.
-    expect((await fetchCatalog(config())).systems.map((s) => s.id)).not.toContain('catalogco');
+    expect((await listCatalog(request)).map((s) => s.id)).not.toContain('catalogco');
 
     await page.goto(`${host('catalogco')}/dashboard`);
     await submit(page, 'Brand basics', 'Use these basics', 'Draft generated from your brand basics.');
     await publish(page, '1.0.0');
 
-    const catalog = await fetchCatalog(config());
-    expect(catalog.error).toBeUndefined();
-    expect(catalog.status).toBe('ok');
-    expect(catalog.warnings).toEqual([]);
-    const system = catalog.systems.find((s) => s.id === 'catalogco')!;
+    const systems = await listCatalog(request);
+    const system = systems.find((s) => s.id === 'catalogco')!;
     expect(system).toMatchObject({ label: 'Catalog Co', version: '1.0.0', kind: 'tenant', tenant: { id: 'catalogco', name: 'Catalog Co', host: 'catalogco.localhost' } });
-    // What the client loaded is exactly what the platform published.
+    // What a reader of the catalogue loads is exactly what the platform published.
     const published = tokensOf('catalogco', '1.0.0');
-    expect(system.system.tokens.light['color.brand.background']).toBe(published.light['color.brand.background']);
-    expect(system.system.tokens.dark['color.surface.canvas']).toBe(published.dark['color.surface.canvas']);
-    expect(catalog.css).toContain('[data-ds-system="catalogco"][data-ds-mode="dark"]');
-    // The built-in preset is the apps' own, so the catalogue's tenant list does not repeat them.
-    expect(catalog.systems.some((s) => ['default'].includes(s.id))).toBe(false);
+    const tokens = (await (await request.get(`${E2E_PLATFORM_ORIGIN}${system.assets['tokens.json']}`)).json()) as typeof published;
+    expect(tokens.light['color.brand.background']).toBe(published.light['color.brand.background']);
+    expect(tokens.dark['color.surface.canvas']).toBe(published.dark['color.surface.canvas']);
+    const css = await (await request.get(`${E2E_PLATFORM_ORIGIN}${system.assets['tokens.css']}`)).text();
+    expect(css).toContain('[data-ds-system="catalogco"][data-ds-mode="dark"]');
+    // The built-in preset is the apps' own, so the catalogue does not list it as a tenant system.
+    expect(systems.filter((s) => s.kind === 'tenant').some((s) => s.id === 'default')).toBe(false);
   });
 
   test('the raw catalogue needs the token, is never cached, and sends no CORS headers', async ({ page, request }) => {

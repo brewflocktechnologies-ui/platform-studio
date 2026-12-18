@@ -1,6 +1,6 @@
 import { Card } from '@ds/react';
-import { canonicalTokens, colorModes, parseArtifacts, presetList, type ColorMode } from '@ds/tokens';
-import type { CompileReport, Issue } from '@ds/token-compiler';
+import { canonicalTokens, colorModes, parseArtifacts, presetList, type ColorMode } from '@brewflocktechnologies-ui/design-tokens';
+import type { CompileReport, Issue } from '@brewflocktechnologies-ui/design-tokens/compile';
 import { notFound, redirect } from 'next/navigation';
 import { isVariantOf, seedTenants, variantName, type Tenant } from '../../tenants';
 import { presets } from '../../server/catalog';

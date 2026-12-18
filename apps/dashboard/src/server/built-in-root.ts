@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 
 /** The built-in design systems compiled by @ds/tokens (`dist/ds`): the store used when DS_STORE_ROOT is unset. */
 export function builtInStoreRoot(): string {
-  return join(dirname(require.resolve('@ds/tokens/systems.json')), 'ds');
+  return join(dirname(require.resolve('@brewflocktechnologies-ui/design-tokens/systems.json')), 'ds');
 }
 
 /** The embed build (`packages/embed/dist/embed`: `v1/loader.js`, `v1/panel.html`, `v1/assets/*`). */
