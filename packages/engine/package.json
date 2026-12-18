@@ -3,13 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Token engine: selects a design system and colour mode at runtime (core, React, server and embed entries).",
+  "description": "React bindings and Next server helpers for the design-tokens runtime (the framework-free runtime is in @brewflocktechnologies-ui/design-tokens/runtime).",
   "exports": {
-    ".": "./src/index.ts",
     "./react": "./src/react.tsx",
-    "./next": "./src/next.ts",
-    "./embed": "./src/embed.ts",
-    "./init-script": "./src/initScript.ts"
+    "./next": "./src/next.ts"
   },
   "scripts": {
     "test": "vitest run",

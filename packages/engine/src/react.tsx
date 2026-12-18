@@ -28,7 +28,7 @@ import {
   resolveTokens,
   watchSystemMode,
   writeSelection,
-} from './core';
+} from '@brewflocktechnologies-ui/design-tokens/runtime';
 import { serializeModeCookie } from './next';
 
 export interface DesignSystemContextValue {
