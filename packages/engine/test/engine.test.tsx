@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { DesignSystem } from '@ds/tokens';
-import { builtInSystems, findSystem, presetTokens } from '@ds/tokens/catalog';
+import type { DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
+import { builtInSystems, findSystem, presetTokens } from '@brewflocktechnologies-ui/design-tokens/catalog';
 import { colorModeInitScript, resolveTokens, resolveTokensDetailed, toCssVariables } from '../src';
 import {
   ColorModeProvider,

@@ -7,8 +7,8 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { assertValidSystemId as fromRoot, assertValidVersion as versionFromRoot } from '@ds/tokens';
-import { assertValidSystemId, assertValidVersion } from '@ds/tokens/ids';
+import { assertValidSystemId as fromRoot, assertValidVersion as versionFromRoot } from '@brewflocktechnologies-ui/design-tokens';
+import { assertValidSystemId, assertValidVersion } from '@brewflocktechnologies-ui/design-tokens/ids';
 
 const packageDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 

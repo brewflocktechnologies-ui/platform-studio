@@ -1,7 +1,7 @@
 import 'server-only';
 import { cookies, headers } from 'next/headers';
 import { MODE_COOKIE, SYSTEM_COOKIE, modeFromCookie, systemFromCookie } from '@ds/engine/next';
-import type { ColorModePreference } from '@ds/tokens';
+import type { ColorModePreference } from '@brewflocktechnologies-ui/design-tokens';
 import type { Tenant } from '../tenants';
 import { tenantRegistry } from './design-systems';
 

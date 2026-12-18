@@ -13,7 +13,7 @@
  * panel. The platform tenant renders `default` and is never embeddable.
  */
 import { isAllowedOriginFormat, type EmbedTenant, type EmbedTenantRegistry } from '@ds/embed-auth';
-import { presetList } from '@ds/tokens';
+import { presetList } from '@brewflocktechnologies-ui/design-tokens';
 import type { Tenant, TenantRegistry } from '../../tenants';
 import type { EmbedSettings, StudioRepository } from '../studio/repository';
 

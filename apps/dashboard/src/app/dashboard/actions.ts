@@ -11,8 +11,8 @@
  */
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import type { DesignSystem } from '@ds/tokens';
-import { PublishBlockedError } from '@ds/token-compiler';
+import type { DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
+import { PublishBlockedError } from '@brewflocktechnologies-ui/design-tokens/compile';
 import type { Tenant } from '../../tenants';
 import { embedSettings, publishedSystem, studio, tenantRegistry } from '../../server/design-systems';
 import { welcomeContrastProblem } from './welcome-colors';

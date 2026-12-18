@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { DesignSystem } from '@ds/tokens';
-import { findSystem } from '@ds/tokens/catalog';
+import type { DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
+import { findSystem } from '@brewflocktechnologies-ui/design-tokens/catalog';
 import { catalogTenants, injectPlatformStyle, platformCss, selectedSystem, tenantOfCatalogSystem, tenantToolbar } from '../src/browser';
 import type { PlatformSystem } from '../src/catalog';
 

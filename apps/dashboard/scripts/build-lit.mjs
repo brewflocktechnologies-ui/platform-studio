@@ -5,14 +5,14 @@
  * esbuild lowers them for target es2022 (as the lab and embed builds do).
  */
 import { build } from 'esbuild';
-import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 await build({
-  entryPoints: [createRequire(import.meta.url).resolve('@ds/lit/define')],
+  // The package exports `./define` for `import` only, so resolve it as ESM (createRequire would refuse it).
+  entryPoints: [fileURLToPath(import.meta.resolve('@brewflocktechnologies-ui/lit-components/define'))],
   outfile: join(app, 'public', 'vendor', 'ds-lit.js'),
   bundle: true,
   format: 'esm',

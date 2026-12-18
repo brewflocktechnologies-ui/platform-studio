@@ -18,7 +18,7 @@ import {
   type ColorModeMeta,
   type ColorModePreference,
   type DesignSystem,
-} from '@ds/tokens';
+} from '@brewflocktechnologies-ui/design-tokens';
 import {
   applySelection,
   applyTokens,

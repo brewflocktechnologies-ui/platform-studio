@@ -5,8 +5,8 @@
  * (token values, documents) are still sanitized again by the compiler.
  */
 import { readWidget, type EmbedWidget } from '@ds/embed/config';
-import { assertValidVersion, colorModes, presetList, type ColorMode } from '@ds/tokens';
-import { inputLimits, sanitizeValue, type DtcgDocument, type ImportInput, type ResolverDocument, type Seed } from '@ds/token-compiler';
+import { assertValidVersion, colorModes, presetList, type ColorMode } from '@brewflocktechnologies-ui/design-tokens';
+import { inputLimits, sanitizeValue, type DtcgDocument, type ImportInput, type ResolverDocument, type Seed } from '@brewflocktechnologies-ui/design-tokens/compile';
 import { normalizeHost, tenantProblems, variantProblem, type Tenant } from '../../tenants';
 import { cornerOptions, densityOptions, fontStacks, isOption, type FontStackId } from '../../studio/options';
 import { canonicalNames } from '../catalog';

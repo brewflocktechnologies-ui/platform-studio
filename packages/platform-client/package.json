@@ -17,7 +17,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@ds/tokens": "workspace:*"
+    "@brewflocktechnologies-ui/design-tokens": "0.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

@@ -9,7 +9,7 @@
  * `StudioRepository`; `FsStudioRepository` (fs-repository.ts) is the first implementation.
  */
 import type { EmbedWidget } from '@ds/embed/config';
-import type { CompileInput, ImportInput, ModeValues, TokenMapping } from '@ds/token-compiler';
+import type { CompileInput, ImportInput, ModeValues, TokenMapping } from '@brewflocktechnologies-ui/design-tokens/compile';
 import type { Tenant, TenantRecord } from '../../tenants';
 import type { FontStackId } from '../../studio/options';
 

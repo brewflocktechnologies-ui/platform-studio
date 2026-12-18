@@ -10,7 +10,7 @@
  * TODO(auth): replace the shared token with admin authentication, like the Studio.
  */
 import { createHash, timingSafeEqual } from 'node:crypto';
-import type { DesignSystemManifest, DesignSystemStore } from '@ds/tokens';
+import type { DesignSystemManifest, DesignSystemStore } from '@brewflocktechnologies-ui/design-tokens';
 import type { Tenant, TenantRegistry } from '../tenants';
 
 export type CatalogKind = 'preset' | 'fixture' | 'tenant' | 'other';

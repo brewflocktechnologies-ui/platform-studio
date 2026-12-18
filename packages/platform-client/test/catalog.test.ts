@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { type DesignSystem } from '@ds/tokens';
-import { findSystem } from '@ds/tokens/catalog';
+import { type DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
+import { findSystem } from '@brewflocktechnologies-ui/design-tokens/catalog';
 import { cssProblem, fetchCatalog } from '../src/catalog';
 import { config, entry, platform, TOKEN, tenantFiles } from './helpers';
 

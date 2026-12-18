@@ -3,7 +3,7 @@
  * `virtual:ds-platform-catalog` module. Bundled by Vite for the browser; do not import the package root
  * from browser code (it reads files).
  */
-import { fontFaceRule } from '@ds/tokens';
+import { fontFaceRule } from '@brewflocktechnologies-ui/design-tokens';
 import { pickDefaultSystem, type PlatformCatalog, type PlatformSystem } from './catalog.ts';
 
 const STYLE_ATTRIBUTE = 'data-ds-platform';

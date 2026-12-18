@@ -15,7 +15,7 @@
  */
 import { readdir, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { artifactNames, assertValidSystemId, assertValidVersion, type DesignSystemArtifacts } from '@ds/tokens';
+import { artifactNames, assertValidSystemId, assertValidVersion, type DesignSystemArtifacts } from '@brewflocktechnologies-ui/design-tokens';
 import { builtInStoreRoot } from '../src/server/built-in-root';
 import { mongoConfig, MongoDesignSystemStore, MongoStudioRepository, sharedDb } from '../src/server/mongo';
 import { asEmbedSettings, emptyEmbedSettings, type StudioDraft, type VersionRecord } from '../src/server/studio/repository';

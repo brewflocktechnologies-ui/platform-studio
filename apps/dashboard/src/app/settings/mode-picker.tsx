@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@ds/react';
-import { colorModeList } from '@ds/tokens';
+import { colorModeList } from '@brewflocktechnologies-ui/design-tokens';
 import { useColorMode } from '../color-mode';
 
 /** Light / Dark / System. Switching restyles the page in place: no reload, no new request. */

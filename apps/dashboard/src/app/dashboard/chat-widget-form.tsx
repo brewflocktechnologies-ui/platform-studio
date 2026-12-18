@@ -22,7 +22,7 @@ import {
   type EmbedWidget,
 } from '@ds/embed/config';
 import { widgetFieldSpecs, type FieldSpec } from './chat-widget-fields';
-import { colorModes, type ColorMode, type DesignSystem } from '@ds/tokens';
+import { colorModes, type ColorMode, type DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
 import { resetWidgetAction, saveWidgetAction } from './actions';
 import { SystemField } from './system-context';
 import { chatWidgetCatalog, type CatalogRow, type CatalogSection } from './chat-widget-catalog';

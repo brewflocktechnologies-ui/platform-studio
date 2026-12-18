@@ -6,7 +6,7 @@
 import { randomUUID } from 'node:crypto';
 import { MongoClient, type Db } from 'mongodb';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { artifactNames, type DesignSystemArtifacts } from '@ds/tokens';
+import { artifactNames, type DesignSystemArtifacts } from '@brewflocktechnologies-ui/design-tokens';
 import { presets } from '../src/server/catalog';
 import { MongoDesignSystemStore, MongoFontStore, MongoStudioRepository } from '../src/server/mongo';
 import { FONT_QUOTA, FontQuotaError } from '../src/server/studio/fonts';

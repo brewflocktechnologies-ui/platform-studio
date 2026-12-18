@@ -3,7 +3,7 @@
  * publishes minor (default) or major bumps; the recompile on a canonical minor
  * publishes patch bumps.
  */
-import { assertValidVersion } from '@ds/tokens';
+import { assertValidVersion } from '@brewflocktechnologies-ui/design-tokens';
 
 export const publishBumps = ['minor', 'major'] as const;
 export type PublishBump = (typeof publishBumps)[number];

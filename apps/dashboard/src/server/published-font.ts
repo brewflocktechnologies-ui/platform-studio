@@ -1,5 +1,5 @@
 import 'server-only';
-import { fontFaceRule, parseArtifacts } from '@ds/tokens';
+import { fontFaceRule, parseArtifacts } from '@brewflocktechnologies-ui/design-tokens';
 import type { PublishedSystem } from './published';
 import { store } from './storage';
 

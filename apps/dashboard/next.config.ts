@@ -10,13 +10,13 @@ const buildOutput = (path: string) => (process.env.VERCEL ? relative(here, path)
 
 const nextConfig: NextConfig = {
   // Workspace packages export TypeScript source.
-  transpilePackages: ['@ds/embed', '@ds/embed-auth', '@ds/engine', '@ds/react', '@ds/token-compiler', '@ds/tokens'],
+  transpilePackages: ['@ds/embed', '@ds/embed-auth', '@brewflocktechnologies-ui/design-tokens/runtime', '@ds/react', '@brewflocktechnologies-ui/design-tokens/compile', '@brewflocktechnologies-ui/design-tokens'],
   // Workspace packages live outside this app: trace and bundle from the monorepo root.
   outputFileTracingRoot: workspaceRoot,
   turbopack: { root: workspaceRoot },
   // Read from disk at request time, so file tracing cannot find them: the built-in token store and the embed build.
   outputFileTracingIncludes: {
-    '/**': ['../../packages/tokens/dist/ds/**/*', '../../packages/embed/dist/embed/**/*', './demo-data/**/*'],
+    '/**': ['./node_modules/@brewflocktechnologies-ui/design-tokens/dist/ds/**/*', '../../packages/embed/dist/embed/**/*', './demo-data/**/*'],
   },
   env: {
     DS_BUILTIN_STORE_ROOT: buildOutput(builtInStoreRoot()),

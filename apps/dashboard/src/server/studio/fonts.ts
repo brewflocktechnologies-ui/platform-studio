@@ -14,7 +14,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { assertValidSystemId, type DesignSystemFont } from '@ds/tokens';
+import { assertValidSystemId, type DesignSystemFont } from '@brewflocktechnologies-ui/design-tokens';
 import { fontStacks } from '../../studio/options';
 import type { FontRef } from './repository';
 

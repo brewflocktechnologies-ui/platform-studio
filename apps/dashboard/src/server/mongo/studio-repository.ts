@@ -15,7 +15,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { assertValidSystemId, assertValidVersion } from '@ds/tokens';
+import { assertValidSystemId, assertValidVersion } from '@brewflocktechnologies-ui/design-tokens';
 import { normalizeTenant, tenantProblems, withSystem, type Tenant, type TenantRecord } from '../../tenants';
 import { asEmbedSettings, emptyEmbedSettings, LockTimeoutError, type EmbedSettings, type StudioDraft, type StudioRepository, type VersionRecord } from '../studio/repository';
 import { isDuplicateKey, openCollections, type DbProvider } from './client';

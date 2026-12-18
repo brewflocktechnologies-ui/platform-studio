@@ -8,13 +8,13 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { DesignSystem } from '@ds/tokens';
-import { findSystem } from '@ds/tokens/catalog';
-import { artifactsFor, assembleSystem, baseLayer, modeRecord } from '@ds/tokens/compile';
+import type { DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
+import { findSystem } from '@brewflocktechnologies-ui/design-tokens/catalog';
+import { artifactsFor, assembleSystem, baseLayer, modeRecord } from '@brewflocktechnologies-ui/design-tokens/compile';
 import { fetchCatalog } from '../src/catalog';
 import { config, entry } from './helpers';
 
-const dist = join(dirname(createRequire(import.meta.url).resolve('@ds/tokens/systems.json')), 'ds');
+const dist = join(dirname(createRequire(import.meta.url).resolve('@brewflocktechnologies-ui/design-tokens/systems.json')), 'ds');
 const ids = readdirSync(dist, { withFileTypes: true })
   .filter((e) => e.isDirectory())
   .map((e) => e.name);

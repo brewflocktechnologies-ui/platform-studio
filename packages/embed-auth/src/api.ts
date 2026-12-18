@@ -42,7 +42,7 @@
  * are `no-store`. Errors name a code only; `log` gets fixed codes and
  * registry ids, never caller input, tokens or secrets.
  */
-import { assertValidSystemId } from '@ds/tokens';
+import { assertValidSystemId } from '@brewflocktechnologies-ui/design-tokens';
 import { embedJwks, type EmbedKeySet } from './keys';
 import { TokenBucketLimiter, type RateLimiter } from './rate-limit';
 import { matchTenantSecret } from './secrets';

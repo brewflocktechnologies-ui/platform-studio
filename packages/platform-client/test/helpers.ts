@@ -1,5 +1,5 @@
-import { cssVarName, canonicalTokenNames, colorModes, type DesignSystem } from '@ds/tokens';
-import { findSystem } from '@ds/tokens/catalog';
+import { cssVarName, canonicalTokenNames, colorModes, type DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
+import { findSystem } from '@brewflocktechnologies-ui/design-tokens/catalog';
 import { resolvePlatformConfig, type PlatformConfig } from '../src/config';
 
 export const TOKEN = 't'.repeat(40);

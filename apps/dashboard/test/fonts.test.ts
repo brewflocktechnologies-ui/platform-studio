@@ -2,8 +2,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { designSystemFontProblem } from '@ds/tokens';
-import { sanitizeValue } from '@ds/token-compiler';
+import { designSystemFontProblem } from '@brewflocktechnologies-ui/design-tokens';
+import { sanitizeValue } from '@brewflocktechnologies-ui/design-tokens/compile';
 import {
   draftFontFaceCss,
   FONT_QUOTA,

@@ -21,7 +21,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, readFile, rename, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { assertValidSystemId, assertValidVersion } from '@ds/tokens';
+import { assertValidSystemId, assertValidVersion } from '@brewflocktechnologies-ui/design-tokens';
 import { normalizeTenant, tenantProblems, withSystem, type Tenant, type TenantRecord } from '../../tenants';
 import { asEmbedSettings, emptyEmbedSettings, LockTimeoutError, type EmbedSettings, type StudioDraft, type StudioRepository, type VersionRecord } from './repository';
 

@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FsDesignSystemStore } from '@ds/tokens/store';
+import { FsDesignSystemStore } from '@brewflocktechnologies-ui/design-tokens/store';
 import { presets } from '../src/server/catalog';
 import { FsFontStore } from '../src/server/studio/fonts';
 import { FsStudioRepository } from '../src/server/studio/fs-repository';

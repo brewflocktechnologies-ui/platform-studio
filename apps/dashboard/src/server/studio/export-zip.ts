@@ -5,7 +5,7 @@
  * written anywhere; what the Studio stores is the converted documents, whose `$description`s record where every value
  * came from.
  */
-import { archiveLimits, converterById, detectConverter, exportReader, defaultPair, listSchemes, pairAdvice, type SchemeSummary, type ArchiveLimits, type ExportReader } from '@ds/token-compiler/converters';
+import { archiveLimits, converterById, detectConverter, exportReader, defaultPair, listSchemes, pairAdvice, type SchemeSummary, type ArchiveLimits, type ExportReader } from '@brewflocktechnologies-ui/design-tokens/compile/converters';
 
 /** Tighter than the library's defaults: a real export is under 200 KB; the Server Action body limit is 3 MB. */
 export const EXPORT_ZIP_LIMITS: ArchiveLimits = { ...archiveLimits, zipBytes: 2 * 1024 * 1024, entries: 500, entryBytes: 1024 * 1024 };

@@ -14,7 +14,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { assertValidSystemId } from '@ds/tokens/ids';
+import { assertValidSystemId } from '@brewflocktechnologies-ui/design-tokens/ids';
 
 export const CONFIG_FILE_NAME = 'design-platform.config.json';
 export const DEFAULT_PLATFORM_URL = 'http://localhost:3000';

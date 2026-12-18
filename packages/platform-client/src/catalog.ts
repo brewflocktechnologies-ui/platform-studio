@@ -15,9 +15,9 @@
  * Plain Node loads this file as is (a Vite config imports it): relative imports carry their `.ts` extension, and
  * the only runtime imports from @ds/tokens are its two self-contained modules (`ids`, `canonical`).
  */
-import { colorModes } from '@ds/tokens/canonical';
-import { assertValidSystemId, assertValidVersion } from '@ds/tokens/ids';
-import type { DesignSystem, DesignSystemManifest } from '@ds/tokens';
+import { colorModes } from '@brewflocktechnologies-ui/design-tokens/canonical';
+import { assertValidSystemId, assertValidVersion } from '@brewflocktechnologies-ui/design-tokens/ids';
+import type { DesignSystem, DesignSystemManifest } from '@brewflocktechnologies-ui/design-tokens';
 import type { PlatformConfig, PlatformScope } from './config.ts';
 
 export type CatalogKind = 'preset' | 'fixture' | 'tenant' | 'other';

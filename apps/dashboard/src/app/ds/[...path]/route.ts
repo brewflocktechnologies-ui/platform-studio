@@ -1,4 +1,4 @@
-import { artifactNames, assertValidSystemId, assertValidVersion, type ArtifactName } from '@ds/tokens';
+import { artifactNames, assertValidSystemId, assertValidVersion, type ArtifactName } from '@brewflocktechnologies-ui/design-tokens';
 import { CURRENT_TTL_SECONDS, store } from '../../../server/design-systems';
 
 /**

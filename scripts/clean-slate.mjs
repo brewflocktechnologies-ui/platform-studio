@@ -113,11 +113,7 @@ if (process.argv.includes('--outputs')) {
   const dirs = [
     '.turbo',
     'test-results',
-    'packages/tokens/dist',
-    'packages/tokens/build',
-    'packages/tokens/.build.lock',
     'packages/embed/dist',
-    'packages/lit/dist',
     'packages/react/dist',
     'packages/react/public/r',
     'apps/dashboard/.next',
@@ -125,7 +121,6 @@ if (process.argv.includes('--outputs')) {
     'apps/dashboard/public/vendor',
     'apps/embed-fixture/generated',
     'apps/storybook/storybook-static',
-    'packages/lit/storybook-static',
   ];
   for (const base of ['packages', 'apps']) {
     for (const pkg of readdirSync(join(repo, base), { withFileTypes: true }).filter((d) => d.isDirectory())) {

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { canonicalVersion, parseArtifacts } from '@ds/tokens';
-import { PublishBlockedError } from '@ds/token-compiler';
+import { canonicalVersion, parseArtifacts } from '@brewflocktechnologies-ui/design-tokens';
+import { PublishBlockedError } from '@brewflocktechnologies-ui/design-tokens/compile';
 import { importInput, mappingChoices, seedInput, sourcePaths, templateInput } from '../src/server/studio/inputs';
 import { StudioError } from '../src/server/studio/studio';
 import { figmaDark, figmaLight, figmaMapping, fixture, initech, tempStudio, woff2Bytes } from './helpers';

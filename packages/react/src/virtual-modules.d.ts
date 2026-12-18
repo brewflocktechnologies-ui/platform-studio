@@ -4,7 +4,7 @@
  * `@ds/platform-client`. Empty when the platform is not configured.
  */
 declare module 'virtual:ds-platform-catalog' {
-  import type { DesignSystem } from '@ds/tokens';
+  import type { DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
   const catalog: { systems: { id: string; label: string; tenant?: { id: string; name: string }; system: DesignSystem }[] };
   export default catalog;
 }

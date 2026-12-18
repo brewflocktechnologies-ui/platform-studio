@@ -7,8 +7,8 @@
  * instance; caches stay coherent through the file stamps checked on every read.
  */
 import { join } from 'node:path';
-import { assertValidSystemId, type DesignSystemStore } from '@ds/tokens';
-import { FsDesignSystemStore } from '@ds/tokens/store';
+import { assertValidSystemId, type DesignSystemStore } from '@brewflocktechnologies-ui/design-tokens';
+import { FsDesignSystemStore } from '@brewflocktechnologies-ui/design-tokens/store';
 import { createTenantRegistry, seedTenants } from '../tenants';
 import { storageConfig, studioEnabled } from './config';
 import { embedAllowsLocalhost } from './embed/config';

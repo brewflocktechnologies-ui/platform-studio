@@ -7,8 +7,8 @@
  * twice publishes nothing new. Each system is handled under its Studio lock, so a
  * publish or rollback cannot interleave.
  */
-import { canonicalVersion, parseArtifacts, type DesignSystem, type DesignSystemStore } from '@ds/tokens';
-import { publish, PublishBlockedError } from '@ds/token-compiler';
+import { canonicalVersion, parseArtifacts, type DesignSystem, type DesignSystemStore } from '@brewflocktechnologies-ui/design-tokens';
+import { publish, PublishBlockedError } from '@brewflocktechnologies-ui/design-tokens/compile';
 import { isVariantOf, type Tenant, type TenantRegistry } from '../../tenants';
 import { compileInputFor } from './inputs';
 import type { StudioRepository } from './repository';

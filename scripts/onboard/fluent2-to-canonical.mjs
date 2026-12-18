@@ -16,8 +16,13 @@
  */
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { runCli } from '../../packages/token-compiler/src/converters/cli.ts';
+// The package exports the converters but not their CLI, so load `cli.js` from the installed package's dist (a gap to close in design-tokens).
+import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join as joinPath } from 'node:path';
+const installed = createRequire(import.meta.url).resolve.paths('@brewflocktechnologies-ui/design-tokens').map((d) => joinPath(d, '@brewflocktechnologies-ui', 'design-tokens')).find(existsSync);
+const { runCli } = await import(pathToFileURL(joinPath(installed, 'dist', 'compile', 'converters', 'cli.js')).href);
 
-export { convertFluent2 as convert, mappingTableFluent2 as mappingTable, signOff } from '../../packages/token-compiler/src/converters/index.ts';
+export { convertFluent2 as convert, mappingTableFluent2 as mappingTable, signOff } from '@brewflocktechnologies-ui/design-tokens/compile/converters';
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) process.exit(runCli(process.argv.slice(2), 'fluent2', 'fluent2-to-canonical.mjs'));

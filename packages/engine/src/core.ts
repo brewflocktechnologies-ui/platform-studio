@@ -17,7 +17,7 @@ import {
   type ColorModePreference,
   type DesignSystem,
   type TokenOrigin,
-} from '@ds/tokens';
+} from '@brewflocktechnologies-ui/design-tokens';
 
 export interface ResolvedTokenRow {
   name: string;

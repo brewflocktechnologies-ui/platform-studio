@@ -3,7 +3,7 @@
  * locks, fonts, recompile), the catalogue's `default` flag, the themes gallery and the embed registry.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { parseArtifacts } from '@ds/tokens';
+import { parseArtifacts } from '@brewflocktechnologies-ui/design-tokens';
 import { createCatalogApi, type CatalogResponse } from '../src/server/catalog-api';
 import { builtInKinds } from '../src/server/catalog';
 import { createStudioEmbedRegistry, embedOwner } from '../src/server/embed/registry';
@@ -216,7 +216,7 @@ describe('recompile', () => {
     void tenant;
     const fs = await import('node:fs');
     const path = await import('node:path');
-    const { canonicalVersion } = await import('@ds/tokens');
+    const { canonicalVersion } = await import('@brewflocktechnologies-ui/design-tokens');
     for (const id of ['initech', variantId]) {
       const file = path.join(ctx.dir, 'ds', id, '1.0.0', 'manifest.json');
       fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(`"canonicalVersion": "${canonicalVersion}"`, '"canonicalVersion": "0.9.0"'));

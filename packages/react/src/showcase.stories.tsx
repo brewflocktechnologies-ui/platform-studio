@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { DesignSystemProvider } from '@ds/engine/react';
-import { builtInSystems } from '@ds/tokens/catalog';
-import { colorModes, type ColorMode, type ColorModePreference, type DesignSystem } from '@ds/tokens';
+import { builtInSystems } from '@brewflocktechnologies-ui/design-tokens/catalog';
+import { colorModes, type ColorMode, type ColorModePreference, type DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
 // Tenants published on the platform, loaded by the Storybook dev server (empty when the platform is not configured).
 import platformCatalog from 'virtual:ds-platform-catalog';
 import { Button, Card, Input } from './index.ts';

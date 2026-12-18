@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { canonicalVersion, parseArtifacts } from '@ds/tokens';
-import { publish } from '@ds/token-compiler';
+import { canonicalVersion, parseArtifacts } from '@brewflocktechnologies-ui/design-tokens';
+import { publish } from '@brewflocktechnologies-ui/design-tokens/compile';
 import { recompileAll } from '../src/server/studio/recompile';
 import { compileInputFor, seedInput } from '../src/server/studio/inputs';
 import { initech, presets, tempStudio } from './helpers';

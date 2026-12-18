@@ -36,7 +36,7 @@ import {
   welcomeHeading,
   type EmbedWidget,
 } from '@ds/embed/config';
-import { cssVarName, type ColorMode, type DesignSystem } from '@ds/tokens';
+import { cssVarName, type ColorMode, type DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
 
 type LitElementProps<T = object> = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & T;
 /** A Lit event listener: React 19 adds `on<event name>` on a custom element with addEventListener. */

@@ -3,7 +3,7 @@
  * rules beat `:host` rules, so tokens live on an inner `.ds-root` instead.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { findSystem } from '@ds/tokens/catalog';
+import { findSystem } from '@brewflocktechnologies-ui/design-tokens/catalog';
 import { adoptStyles, applyEmbedTokens, EMBED_ROOT_CLASS, embedTokenRule } from '../src/embed';
 
 const system = findSystem('default')!;

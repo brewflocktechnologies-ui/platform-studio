@@ -36,7 +36,7 @@ vi.mock('../src/server/design-systems', () => ({
     return state.embedSettings;
   },
   // The design system a widget is saved for: the built-in default (white text on its brand), as before a first publish.
-  publishedSystem: async () => (await import('@ds/tokens/catalog')).findSystem('default'),
+  publishedSystem: async () => (await import('@brewflocktechnologies-ui/design-tokens/catalog')).findSystem('default'),
 }));
 vi.mock('../src/server/storage', () => ({
   get tenantRegistry() {

@@ -10,7 +10,7 @@
  * here too (defence in depth behind the publish gate): only canonical names, and
  * values that cannot break out of their declaration.
  */
-import { canonicalTokenNames, cssVarName, type CanonicalTokenMap } from '@ds/tokens';
+import { canonicalTokenNames, cssVarName, type CanonicalTokenMap } from '@brewflocktechnologies-ui/design-tokens';
 
 export const EMBED_ROOT_CLASS = 'ds-root';
 
