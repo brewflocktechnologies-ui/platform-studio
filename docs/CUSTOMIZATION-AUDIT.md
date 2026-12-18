@@ -10,7 +10,6 @@
   - a Playwright spec run against the dashboard's e2e production build.
 
 **Companion docs:**
-- [CUSTOMIZATION-TEST-COVERAGE.md](CUSTOMIZATION-TEST-COVERAGE.md): what each workflow is tested by, and what was run with what result.
 - [CUSTOMIZATION-REMEDIATION-ROADMAP.md](CUSTOMIZATION-REMEDIATION-ROADMAP.md): the fixes, in order.
 
 **Evidence tags:**
@@ -75,7 +74,6 @@ Ranked P0 → P3. Each finding lists its evidence, the files affected, its impac
 - **It is intentional:**
   - `DECISIONS.md:228`: "there is no admin authentication yet".
   - `DECISIONS.md:235`: "The Studio is a development and e2e tool until admin authentication exists."
-  - `ROADMAP.md:23` lists it as deferred.
   - The source marks the spot with `TODO(auth)` (`server/embed/config.ts:67`, `server/studio-access.ts:12`).
 - **Impact:**
   - **Security:** nothing exploitable in a correctly configured production; the one misconfiguration risk is P2-4.

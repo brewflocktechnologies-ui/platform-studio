@@ -30,7 +30,7 @@ Progress is logged by every agent or person who works a phase, in [`progress/reg
 
 ## What is accepted
 
-Everything enters through the Studio's start forms (`apps/dashboard/src/server/studio/validation.ts`) and the token compiler's importers (`packages/token-compiler/src/importers`).
+Everything enters through the Studio's start forms (`apps/dashboard/src/server/studio/validation.ts`) and the token compiler's importers (`@brewflocktechnologies-ui/design-tokens/compile`, importers).
 
 | Input | Accepted | Notes |
 |---|---|---|
@@ -41,7 +41,7 @@ Everything enters through the Studio's start forms (`apps/dashboard/src/server/s
 
 The Studio's zip form (`apps/dashboard/src/app/studio/start-forms.tsx`, `ExportZipForm`) asks the server what is in the file as soon as it is chosen (vendor, scheme folders with their primary colours, and a warning when the light and dark primaries are clearly different hues, which is what a custom-colour export with a stock dark folder looks like, with the closest dark schemes of the same export offered as one-click alternatives). Which scheme is light and which is dark is decided by each scheme's own surface colour, not its folder name: the defaults are the scheme called `light` / `dark` (or `<colour>-lt` / `<colour>-dt`) whose surface really is of that mode, each dropdown lists the schemes of its mode, and a scheme chosen as light that is dark (or the reverse) is flagged. The upload is limited to 2 MB and 500 entries, 1 MB per unpacked entry, and is read in memory only. What the draft stores is the converted pair (every value's origin in its `$description`), so a draft made from a zip behaves exactly like one made from two DTCG files. For a tenant you will onboard repeatably, still commit the converted files and the mapping table (phase 1).
 
-Both converters, and any vendor added later, run through one command that detects the vendor from the export's files: `node scripts/onboard/convert.mjs --zip <file> --out <dir> [--vendor m3|fluent2] [--light <scheme>] [--dark <scheme>] [--label Name] [--mapping <file>] [--check]`. The rules are data (`packages/token-compiler/src/converters/rulesets/<vendor>.ts`, one row per canonical token), run by one engine (`rules.ts`); the zip is read by a dependency-free reader with size, entry-count and per-entry limits (`archive.ts`). **Adding a vendor** = a new rule table that exports `detect` and `convert`, an entry in the registry (`converters/index.ts`), a trimmed fixture folder and a byte-for-byte test; `test/converters.test.ts` already checks that every row names a real canonical token. A light and dark scheme whose primaries are clearly different hues produce a warning (the dark folder of a custom-colour Material export is often still the stock purple scheme): look before importing.
+Both converters, and any vendor added later, run through one command that detects the vendor from the export's files: `node scripts/onboard/convert.mjs --zip <file> --out <dir> [--vendor m3|fluent2] [--light <scheme>] [--dark <scheme>] [--label Name] [--mapping <file>] [--check]`. The rules are data (the `compile/converters` module of the design-tokens package, one row per canonical token), run by one engine (`rules.ts`); the zip is read by a dependency-free reader with size, entry-count and per-entry limits (`archive.ts`). **Adding a vendor** = a new rule table that exports `detect` and `convert`, an entry in the registry (`converters/index.ts`), a trimmed fixture folder and a byte-for-byte test; `test/converters.test.ts` already checks that every row names a real canonical token. A light and dark scheme whose primaries are clearly different hues produce a warning (the dark folder of a custom-colour Material export is often still the stock purple scheme): look before importing.
 | **shadcn theme CSS** | The `:root` and `.dark` blocks | `rem` radius becomes px; bare HSL channels accepted; translucent colours are composited |
 | **Brand basics (seed)** | Primary colour, optional secondary and neutral, font stack, corner, density | The generator makes every role in both modes |
 | **Template** | Default (the only built-in system), optional brand colour | |
@@ -55,7 +55,7 @@ Rules every value passes (`values/sanitize.ts`, `limits.ts`):
 - **Not supported**: `$extends`, JSON-pointer `$ref` aliases, composite `typography`, `border`, `transition`, `gradient`, `strokeStyle`.
 - **Limits**: 512K characters, 2,000 tokens, depth 32, alias chain 32, 512 characters per resolved value, 512 KB per uploaded file.
 - **Always rejected**: `url()`, `@import` and other @-rules, `expression()`, leftover `var()`, escapes, comments, control characters.
-- **Contrast gate**: every pair in `packages/tokens/src/contrast.ts` must pass (WCAG AA) in both modes. The Studio offers per-pair suggestions and a joint fix plan.
+- **Contrast gate**: every pair in `contrastPairs` in @brewflocktechnologies-ui/design-tokens (`contrast.ts`) must pass (WCAG AA) in both modes. The Studio offers per-pair suggestions and a joint fix plan.
 
 ## Phase 0: Intake
 
@@ -138,8 +138,8 @@ Run the checks; checks 1 to 5 are automated for the GitHub inputs by `apps/dashb
 | 4 | Dark renders the dark tokens | the same request with `Cookie: ds-mode=dark` contains `data-ds-mode="dark"` |
 | 5 | The panel is framed only by allowed origins | `curl.exe -s -D - -o NUL "http://127.0.0.1:3000/embed/v1/panel.html?system=<id>"` shows `frame-ancestors <origin>` and `Cache-Control: private, no-store` |
 | 6 | The widget works on the tenant's page | Launcher visible, panel opens, signed-in state shown |
-| 7 | The tenant is visible across the platform | Needs `pnpm platform` (it shares the catalogue token). `http://localhost:3000/studio/themes` lists the tenant in light and dark; after a browser refresh it is in the lab's **Tenant** picker (`:5173`) and in the **Tenant** menu of both Storybooks (`:6006`, `:6007`). Details: [platform-catalog.md](../integration/platform-catalog.md) |
-| 8 | No regression | `pnpm smoke` (with `DS_CATALOG_TOKEN` exported it also checks the catalogue in the lab and Storybook); for a deeper check follow `docs/regression/CHECKLIST.md` |
+| 7 | The tenant is visible across the platform | Run `pnpm dashboard`. `http://localhost:3000/dashboard/themes` lists the tenant in light and dark; after a browser refresh it is in the lab's **Tenant** picker (`:5173`) and in the **Tenant** menu of both Storybooks (`:6006`, `:6007`). Details: [platform-catalog.md](../integration/platform-catalog.md) |
+| 8 | No regression | `pnpm test` and `pnpm dashboard:e2e` |
 
 **Hand-over record** (put it in the tenant's folder under `docs/onboarding/<tenant>/`): version published, date, who ran it, the sign-off list and its status, allowed origins, key id (never the secret), and the commit of the inputs.
 
@@ -156,7 +156,7 @@ Gate: the variant's own Studio page shows `The draft passes the publish gate.`, 
 
 ## Known limits (be honest with the tenant)
 
-- **Production**: the Studio has no admin authentication yet and **refuses to start in production** (`STUDIO_ENABLED=1` is rejected). In production, tenant data must be prepared in a trusted environment. See `ROADMAP.md`.
+- **Production**: the Studio has no admin authentication yet and **refuses to start in production** (`STUDIO_ENABLED=1` is rejected). In production, tenant data must be prepared in a trusted environment.
 - **Single instance**: embed sessions, the replay guard and rate limits are in process memory.
 - **Variants are supported.** A tenant's default design system has the tenant's id (the embed's `data-system` default). Extra themes (for example high contrast or dimmed) are separate design systems `<tenant>--<variant>`, added after the first publish; see "Adding a theme variant" below. Light and dark are modes of each system, not variants. The platform caps a tenant at 20 systems.
 - **The lab and both Storybooks** show Studio tenants (see [platform-catalog.md](../integration/platform-catalog.md)) when a catalogue token is configured, after a browser refresh. The **embed fixture** only knows its own fixture tenants.

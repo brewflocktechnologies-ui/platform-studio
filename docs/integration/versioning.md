@@ -4,15 +4,15 @@ Proposal 001 §3.5 and §2.1, plus the canonical-versioning ADR in `DECISIONS.md
 
 | What | Version lives in | Contract it follows |
 |---|---|---|
-| `@ds/react`, `@ds/lit` (npm) and the shadcn registry items | `package.json` `version` | Component contract: props, attributes, events, slots, parts |
+| `@ds/react`, `@brewflocktechnologies-ui/lit-components` (npm) and the shadcn registry items | `package.json` `version` | Component contract: props, attributes, events, slots, parts |
 | Embed (`/embed/v1/loader.js`, `<ds-chat-widget-v1>`) | URL path and tag name (`v1`) | Snippet, `data-*` config, host API (`window.dsChat`), postMessage protocol |
 | Loader ⇄ panel protocol | `version` in every message (`PROTOCOL_VERSION`, now 1) | Message schemas in `packages/embed/src/protocol.ts` |
-| Canonical token contract | `canonicalVersion` in `packages/tokens/src/canonical.ts` (now 1.2.0) | Token names, types and derive rules |
+| Canonical token contract | `canonicalVersion` in `canonical.ts` of the @brewflocktechnologies-ui/design-tokens package (now 1.3.0) | Token names, types and derive rules |
 | A tenant's design system | `/ds/<id>/<version>/` and `current.json` | Its compiled `tokens.css` / `tokens.json` / `manifest.json` |
 
 ## Component libraries: semver tied to the component contract
 
-`@ds/react` and `@ds/lit` are released together and at the same version, because AT-13 holds both to one contract (`packages/conformance/src/contract.ts`). The registry is built from `@ds/react`'s sources, so a registry build carries that version.
+`@ds/react` and `@brewflocktechnologies-ui/lit-components` are meant to follow one component contract (held by the conformance suite in MVPDS), so release them together.
 
 **Major** (breaking for a consumer):
 - removing or renaming a component, prop, attribute, event, slot or CSS part, or changing its type or default in a way existing code notices;
@@ -29,7 +29,7 @@ Proposal 001 §3.5 and §2.1, plus the canonical-versioning ADR in `DECISIONS.md
 
 Before 1.0.0 (now `0.1.0`), semver's 0.x rule applies: a breaking change bumps the minor. The first published version is 1.0.0.
 
-**Tag names are not versioned in the libraries.** `@ds/lit` registers `ds-button`, `ds-card` and so on (`@ds/lit/define`), and two versions of `@ds/lit` on one page are an app's dependency problem, as with any npm package. Composite components keep their internals in scoped registries, so internal tags are never public API.
+**Tag names are not versioned in the libraries.** `@brewflocktechnologies-ui/lit-components` registers `ds-button`, `ds-card` and so on (`@brewflocktechnologies-ui/lit-components/define`), and two versions of it on one page are an app's dependency problem, as with any npm package. Composite components keep their internals in scoped registries, so internal tags are never public API.
 
 ## Embed: major in the URL and the tag
 
@@ -54,7 +54,7 @@ A breaking change to the snippet, the `data-*` attributes, `window.dsChat`, or t
 
 ## `canonicalVersion`
 
-- **Minor versions only add tokens**, and every token added after 1.0.0 must be derivable (`deriveRules` in `packages/tokens/src/derive.ts`); root tokens fall back to the `extends` base. A test enforces this.
+- **Minor versions only add tokens**, and every token added after 1.0.0 must be derivable (`deriveRules` in `derive.ts` of the @brewflocktechnologies-ui/design-tokens package); root tokens fall back to the `extends` base. A test enforces this.
 - A canonical minor **recompiles every published tenant into a new patch version** of its design system, then moves `current.json`. No tenant breaks, and no tenant has to act.
 - **Deprecations are aliases**, kept for one major.
 - A **major** (a removal or rename past its alias window) is opt-in per tenant: their design system is recompiled against it only when they choose.
@@ -72,4 +72,4 @@ Both packages are publish-ready but private:
 - `"private": true` blocks `npm publish`. **Deleting that line is the one-line flip** (choose the licence at the same time; it is `UNLICENSED` now).
 - `pnpm publish` / `pnpm pack` apply `publishConfig.exports`, which point at `dist/` (`types` + `import`). In the workspace, `exports` keep pointing at TypeScript source, so dev, tests and Storybook need no build.
 - `pnpm pack:check` builds and packs both packages, checks the tarballs (only `package.json` + `dist/`, exports on `dist/`, no `workspace:` ranges), installs them into a scratch app outside the repo, imports them in Node and type-checks a consumer under `nodenext` and `bundler` resolution.
-- `@ds/lit` ships `dist/custom-elements.json` (`customElements` field) for IDEs and Storybook. `lit` is a peer dependency and the build is unbundled (one module per source file), so apps dedupe Lit. Only `define` has side effects (`sideEffects`).
+- `@brewflocktechnologies-ui/lit-components` ships `dist/custom-elements.json` (`customElements` field) for IDEs and Storybook. `lit` is a peer dependency and the build is unbundled (one module per source file), so apps dedupe Lit. Only `define` has side effects (`sideEffects`).

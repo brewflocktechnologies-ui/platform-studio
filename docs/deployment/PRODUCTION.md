@@ -19,9 +19,9 @@ Blockers and findings come first, because they change the plan.
    - Remove the file from the index: `git rm --cached apps/dashboard/.env.development`, commit.
    - Put `SONAR_TOKEN` in the CI secret store only.
    - The file is read only by `next dev` and the `onboard:samples` / `recompile` scripts, never by production.
-2. **No admin authentication.** The Studio and the tenant catalogue (`DS_CATALOG_TOKEN`) are both refused in production (`apps/dashboard/src/server/startup.ts`). So nothing in production can create a tenant or mint its secret. See §7 for the promotion model this forces. This is the main product gap; it is tracked in `ROADMAP.md` (Deferred).
+2. **No admin authentication.** The Studio and the tenant catalogue (`DS_CATALOG_TOKEN`) are both refused in production (`apps/dashboard/src/server/startup.ts`). So nothing in production can create a tenant or mint its secret. See §7 for the promotion model this forces. This is the main product gap.
 3. **Single instance only.** The replay guard, panel sessions and rate limiters are in process memory (`DECISIONS.md`, "Single instance until shared stores exist"). Consequences: never run two replicas behind a load balancer; a restart clears the single-use `jti` memory, so a token minted before the restart could be replayed until its 15-minute expiry. Accept this for the first release, or fund a shared store first.
-4. **Filesystem store.** Design systems, fonts, tenant registry, embed settings and secrets live on disk (`DS_STORE_ROOT`, `STUDIO_DATA_ROOT`). Production needs a persistent volume and backups. There is no object store or CDN chosen (`ROADMAP.md`, "Store vendor choice").
+4. **Filesystem store.** Design systems, fonts, tenant registry, embed settings and secrets live on disk (`DS_STORE_ROOT`, `STUDIO_DATA_ROOT`). Production needs a persistent volume and backups. MongoDB storage is available (`DS_STORAGE=mongo`); no object store or CDN is chosen.
 5. **Verify the embed size budget** after any change: `pnpm --filter @ds/embed size` (size-limit) runs in `pnpm test`. Rebuild `@ds/embed` first; stale chunks inflate the number (CLAUDE.md gotchas).
 
 ## 3. Target architecture
@@ -77,16 +77,12 @@ Run on every release tag. Node 24 and pnpm 10.16.0, as in `package.json` and `.g
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm tokens                                   # tokens must exist before anything else
 pnpm test                                     # unit + browser suites, size-limit
 pnpm typecheck                                # also runs next build
-pnpm pack:check                               # @ds/lit and @ds/react tarballs
-pnpm embed:e2e                               # widget in Chromium, Firefox, WebKit
 pnpm dashboard:e2e                            # production-style build + Studio/tenant e2e on :3100
-pnpm storybook:build                          # both static Storybooks
 ```
 
-Artifacts to keep for each release: the dashboard build (`apps/dashboard/.next`), `packages/embed/dist`, the two Storybook folders, and the git tag. Before tagging, run the full regression: ask for "run regression" (the `run-regression` skill, which executes `docs/regression/CHECKLIST.md`).
+Artifacts to keep for each release: the dashboard build (`apps/dashboard/.next`), `packages/embed/dist` and the git tag. `pnpm install` needs the `@brewflocktechnologies-ui` registry and a read token in the CI environment (a secret, never a file in the repository).
 
 Build the release **without** `DS_E2E_BUILD` and without the test flags in the environment. A release build refuses to start if it was built with them.
 
@@ -102,7 +98,6 @@ Build the release **without** `DS_E2E_BUILD` and without the test flags in the e
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm tokens
 pnpm --filter @ds/embed build
 pnpm --filter dashboard build                 # build-lit + next build
 ```
@@ -179,33 +174,9 @@ Then load a host page you control with the snippet, open the chat, and send a me
   3. Wait at least 15 minutes (the token TTL), then remove the old key from `EMBED_SIGNING_JWK_PREVIOUS`. Restart.
 - **Revoking a tenant key** immediately revokes its tokens and sessions (`tkid`). Do this in the Studio.
 
-## 7. Storybook (static)
+## 7. Storybook
 
-Storybook is documentation and a review surface. Host it as static files.
-
-### 7.1 Build
-
-```bash
-pnpm storybook:build
-# outputs:
-#   apps/storybook/storybook-static     (React, :6006 equivalent)
-#   packages/lit/storybook-static       (Lit, :6007 equivalent)
-```
-
-- Leave `DS_CATALOG_IN_BUILD` unset. Then the static build contains only the Default system; tenant names and colours (customer data) are excluded. Set it only for an internal build, on purpose.
-- Do not set `DS_CATALOG_TOKEN` or `DS_PLATFORM_URL` for the public build.
-
-### 7.2 Hosting
-
-- Two sites, for example `storybook.example.com` (React) and `storybook-lit.example.com` (Lit), or two paths on one host. Each is a plain folder of static files.
-- Serve `index.html` and `iframe.html` with `Cache-Control: no-cache`; serve hashed assets with `max-age=31536000, immutable`.
-- **Restrict access.** Storybook shows unreleased components and their props. Put it behind SSO or an IP allow-list at the edge. Do not run `pnpm storybook` / `storybook dev` anywhere public.
-- Chromatic: the addon (`@chromatic-com/storybook`) is in both builds. It uploads nothing by itself. Only the `chromatic` CLI in CI uploads, and that needs its project token as a CI secret. Do not put that token in the static site.
-- Accessibility: the addon-a11y checks run in every story (WCAG 2.2 A/AA, `test: 'error'`). Keep them green before publishing.
-
-### 7.3 Release
-
-Publish Storybook on each release tag, after `pnpm storybook:build` succeeds. Keep the previous folder for rollback (upload to a versioned path, then switch the alias).
+Not part of this repository (the Storybooks stayed in MVPDS and `platform-litcomponents`).
 
 ## 8. Design System Studio
 
@@ -239,7 +210,7 @@ Publish Storybook on each release tag, after `pnpm storybook:build` succeeds. Ke
 ### 8.3 What the Studio needs at the authoring host
 
 - Same Node 24 build as production, `STUDIO_ENABLED=1` only there.
-- Its own backup of `STUDIO_DATA_ROOT`. Deletes are permanent (ROADMAP, Deferred: no trash, no audit log), so back up before any destructive action.
+- Its own backup of `STUDIO_DATA_ROOT`. Deletes are permanent (deferred: no trash, no audit log), so back up before any destructive action.
 
 ### 8.4 When to lift the block
 

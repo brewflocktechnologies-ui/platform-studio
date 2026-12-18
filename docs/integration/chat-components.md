@@ -1,7 +1,7 @@
-# Chat components: building a chat widget on `@ds/lit`
+# Chat components: building a chat widget on `@brewflocktechnologies-ui/lit-components`
 
-The chat widget's presentational components now live in `@ds/lit` as token-driven `ds-*` web
-components, organised by atomic design (`packages/lit/src/{atoms,molecules,organisms,templates}`).
+The chat widget's presentational components live in `@brewflocktechnologies-ui/lit-components` (the `platform-litcomponents` repository) as token-driven `ds-*` web
+components, organised by atomic design (`src/{atoms,molecules,organisms,templates}` in that repository).
 They hold no chat state, open no connections and carry no tenant copy: a chat product (for example
 the chatwidget at `chatplatform/frontend/chatwidget`) keeps its store, socket and remote config, and
 renders these components from that state.
@@ -60,7 +60,7 @@ tokens stay in the product (see below).
 
 All events are `CustomEvent`s that bubble and cross shadow roots (`composed`).
 
-| chatwidget | `@ds/lit` | Detail |
+| chatwidget | `@brewflocktechnologies-ui/lit-components` | Detail |
 |---|---|---|
 | `cw:toggle` | `ds-open-change` (launcher, chatbar) | `{ open }` |
 | `cw:send` | `ds-send` (composer) | `{ text }` |
@@ -167,7 +167,7 @@ Behaviour keys stay props (copy and features are the product's per-widget config
 | `welcome.cardLayout` `normal` / `glassy` | `layout="plain"` (one large start button on the brand fill) / `layout="boxed"` (the logo on the brand fill, then the text and a large start button on the glass panel the gradient shows through, as `card`'s); `card`, the default, has a start card with `start-heading`. The blur is not carried over |
 | `welcome.cardAlign`, `textAlign`, `logoAlign`, `avatarAlign` | `align` (`start` / `center`) on `ds-welcome-card` and `ds-welcome-hero`: logo, text and avatars together |
 | `welcome.logoUrl`, the fallback `MessageCircle` logo | the `logo` slot; `icon` (a registry name) shows while the slot is empty |
-| welcome `bgGradient` (the whole card on the gradient) | one fixed layered background on every welcome card, only its colours from the design system: a top-to-bottom gradient `color.brand.background` → `color.brand.background-gradient-end` (a colour hint at 61 %; flat until a system authors the end), a diagonal sheen at the top and one at the bottom (`color.foreground.on-brand` fading to transparent), and a curved wave in `color.brand.background-pressed`; the `card` layout puts the hero text and the start card on a translucent glass panel under the logo. `data-welcome-fill` picks `gradient` (default) or `solid` (one plain colour, no layers; the old `bands` reads as `gradient`). `data-welcome-colors="custom"` replaces the design system's colours on the welcome card only with `data-welcome-top` / `-bottom` and `-top-dark` / `-bottom-dark` (`#rrggbb`; an empty bottom is its top, without a dark top dark uses the light colours): the panel sets them as the brand tokens on `ds-welcome-card` per `data-ds-mode` (`welcomeColorTokens`, `embedTokenRule`), and the Studio refuses to save colours the system's `color.foreground.on-brand` is below 4.5:1 on, in either mode, as the text sees them through the card's gradient layers (`WELCOME_LAYER_TINT`, 6 %: the sheens, glass and wave are faint so that small text keeps 4.5:1; `welcome-colors.ts`). One-click presets (`@ds/tokens/sources/welcome-color-presets.json`, also a Storybook control) fill the four colours: each has a deep pair for light text and a pale pair for dark text, and the pair the system's text reads best on is taken per mode |
+| welcome `bgGradient` (the whole card on the gradient) | one fixed layered background on every welcome card, only its colours from the design system: a top-to-bottom gradient `color.brand.background` → `color.brand.background-gradient-end` (a colour hint at 61 %; flat until a system authors the end), a diagonal sheen at the top and one at the bottom (`color.foreground.on-brand` fading to transparent), and a curved wave in `color.brand.background-pressed`; the `card` layout puts the hero text and the start card on a translucent glass panel under the logo. `data-welcome-fill` picks `gradient` (default) or `solid` (one plain colour, no layers; the old `bands` reads as `gradient`). `data-welcome-colors="custom"` replaces the design system's colours on the welcome card only with `data-welcome-top` / `-bottom` and `-top-dark` / `-bottom-dark` (`#rrggbb`; an empty bottom is its top, without a dark top dark uses the light colours): the panel sets them as the brand tokens on `ds-welcome-card` per `data-ds-mode` (`welcomeColorTokens`, `embedTokenRule`), and the Studio refuses to save colours the system's `color.foreground.on-brand` is below 4.5:1 on, in either mode, as the text sees them through the card's gradient layers (`WELCOME_LAYER_TINT`, 6 %: the sheens, glass and wave are faint so that small text keeps 4.5:1; `welcome-colors.ts`). One-click presets (`@brewflocktechnologies-ui/design-tokens/sources/welcome-color-presets.json`, also a Storybook control) fill the four colours: each has a deep pair for light text and a pale pair for dark text, and the pair the system's text reads best on is taken per mode |
 | `welcome.titleFontSize`, `descriptionFontSize` | `heading-size` (`sm` / `md` / `lg`: `font.size.500` / `.600` / `.700`) |
 | title cut at three lines, description at two | `clamp` (opt-in: cut text is lost at high zoom) |
 | welcome button icon (`ChatLines`) | `start-icon` (default `send`) |
@@ -214,7 +214,7 @@ loader's own dock places the launcher and the frame.
 
 - **State stays in the store.** Map store state to properties (`open`, `view` → which body,
   messages → bubbles, `delivery`, `unread`), and listen for the events above to call store actions.
-  `packages/lit/src/templates/chat-widget-layout/chat-widget.stories.ts` is a working example of
+  `src/templates/chat-widget-layout/chat-widget.stories.ts` in `platform-litcomponents` is a working example of
   that wiring.
 - **Feature flags stay in the app.** Show the call, video or end-chat buttons by rendering them in the
   header's `actions` slot or not; show the composer's tools with `attachments` / `emoji`.
@@ -222,5 +222,5 @@ loader's own dock places the launcher and the frame.
   `message`, `placeholder`) or a slot.
 - **Focus.** The confirm dialog and the image cropper are native modal dialogs (focus trap,
   Escape). The product no longer needs its own cross-shadow-root focus trap.
-- **Registering.** `import '@ds/lit/define'` registers every tag; inside your own shadow roots,
+- **Registering.** `import '@brewflocktechnologies-ui/lit-components/define'` registers every tag; inside your own shadow roots,
   scope the ones you use with `ScopedElementsMixin`.

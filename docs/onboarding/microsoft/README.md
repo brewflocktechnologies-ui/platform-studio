@@ -88,4 +88,4 @@ Checked with the token compiler before any Studio step (`apps/dashboard/test/mic
    ```
 2. `pnpm --filter dashboard onboard:samples` onboards the tenant for you (`apps/dashboard/scripts/onboard-samples.ts`): it registers `microsoft` on `microsoft.localhost`, imports the two files, gates and publishes `1.0.0`. By hand: register the tenant (golden flow phase 2), then on `microsoft.localhost:3000/studio` use "Import DTCG tokens", **One file per mode**, upload the two files, keep **Default** in **Fill gaps from**, import.
 3. Expect no Mapping card, no errors or warnings, and "The draft passes the publish gate."
-4. Publish `1.0.0`, then follow phases 5 and 6. The tenant then shows in the lab's **Tenant** picker and in both Storybooks after a browser refresh (`pnpm platform` shares the catalogue token).
+4. Publish `1.0.0`, then follow phases 5 and 6. The tenant is then listed by the catalogue (`GET /api/design-systems`) and in the admin gallery.
