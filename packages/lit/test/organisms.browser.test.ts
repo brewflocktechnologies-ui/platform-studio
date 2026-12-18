@@ -575,6 +575,28 @@ describe('ds-chatbar', () => {
     expect(untouched.layout).toBe('card');
   });
 
+  it('moves its icon with the attention motion only while closed and without reduced motion, on the card and the bar', async () => {
+    const motionOf = (host: DsChatbar) => host.shadowRoot!.querySelector<HTMLElement>('.glyph')!;
+    const card = await mount<DsChatbar>('<ds-chatbar layout="card" icon="sparkles" attention="wiggle">Questions?</ds-chatbar>');
+    const bar = await mount<DsChatbar>('<ds-chatbar attention="bounce">Chat</ds-chatbar>');
+    const still = await mount<DsChatbar>('<ds-chatbar layout="card" icon="sparkles">Questions?</ds-chatbar>');
+    expect(motionOf(still).dataset.attention).toBe('none');
+    // Reduced motion (the test default): no motion.
+    expect(getComputedStyle(motionOf(card)).animationName).toBe('none');
+    await commands.emulateMedia({ reducedMotion: 'no-preference' });
+    try {
+      expect(getComputedStyle(motionOf(card)).animationName).toBe('ds-attention-wiggle');
+      expect(getComputedStyle(motionOf(bar)).animationName).toBe('ds-attention-bounce');
+      expect(getComputedStyle(motionOf(still)).animationName).toBe('none');
+      expect(Number.parseFloat(getComputedStyle(motionOf(card)).animationIterationCount)).toBeLessThanOrEqual(3);
+      card.open = true;
+      await settle(card.parentElement!);
+      expect(getComputedStyle(motionOf(card)).animationName).toBe('none');
+    } finally {
+      await commands.emulateMedia({ reducedMotion: 'reduce' });
+    }
+  });
+
   it('takes the launcher badge options, keeps a narrow bar on one line with an ellipsis, and zooms on hover except under reduced motion', async () => {
     const full = 'Questions about pricing, plans or your account? Chat with us';
     const bar = await mount<DsChatbar>(

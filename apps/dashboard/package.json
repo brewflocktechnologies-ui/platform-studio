@@ -14,6 +14,7 @@
     "test": "vitest run",
     "typecheck": "next typegen && tsc -p tsconfig.json --noEmit",
     "e2e": "playwright test",
+    "seed:mongo": "tsx scripts/seed-mongo.ts",
     "recompile": "tsx --env-file-if-exists=.env.development scripts/recompile.ts"
   },
   "dependencies": {
@@ -23,6 +24,7 @@
     "@ds/react": "workspace:*",
     "@ds/token-compiler": "workspace:*",
     "@ds/tokens": "workspace:*",
+    "mongodb": "^6.22.0",
     "next": "16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -49,7 +49,7 @@ features and variants. Its looks are not controls: they are the selected tenant'
 | Organism | `ds-chat-form` | `cw-chat-form` + `cw-form-field` | Same schema shape (`id`, `title`, `subtitle`, `fields`). |
 | Organism | `ds-welcome-card` | `cw-welcome-card` + `cw-welcome-cta` | |
 | Organism | `ds-greet-window` | `cw-greet-window` | `icon`, `media-size`, `media-align`, `media-motion`, `text-align`, `dismiss-placement`, `input`, `input-layout`, `input-placement`, `input-delay`, `placeholder`. |
-| Organism | `ds-chatbar` | `cw-chatbar` | `layout` bar / card, `icon` (+ `icon` slot), `size`, `shape` (bar), `tone` and `align` (card), `fill`, `flat`, `hide-on-open`, `truncate`, `hover-zoom`, `badge-placement` / `-tone` / `-max` / `-dot` / `-pulse`. |
+| Organism | `ds-chatbar` | `cw-chatbar` | `layout` bar / card, `icon` (+ `icon` slot), `size`, `shape` (bar), `tone` and `align` (card), `fill`, `flat`, `hide-on-open`, `truncate`, `hover-zoom`, `attention` (`none` / `pulse` / `bounce` / `float` / `wiggle`: a short motion on the icon while closed), `badge-placement` / `-tone` / `-max` / `-dot` / `-pulse`. |
 | Organism | `ds-image-cropper` | `cw-image-cropper` | Pointer and keyboard; `ds-crop` gives a PNG data URL. |
 | Template | `ds-chat-widget-layout` | `cw-widget-layout` | Slots `trigger`, `greet`, `panel`; `corner`, `position`. |
 

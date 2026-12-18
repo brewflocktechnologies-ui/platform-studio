@@ -109,6 +109,7 @@ export const widgetFieldSpecs: Readonly<Record<string, FieldSpec>> = Object.from
     flag('chatbarHideOnOpen', 'Hide while the chat is open', 'The chat window’s close button and Escape close it.'),
     flag('chatbarTruncate', 'Bar text on one line', 'Ends in … when the bar is too narrow.'),
     flag('chatbarHoverZoom', 'Zoom on hover', 'Grows slightly on hover; never under reduced motion.'),
+    choice('chatbarAttention', 'Icon motion', CHATBAR_CHOICES.attention, 'Moves the icon of the card or bar while the chat is closed: three plays, paused on hover or focus; never under reduced motion. Timing: motion.duration.attention.'),
     image('chatbarImage', 'Icon image', 'Your logo or SVG in the icon’s place; empty for the icon.'),
     // Unread badge (the launcher, the bar and the card)
     choice('badgePlacement', 'Badge corner', BADGE_CHOICES.placement, 'Where the unread count shows on the launcher, the bar or the card. The count comes with the chat backend.'),

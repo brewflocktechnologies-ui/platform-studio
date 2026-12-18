@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { documentAttributes, systemModeScript, tokensStylesheetHref } from '@ds/engine/next';
-import { resolvePublished } from '../server/design-systems';
+import { resolvePublished, tenantRegistry } from '../server/design-systems';
 import { publishedFontFaces } from '../server/published-font';
 import { requestModePreference, requestSystemId, requestTenant } from '../server/request';
 import { findStudioTenant } from '../server/studio-access';
 import { ColorModeProvider } from './color-mode';
 import { NavLink } from './nav-link';
+import { TenantSwitcher } from './tenant-switcher';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -26,6 +27,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const published = await resolvePublished(await requestSystemId(tenant));
   const { systemId, version } = published;
   const [fontFaces, studioTenant] = await Promise.all([publishedFontFaces(published), findStudioTenant()]);
+  // The tenant list is shown only where the Studio is open (never on a host that gets a 404 there).
+  const switchable = studioTenant ? (await tenantRegistry.all()).map(({ id, name, host }) => ({ id, name, host })) : [];
 
   return (
     <html lang="en" {...documentAttributes(systemId, preference)} suppressHydrationWarning>
@@ -46,9 +49,14 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <nav aria-label="Main" className="flex items-center gap-xs">
               <NavLink href="/">Overview</NavLink>
               <NavLink href="/settings">Settings</NavLink>
-              {studioTenant ? <NavLink href="/studio">Studio</NavLink> : null}
-              {studioTenant ? <NavLink href="/studio/customisation">Customisation</NavLink> : null}
+              {studioTenant ? <NavLink href="/dashboard">Dashboard</NavLink> : null}
+              {studioTenant ? <NavLink href="/dashboard/chat-widget">Chat Widget</NavLink> : null}
             </nav>
+            {studioTenant && switchable.length > 1 ? (
+              <div className="ms-auto">
+                <TenantSwitcher tenants={switchable} currentId={studioTenant.id} />
+              </div>
+            ) : null}
           </header>
           <main className="mx-auto flex max-w-300 flex-col gap-xxl px-xxl py-xxxl">{children}</main>
         </ColorModeProvider>

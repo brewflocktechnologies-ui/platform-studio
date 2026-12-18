@@ -28,7 +28,7 @@ test.describe('GitHub tenant: the golden flow', () => {
 
   test('(phases 2-4) register, import the committed Primer files, pass the gate with nothing to map, publish 1.0.0', async ({ page }) => {
     await onboard(page, TENANT, 'GitHub');
-    await page.goto(`${host(TENANT)}/studio`);
+    await page.goto(`${host(TENANT)}/dashboard`);
     await expect(page.getByTestId('no-draft')).toBeVisible();
 
     const form = page.getByRole('form', { name: 'Import DTCG tokens' });
@@ -81,7 +81,7 @@ test.describe('GitHub tenant: the golden flow', () => {
     // No origin allowed yet: nobody may frame the panel.
     expect((await panel()).headers()['content-security-policy']).toContain("frame-ancestors 'none'");
 
-    await page.goto(`${host(TENANT)}/studio`);
+    await page.goto(`${host(TENANT)}/dashboard`);
     const allow = page.getByRole('form', { name: 'Allow an origin' });
     await allow.getByLabel('Origin').fill(ALLOWED_ORIGIN);
     await allow.getByRole('button', { name: 'Allow origin' }).click();

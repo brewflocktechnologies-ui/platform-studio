@@ -5,7 +5,7 @@
  * Checks every server answers and the security-relevant contracts hold on the live
  * dev servers: tenant from Host, CDN cache policy, panel CSP, JWKS public-only,
  * Studio closed to unknown hosts, token API requiring a secret.
- * Exit code 0 = every check passed. `--only=dashboard,storybook` limits it.
+ * Exit code 0 = every check passed. `--only=lab,dashboard,fixture,storybook` limits it.
  */
 import { request } from 'node:http';
 
@@ -49,6 +49,12 @@ function expect(cond, message) {
 }
 
 const DASH = 'http://localhost:3000';
+
+await check('lab', 'lab serves the app shell', async () => {
+  const r = await http('http://localhost:5173/');
+  expect(r.status === 200 && /data-ds-system|colorModeInit|<div id="root">/.test(r.text), `status ${r.status}`);
+  return '200';
+});
 
 await check('dashboard', 'platform host renders the default system on first paint', async () => {
   const r = await http(`${DASH}/`, { host: 'localhost:3000' });
@@ -113,7 +119,7 @@ await check('dashboard', 'Studio: open on the admin host, 404 for unknown hosts'
 });
 
 // The catalogue of tenants published in the Studio (docs/integration/platform-catalog.md). Closed without the token;
-// with DS_CATALOG_TOKEN (the one `pnpm platform` was started with) the Lit Storybook is checked against it.
+// with DS_CATALOG_TOKEN (the one `pnpm platform` was started with) the lab and both Storybooks are checked against it.
 const CATALOG_TOKEN = process.env.DS_CATALOG_TOKEN?.trim();
 const VIRTUAL_MODULE = '/@id/__x00__virtual:ds-platform-catalog';
 
@@ -146,7 +152,7 @@ if (CATALOG_TOKEN) {
     expect(catalog.status === 'ok', `:${port} catalogue is "${catalog.status}": ${catalog.error ?? 'no error given'}`);
     return catalog.systems.map((s) => s.id).sort();
   };
-  for (const [group, label, ports] of [['storybook', 'the Lit Storybook', [6007]]]) {
+  for (const [group, label, ports] of [['lab', 'the lab', [5173]], ['storybook', 'both Storybooks', [6006, 6007]]]) {
     await check(group, `${label} load the same tenants as the catalogue`, async () => {
       expect(tenantIds, 'the dashboard catalogue was not read (see above)');
       for (const port of ports) {
@@ -158,14 +164,26 @@ if (CATALOG_TOKEN) {
   }
 }
 
-await check('storybook', 'the Lit Storybook answers', async () => {
-  const r = await http('http://localhost:6007/');
-  expect(r.status === 200, `:6007 ${r.status}`);
-  return ':6007';
+await check('fixture', 'embed fixture host pages and our origin', async () => {
+  for (const page of ['clean.html', 'hostile.html', 'strict-csp.html']) {
+    const r = await http(`http://localhost:5174/${page}`);
+    expect(r.status === 200, `${page} ${r.status}`);
+  }
+  const loader = await http('http://localhost:5175/embed/v1/loader.js');
+  expect(loader.status === 200, `CDN loader ${loader.status}`);
+  return 'clean, hostile, strict-csp + CDN loader';
 });
 
-if (!CATALOG_TOKEN && wants('storybook')) {
-  console.log('note: DS_CATALOG_TOKEN is not set, so the catalogue in Storybook was not checked (export the token pnpm platform was started with).');
+await check('storybook', 'React and Lit Storybooks answer', async () => {
+  for (const port of [6006, 6007]) {
+    const r = await http(`http://localhost:${port}/`);
+    expect(r.status === 200, `:${port} ${r.status}`);
+  }
+  return ':6006 and :6007';
+});
+
+if (!CATALOG_TOKEN && (wants('lab') || wants('storybook'))) {
+  console.log('note: DS_CATALOG_TOKEN is not set, so the catalogue in the lab and Storybook was not checked (export the token pnpm platform was started with).');
 }
 for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  [${r.group}] ${r.name} — ${r.detail}`);
 const failed = results.filter((r) => !r.ok).length;

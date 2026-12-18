@@ -38,7 +38,7 @@ export default async function ThemesPage() {
           {variantCount ? `, ${variantCount} extra design ${systemNoun}` : ''}. Open a card for its light and dark preview.
         </p>
         <p className="text-300">
-          <a href="/studio" className="text-brand-foreground underline">
+          <a href="/dashboard" className="text-brand-foreground underline">
             Back to the Studio
           </a>
         </p>
@@ -46,7 +46,7 @@ export default async function ThemesPage() {
       <div className="flex flex-col gap-m" data-testid="theme-list">
         {entries.map((entry) => {
           const query = entry.default ? '' : `?system=${encodeURIComponent(entry.systemId)}`;
-          return <ThemeCard key={entry.key} entry={entry} studioUrl={`${protocol}://${entry.tenant.host}${portOf(requestHost)}/studio${query}`} />;
+          return <ThemeCard key={entry.key} entry={entry} studioUrl={`${protocol}://${entry.tenant.host}${portOf(requestHost)}/dashboard${query}`} />;
         })}
       </div>
     </>

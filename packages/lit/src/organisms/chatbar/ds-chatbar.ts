@@ -2,6 +2,7 @@ import { css, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { html } from 'lit/static-html.js';
 import { DsElement, emit, focusDelegatingShadowRoot, slotHasContent } from '../../base/ds-element.ts';
+import { attentionStyles, type AttentionMotion } from '../../base/attention.ts';
 import { brandGradient } from '../../base/brand-gradient.ts';
 import { registryIconOr, type IconName } from '../../base/icon-glyphs.ts';
 import { ScopedElementsMixin } from '../../base/scoped-elements.ts';
@@ -46,6 +47,10 @@ export type ChatbarFill = 'solid' | 'gradient';
  *   bar is narrower than its text (the accessible name stays whole).
  *   `hover-zoom` grows the trigger slightly on hover (`motion.scale.hover`;
  *   none under reduced motion).
+ * - `attention` moves the icon (the card's, or the bar's glyph) while the chat is
+ *   closed: `pulse`, `bounce`, `float` or `wiggle`, as on the launcher. It plays
+ *   three times and stops, within five seconds, pauses while the trigger is
+ *   hovered or focused, and never plays under reduced motion.
  * - `unread` shows a count badge while closed, as on the launcher: at
  *   `badge-placement`, in `badge-tone`, capped at `badge-max`, or as a plain dot
  *   with `badge-dot`, optionally with `badge-pulse`. `unread-label` is what
@@ -64,6 +69,7 @@ export class DsChatbar extends ScopedElementsMixin(DsElement) {
   static override readonly shadowRootOptions = focusDelegatingShadowRoot;
   static override readonly styles = [
     DsElement.styles,
+    attentionStyles,
     css`
       :host {
         display: inline-block;
@@ -344,6 +350,8 @@ export class DsChatbar extends ScopedElementsMixin(DsElement) {
   @property({ type: Boolean, reflect: true }) accessor truncate = false;
   /** Grows slightly on hover (none under reduced motion). */
   @property({ type: Boolean, reflect: true, attribute: 'hover-zoom' }) accessor hoverZoom = false;
+  /** A short motion on the icon while closed (three plays, none under reduced motion). */
+  @property({ reflect: true }) accessor attention: AttentionMotion = 'none';
   /** Corner of the badge; logical, so `end` follows the text direction. */
   @property({ reflect: true, attribute: 'badge-placement' }) accessor badgePlacement: LauncherBadgePlacement = 'top-end';
   /** Badge colours (status tokens). */
@@ -369,7 +377,7 @@ export class DsChatbar extends ScopedElementsMixin(DsElement) {
 
   #renderGlyph(name: IconName | '', hidden: boolean): TemplateResult {
     const icon = this.scopedTag('ds-icon');
-    return html`<span class="glyph" ?hidden=${hidden}
+    return html`<span class="glyph" ?hidden=${hidden} data-attention=${this.open ? 'none' : this.attention}
       ><slot name="icon" @slotchange=${(e: Event) => (this.hasIconSlot = slotHasContent(e.target as HTMLSlotElement))}
         >${name ? html`<${icon} name=${name}></${icon}>` : nothing}</slot
       ></span

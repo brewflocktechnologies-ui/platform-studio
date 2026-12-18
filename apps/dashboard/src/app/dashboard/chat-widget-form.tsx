@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * The Customisation page's form (/studio/customisation), laid out as the old chat widget customisation form: its tabs, the
+ * The Customisation page's form (/dashboard/chat-widget), laid out as the old chat widget customisation form: its tabs, the
  * Appearance accordions and their section cards (`chat-widget-catalog.ts`). Only the tabs with settings
  * are shown: Appearance, Layout, Features, Forms and Code Snippet.
  *

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit';
 import { withActions } from 'storybook/actions/decorator';
 import { expect, userEvent, waitFor } from 'storybook/test';
+import type { AttentionMotion } from '../../base/attention.ts';
 import type { IconName } from '../../base/icon-glyphs.ts';
 import type { BadgeTone } from '../../atoms/badge/ds-badge.ts';
 import type { LauncherBadgePlacement } from '../../molecules/chat-launcher/ds-chat-launcher.ts';
@@ -23,6 +24,7 @@ interface Args {
   hideOnOpen: boolean;
   truncate: boolean;
   hoverZoom: boolean;
+  attention: AttentionMotion;
   badgePlacement: LauncherBadgePlacement;
   badgeTone: BadgeTone;
   badgePulse: boolean;
@@ -52,6 +54,7 @@ const meta = {
     hideOnOpen: false,
     truncate: false,
     hoverZoom: false,
+    attention: 'none',
     badgePlacement: 'top-end',
     badgeTone: 'danger',
     badgePulse: false,
@@ -71,6 +74,7 @@ const meta = {
     align: { control: 'inline-radio', options: ['start', 'center'], if: onCard },
     fill: { control: 'inline-radio', options: ['solid', 'gradient'], description: 'The bar, and the card with tone brand.' },
     truncate: { description: 'The bar text on one line, ending in an ellipsis when the bar is too narrow.', if: onBar },
+    attention: { control: 'inline-radio', options: ['none', 'pulse', 'bounce', 'float', 'wiggle'], description: 'A short motion on the icon while closed (three plays; none under reduced motion).' },
     badgePlacement: { control: 'inline-radio', options: ['top-end', 'top-start', 'bottom-end', 'bottom-start'] },
     badgeTone: { control: 'inline-radio', options: ['danger', 'brand', 'info', 'success'] },
   },

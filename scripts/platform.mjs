@@ -5,22 +5,25 @@
  * 1. Build once, sequentially: design tokens, the embed bundle, the dashboard's
  *    Lit pre-bundle and its seeded store. Starting servers independently would
  *    run these steps several times in parallel and race on shared `dist/` folders.
- * 2. Start every server in parallel without rebuilding: the dashboard (Studio) and the Lit Storybook.
+ * 2. Start every server in parallel without rebuilding: lab, dashboard, embed
+ *    fixture, and Storybook (React + Lit).
  * 3. Wait until each answers HTTP, then print the URLs. Ctrl+C stops them all.
  *
- * Tenants published in the Studio reach the Lit Storybook (after a browser refresh): the dashboard
+ * Tenants published in the Studio reach the lab and both Storybooks (after a browser refresh): the dashboard
  * serves a catalogue of them and the dev servers read it, with one token made for this session.
  * See docs/integration/platform-catalog.md.
  *
- * Flags: `--only=dashboard,storybook` starts a subset.
+ * Flags: `--only=lab,dashboard,fixture,storybook` starts a subset.
  */
 import { randomBytes } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { request } from 'node:http';
 
 const SERVERS = {
+  lab: { cmd: 'pnpm --filter lab dev', url: 'http://localhost:5173/' },
   dashboard: { cmd: 'pnpm --filter dashboard dev:serve', url: 'http://localhost:3000/' },
-  storybook: { cmd: 'pnpm --filter @ds/lit storybook', url: 'http://localhost:6007/' },
+  fixture: { cmd: 'pnpm --filter embed-fixture dev', url: 'http://localhost:5174/clean.html' },
+  storybook: { cmd: 'pnpm --parallel --filter storybook --filter @ds/lit storybook', url: 'http://localhost:6006/' },
 };
 
 // The catalogue token: shared by the dashboard (which serves the catalogue) and the dev servers (which read it).
@@ -32,7 +35,7 @@ if (catalogToken.length < 32) {
   process.exit(2);
 }
 const catalogEnv = { ...process.env, DS_CATALOG_TOKEN: catalogToken, DS_PLATFORM_URL: process.env.DS_PLATFORM_URL ?? 'http://127.0.0.1:3000' };
-const readsCatalog = new Set(['dashboard', 'storybook']);
+const readsCatalog = new Set(['lab', 'dashboard', 'storybook']);
 
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice('--only='.length).split(',');
 const selected = Object.entries(SERVERS).filter(([name]) => !only || only.includes(name));
@@ -52,7 +55,7 @@ function step(label, cmd) {
 }
 
 step('tokens', 'pnpm tokens');
-if (wants('dashboard')) step('embed bundle', 'pnpm --filter @ds/embed build');
+if (wants('dashboard') || wants('fixture')) step('embed bundle', 'pnpm --filter @ds/embed build');
 if (wants('dashboard')) step('dashboard prepare', 'pnpm --filter dashboard dev:prepare');
 
 const children = selected.map(([name, { cmd }]) => {
@@ -113,7 +116,8 @@ const ready = await Promise.all(selected.map(async ([name, { url }]) => [name, u
 console.log(`\n[platform] ${'-'.repeat(60)}`);
 for (const [name, url, ok] of ready) console.log(`[platform] ${ok ? 'ready  ' : 'NOT UP '} ${name.padEnd(10)} ${url}`);
 if (wants('dashboard')) console.log('[platform]          tenants    http://github.localhost:3000/  http://google.localhost:3000/  http://microsoft.localhost:3000/  Studio: /studio');
+if (wants('storybook')) console.log('[platform]          lit        http://localhost:6007/');
 if (wants('dashboard')) console.log('[platform]          themes     http://localhost:3000/studio/themes  (every tenant, light and dark)');
-if (wants('dashboard') && wants('storybook')) console.log('[platform]          catalogue  tenants published in the Studio show in Storybook after a browser refresh');
+if (wants('dashboard') && (wants('lab') || wants('storybook'))) console.log('[platform]          catalogue  tenants published in the Studio show in the lab and Storybook after a browser refresh');
 console.log('[platform] Ctrl+C stops everything.');
 if (ready.some(([, , ok]) => !ok)) stopAll(1);

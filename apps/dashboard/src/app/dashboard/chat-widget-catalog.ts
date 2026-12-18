@@ -263,6 +263,7 @@ export const chatWidgetCatalog: readonly CatalogTab[] = [
               { label: 'Hide Chatbar on Open', paths: ['chatbar.hideOnOpen'], keys: ['chatbarHideOnOpen'] },
               { label: 'Bar text on one line', paths: [], keys: ['chatbarTruncate'] },
               { label: 'Zoom on hover', paths: [], keys: ['chatbarHoverZoom'] },
+              { label: 'Icon motion', paths: [], keys: ['chatbarAttention'] },
             ],
           },
           {

@@ -4,7 +4,7 @@ import { fonts } from '../../../../server/design-systems';
 /**
  * Published tenant web fonts: /fonts/<tenant>/<sha256>.woff2, content-addressed and
  * so immutable. Only fonts a published version uses are in the public store (draft
- * fonts are private; see /studio/fonts). CORS is open because embeds on other origins load the same files
+ * fonts are private; see /dashboard/fonts). CORS is open because embeds on other origins load the same files
  * (fonts are fetched in CORS mode). Anything that is not a valid tenant id and a
  * hash-named .woff2 is a 404 before the store is touched.
  */

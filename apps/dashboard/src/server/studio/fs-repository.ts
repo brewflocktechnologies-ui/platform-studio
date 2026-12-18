@@ -23,7 +23,7 @@ import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { assertValidSystemId, assertValidVersion } from '@ds/tokens';
 import { normalizeTenant, tenantProblems, withSystem, type Tenant, type TenantRecord } from '../../tenants';
-import { emptyEmbedSettings, LockTimeoutError, type EmbedSettings, type StudioDraft, type StudioRepository, type VersionRecord } from './repository';
+import { asEmbedSettings, emptyEmbedSettings, LockTimeoutError, type EmbedSettings, type StudioDraft, type StudioRepository, type VersionRecord } from './repository';
 
 async function readJson<T>(file: string): Promise<T | undefined> {
   try {
@@ -49,20 +49,6 @@ async function writeJson(file: string, value: unknown, { exclusive = false } = {
     await rm(tmp, { force: true });
     throw err;
   }
-}
-
-const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
-
-/** `value` if it has the shape of `EmbedSettings` (origins are strings, keys have an id, hash and date, widgets are objects). */
-function asEmbedSettings(value: unknown): EmbedSettings | undefined {
-  if (!isObject(value)) return undefined;
-  const { allowedOrigins, keys, widget, systemWidgets } = value;
-  if (!Array.isArray(allowedOrigins) || !allowedOrigins.every((origin) => typeof origin === 'string')) return undefined;
-  const isKey = (key: unknown) => isObject(key) && typeof key.id === 'string' && typeof key.sha256 === 'string' && typeof key.createdAt === 'string';
-  if (!Array.isArray(keys) || !keys.every(isKey)) return undefined;
-  if (widget !== undefined && !isObject(widget)) return undefined;
-  if (systemWidgets !== undefined && !(isObject(systemWidgets) && Object.values(systemWidgets).every(isObject))) return undefined;
-  return value as unknown as EmbedSettings;
 }
 
 /** An embed settings file that exists but cannot be used: not JSON, or not shaped as `EmbedSettings`. */

@@ -78,7 +78,7 @@ export default async function CustomisationPage({ searchParams }: Readonly<{ sea
               {choices.map((c) => (
                 <a
                   key={c.id}
-                  href={c.id === tenant.systemId ? '/studio/customisation' : `/studio/customisation?system=${encodeURIComponent(c.id)}`}
+                  href={c.id === tenant.systemId ? '/dashboard/chat-widget' : `/dashboard/chat-widget?system=${encodeURIComponent(c.id)}`}
                   aria-current={c.id === systemId ? 'page' : undefined}
                   className={
                     c.id === systemId

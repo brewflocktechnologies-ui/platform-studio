@@ -10,7 +10,7 @@ import { parseWidget } from '../src/server/studio/validation';
 import { datasetKey, defaultWidget, emptyFieldValues, escapeAttribute, readStoredWidget, storedWidget, WIDGET_FIELDS, WIDGET_FLAGS, widgetSnippet, widgetValues } from '../src/server/studio/widget';
 import { contrastRatio, type DesignSystem } from '@ds/tokens';
 import { findSystem } from '@ds/tokens/catalog';
-import { presetColors, WELCOME_LAYER_TINT, WELCOME_PRESETS, welcomeContrastProblem, welcomeContrasts } from '../src/app/studio/welcome-colors';
+import { presetColors, WELCOME_LAYER_TINT, WELCOME_PRESETS, welcomeContrastProblem, welcomeContrasts } from '../src/app/dashboard/welcome-colors';
 import { initech, tempStudio } from './helpers';
 
 const ORIGIN = 'https://platform.example.com';

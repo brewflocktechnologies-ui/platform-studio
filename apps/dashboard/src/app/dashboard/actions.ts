@@ -337,6 +337,6 @@ export async function deleteSystemAction(_prev: ActionState, form: FormData): Pr
     return `${systemId} is deleted.`;
   });
   // `redirect` throws, so it stays outside `run`'s error handling.
-  if (state.status === 'success') redirect('/studio');
+  if (state.status === 'success') redirect('/dashboard');
   return state;
 }

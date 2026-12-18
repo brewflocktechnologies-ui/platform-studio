@@ -45,7 +45,7 @@ const req = await import('../src/server/request');
 const { embedApi } = await import('../src/server/embed/platform');
 const cdn = await import('../src/app/ds/[...path]/route');
 const publicFonts = await import('../src/app/fonts/[tenant]/[file]/route');
-const studioFonts = await import('../src/app/studio/fonts/[file]/route');
+const studioFonts = await import('../src/app/dashboard/fonts/[file]/route');
 const embedRoute = await import('../src/app/embed/v1/[...path]/route');
 const { proxy, config: proxyConfig } = await import('../src/proxy');
 const { default: robots } = await import('../src/app/robots');
@@ -54,7 +54,7 @@ const routeContext = <T>(params: T) => ({ params: Promise.resolve(params) });
 const get = (url: string) => new Request(url);
 const cdnGet = (...path: string[]) => cdn.GET(get(`http://localhost:3000/ds/${path.join('/')}`), routeContext({ path }));
 const fontGet = (tenant: string, file: string) => publicFonts.GET(get(`http://localhost:3000/fonts/${tenant}/${file}`), routeContext({ tenant, file }));
-const studioFontGet = (file: string, query = '') => studioFonts.GET(get(`http://initech.localhost:3000/studio/fonts/${file}${query}`), routeContext({ file }));
+const studioFontGet = (file: string, query = '') => studioFonts.GET(get(`http://initech.localhost:3000/dashboard/fonts/${file}${query}`), routeContext({ file }));
 const embedGet = (path: string) => embedRoute.GET(get(`http://localhost:3000${path}`));
 
 const expectNotFound = async (response: Response) => {
@@ -199,7 +199,7 @@ describe('GET /fonts/[tenant]/[file] (published fonts)', () => {
   });
 });
 
-describe('GET /studio/fonts/[file] (Studio draft fonts)', () => {
+describe('GET /dashboard/fonts/[file] (Studio draft fonts)', () => {
   it('serves the host tenant’s draft font privately', async () => {
     const response = await studioFontGet(`${publishedSha}.woff2`);
     expect(response.status).toBe(200);
@@ -306,7 +306,7 @@ describe('GET /embed/v1/[...path] (embed build)', () => {
 });
 
 describe('proxy (Studio gate)', () => {
-  const proxied = (host: string, path = '/studio') => proxy(new NextRequest(`http://${host}${path}`, { headers: { host } }));
+  const proxied = (host: string, path = '/dashboard') => proxy(new NextRequest(`http://${host}${path}`, { headers: { host } }));
 
   it('lets Studio requests through on a registered tenant host', async () => {
     const response = await proxied('initech.localhost:3000');
@@ -315,7 +315,7 @@ describe('proxy (Studio gate)', () => {
   });
 
   it('is a 404 on an unknown host or with the Studio off', async () => {
-    for (const response of [await proxied('evil.localhost:3000'), await proxied('127.0.0.1:3000', '/studio/themes')]) {
+    for (const response of [await proxied('evil.localhost:3000'), await proxied('127.0.0.1:3000', '/dashboard/themes')]) {
       expect(response.status).toBe(404);
       expect(response.headers.get('Cache-Control')).toBe('no-store');
       expect(response.headers.get('Content-Type')).toBe('text/plain; charset=utf-8');
@@ -325,13 +325,13 @@ describe('proxy (Studio gate)', () => {
   });
 
   it('matches the Studio and every Server Action POST', () => {
-    expect(proxyConfig.matcher).toEqual(['/studio', '/studio/:path*', { source: '/:path*', has: [{ type: 'header', key: 'next-action' }] }]);
+    expect(proxyConfig.matcher).toEqual(['/dashboard', '/dashboard/:path*', { source: '/:path*', has: [{ type: 'header', key: 'next-action' }] }]);
   });
 });
 
 describe('robots.txt', () => {
   it('allows the app and disallows the Studio, APIs, embed runtime, CDN and fonts', () => {
-    expect(robots()).toEqual({ rules: { userAgent: '*', allow: '/', disallow: ['/studio', '/api/', '/embed/', '/ds/', '/fonts/'] } });
+    expect(robots()).toEqual({ rules: { userAgent: '*', allow: '/', disallow: ['/dashboard', '/api/', '/embed/', '/ds/', '/fonts/'] } });
   });
 });
 

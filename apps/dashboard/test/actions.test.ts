@@ -45,7 +45,7 @@ vi.mock('../src/server/storage', () => ({
 }));
 const ADMIN_HOST = 'localhost:3100';
 
-const actions = await import('../src/app/studio/actions');
+const actions = await import('../src/app/dashboard/actions');
 const idle = { status: 'idle' as const };
 
 function form(fields: Record<string, string | Blob | (string | Blob)[]>): FormData {
@@ -110,7 +110,7 @@ describe('access', () => {
   });
 
   it('the Studio pages are a 404 unless STUDIO_ENABLED=1', async () => {
-    const { default: StudioLayout } = await import('../src/app/studio/layout');
+    const { default: StudioLayout } = await import('../src/app/dashboard/layout');
     expect(await StudioLayout({ children: 'studio' })).toBe('studio');
     state.host = 'unknown.localhost:3100';
     await expect(StudioLayout({ children: 'studio' })).rejects.toThrow('NEXT_NOT_FOUND');
@@ -588,12 +588,12 @@ describe('design systems', () => {
     expect(systemWidget(await settings(), tenantNow, variantId)).toMatchObject({ own: true, widget: { chat: { brand: 'Night' } } });
 
     // Deleting the variant deletes its settings.
-    await expect(actions.deleteSystemAction(idle, form({ system: variantId, confirm: variantId }))).rejects.toThrow('NEXT_REDIRECT:/studio');
+    await expect(actions.deleteSystemAction(idle, form({ system: variantId, confirm: variantId }))).rejects.toThrow('NEXT_REDIRECT:/dashboard');
     expect((await settings()).systemWidgets).toBeUndefined();
   });
 
   it('the Customisation page 404s for a system that is not one of the tenant’s published ones', async () => {
-    const { default: CustomisationPage } = await import('../src/app/studio/customisation/page');
+    const { default: CustomisationPage } = await import('../src/app/dashboard/chat-widget/page');
     await create();
     for (const system of ['acme', 'acme--dark', variantId, 'initech--nope', ['initech', 'initech'], '../x']) {
       await expect(CustomisationPage({ searchParams: Promise.resolve({ system }) }), String(system)).rejects.toThrow('NEXT_NOT_FOUND');
@@ -601,7 +601,7 @@ describe('design systems', () => {
   });
 
   it('the Studio page and the draft font route 404 for a system the host tenant does not own', async () => {
-    const { default: StudioPage } = await import('../src/app/studio/page');
+    const { default: StudioPage } = await import('../src/app/dashboard/page');
     for (const system of ['acme', 'acme--dark', 'initech--nope', ['initech', 'initech'], '../x']) {
       await expect(StudioPage({ searchParams: Promise.resolve({ system }) }), String(system)).rejects.toThrow('NEXT_NOT_FOUND');
     }
@@ -678,7 +678,7 @@ describe('update and delete', () => {
       expect(result, String(confirm)).toMatchObject({ status: 'error', fieldErrors: { confirm: expect.any(String) } });
     }
     expect(await ctx.repository.getDraft(variantId)).toBeDefined();
-    await expect(actions.deleteSystemAction(idle, form({ system: variantId, confirm: variantId }))).rejects.toThrow('NEXT_REDIRECT:/studio');
+    await expect(actions.deleteSystemAction(idle, form({ system: variantId, confirm: variantId }))).rejects.toThrow('NEXT_REDIRECT:/dashboard');
     expect(await ctx.repository.getDraft(variantId)).toBeUndefined();
   });
 

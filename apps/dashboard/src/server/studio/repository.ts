@@ -84,6 +84,20 @@ export interface EmbedSettings {
 
 export const emptyEmbedSettings = (): EmbedSettings => ({ allowedOrigins: [], keys: [] });
 
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** `value` if it has the shape of `EmbedSettings` (origins are strings, keys have an id, hash and date, widgets are objects). */
+export function asEmbedSettings(value: unknown): EmbedSettings | undefined {
+  if (!isObject(value)) return undefined;
+  const { allowedOrigins, keys, widget, systemWidgets } = value;
+  if (!Array.isArray(allowedOrigins) || !allowedOrigins.every((origin) => typeof origin === 'string')) return undefined;
+  const isKey = (key: unknown) => isObject(key) && typeof key.id === 'string' && typeof key.sha256 === 'string' && typeof key.createdAt === 'string';
+  if (!Array.isArray(keys) || !keys.every(isKey)) return undefined;
+  if (widget !== undefined && !isObject(widget)) return undefined;
+  if (systemWidgets !== undefined && !(isObject(systemWidgets) && Object.values(systemWidgets).every(isObject))) return undefined;
+  return value as unknown as EmbedSettings;
+}
+
 /** Thrown by `withLock` when another holder keeps the tenant's lock past the wait limit. */
 export class LockTimeoutError extends Error {
   constructor(name: string) {

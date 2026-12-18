@@ -25,7 +25,7 @@ const served = async (page: Page) => servedSettings(page, (await snippet(page).t
 const bare = (id: string) => `<script src="${E2E_PLATFORM_ORIGIN}/embed/v1/loader.js" data-system="${id}" async></script>`;
 /** Publishes the tenant once (its own design system, from the brand basics), then back on its Chat widget page. */
 async function publishTenant(page: Page, id: string) {
-  await page.goto(`${host(id)}/studio`);
+  await page.goto(`${host(id)}/dashboard`);
   await submit(page, 'Brand basics', 'Use these basics', 'Draft generated from your brand basics.');
   await publish(page, '1.0.0');
   await openChatTab(page, id);
@@ -33,25 +33,25 @@ async function publishTenant(page: Page, id: string) {
 const save = (page: Page) => submit(page, 'Chat widget', 'Save chat widget', 'Chat widget settings saved. Live chats pick them up within about a minute.');
 
 async function openChatTab(page: Page, id: string) {
-  await page.goto(`${host(id)}/studio/customisation`);
+  await page.goto(`${host(id)}/dashboard/chat-widget`);
   await page.waitForFunction(() => customElements.get('ds-chat-panel') !== undefined);
 }
 
 test('the chat widget has its own page, Customisation, beside the Studio in the main navigation', async ({ page }) => {
   await onboard(page, 'tyrell', 'Tyrell');
-  await page.goto(`${host('tyrell')}/studio`);
+  await page.goto(`${host('tyrell')}/dashboard`);
   const nav = page.getByRole('navigation', { name: 'Main' });
-  await expect(nav.getByRole('link', { name: 'Studio' })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { name: 'Design System Studio', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Start a draft' })).toBeVisible();
   await expect(page.getByRole('form', { name: 'Chat widget' })).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Studio sections' })).toHaveCount(0);
-  await expect(page.getByTestId('embed-customise-link')).toHaveAttribute('href', '/studio/customisation');
+  await expect(page.getByTestId('embed-customise-link')).toHaveAttribute('href', '/dashboard/chat-widget');
 
-  await nav.getByRole('link', { name: 'Customisation' }).click();
-  await expect(page).toHaveURL(/\/studio\/customisation$/);
-  await expect(nav.getByRole('link', { name: 'Customisation' })).toHaveAttribute('aria-current', 'page');
-  await expect(nav.getByRole('link', { name: 'Studio' })).not.toHaveAttribute('aria-current', 'page');
+  await nav.getByRole('link', { name: 'Chat Widget' }).click();
+  await expect(page).toHaveURL(/\/dashboard\/chat-widget$/);
+  await expect(nav.getByRole('link', { name: 'Chat Widget' })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { name: 'Chat widget Customisation', level: 1 })).toBeVisible();
   await expect(page).toHaveTitle(/^Chat widget Customisation/);
   await expect(page.getByRole('heading', { name: 'Start a draft' })).toHaveCount(0);
@@ -59,9 +59,9 @@ test('the chat widget has its own page, Customisation, beside the Studio in the 
   await expect(snippet(page)).toHaveText(BARE);
 
   // The old tab's address still leads there; an unknown tab is the Studio.
-  await page.goto(`${host('tyrell')}/studio?tab=chat`);
-  await expect(page).toHaveURL(/\/studio\/customisation$/);
-  await page.goto(`${host('tyrell')}/studio?tab=nope`);
+  await page.goto(`${host('tyrell')}/dashboard?tab=chat`);
+  await expect(page).toHaveURL(/\/dashboard\/chat-widget$/);
+  await page.goto(`${host('tyrell')}/dashboard?tab=nope`);
   await expect(page.getByRole('heading', { name: 'Design System Studio', level: 1 })).toBeVisible();
 });
 
@@ -69,7 +69,7 @@ test('the preview is served hidden and shown only once fitted, so a reload never
   await onboard(page, 'fitted-preview', 'Fitted Preview');
   // Sent to the loopback address with the Host header: Node does not resolve *.localhost on every machine.
   const port = new URL(host('fitted-preview')).port;
-  const html = await (await page.request.get(`http://127.0.0.1:${port}/studio/customisation`, { headers: { host: `fitted-preview.localhost:${port}` } })).text();
+  const html = await (await page.request.get(`http://127.0.0.1:${port}/dashboard/chat-widget`, { headers: { host: `fitted-preview.localhost:${port}` } })).text();
   expect(html).toMatch(/class="[^"]*\binvisible\b[^"]*" data-testid="chat-preview-frame"/);
   await openChatTab(page, 'fitted-preview');
   await expect(page.getByTestId('chat-preview-frame')).toBeVisible();
@@ -535,7 +535,7 @@ test('saving: the snippets carry the changed settings only, and the form shows t
 
   // The Embed card on the design tab shows the same snippet.
   const text = await snippet(page).textContent();
-  await page.goto(`${host('vandelay')}/studio`);
+  await page.goto(`${host('vandelay')}/dashboard`);
   await expect(page.getByTestId('embed-snippet')).toHaveText(text!);
 
   // The form shows the saved values.
@@ -676,7 +676,7 @@ test('an invalid value is a field error, and nothing is saved', async ({ page })
 
 test('reset clears the widget only: the origins, the secrets and the design system stay', async ({ page }) => {
   await onboard(page, 'nakatomi', 'Nakatomi');
-  await page.goto(`${host('nakatomi')}/studio`);
+  await page.goto(`${host('nakatomi')}/dashboard`);
   await submit(page, 'Start from a template', 'Use template', 'Draft created from the template.');
   const allow = page.getByRole('form', { name: 'Allow an origin' });
   await allow.getByLabel('Origin').fill('https://plaza.example.com');
@@ -703,7 +703,7 @@ test('reset clears the widget only: the origins, the secrets and the design syst
   await expect(snippet(page)).toHaveText(bare('nakatomi'));
   await expect(await field(page, 'brand')).toHaveValue('Chat');
 
-  await page.goto(`${host('nakatomi')}/studio`);
+  await page.goto(`${host('nakatomi')}/dashboard`);
   await expect(page.getByTestId('embed-origins')).toContainText('https://plaza.example.com');
   await expect(page.getByTestId('embed-keys')).toHaveText(keysBefore!);
   await expect(page.getByTestId('gate-status')).toHaveText('The draft passes the publish gate.');
@@ -777,7 +777,7 @@ test('text that looks like markup never reaches the snippet, and nothing runs', 
   for (const [key, value] of Object.entries(hostile)) await (await field(page, key)).fill(value);
   await save(page);
   await page.reload();
-  await page.goto(`${host('initrode')}/studio`);
+  await page.goto(`${host('initrode')}/dashboard`);
   await openChatTab(page, 'initrode');
 
   expect(await page.evaluate(() => (window as unknown as { __xss?: number }).__xss)).toBeUndefined();
@@ -820,7 +820,7 @@ test('a tenant changes its own widget only: another tenant’s settings and snip
   // A host that is no tenant's has no Studio and no actions.
   // Sent to the loopback address with the Host header: Node does not resolve *.localhost on every machine.
   const port = new URL(host('massive')).port;
-  const response = await page.request.get(`http://127.0.0.1:${port}/studio/customisation`, { headers: { host: `unknown.localhost:${port}` } });
+  const response = await page.request.get(`http://127.0.0.1:${port}/dashboard/chat-widget`, { headers: { host: `unknown.localhost:${port}` } });
   expect(response.status()).toBe(404);
 });
 
@@ -828,7 +828,7 @@ test('the Chat widget form works without JavaScript, by POST', async ({ browser,
   await onboard(page, 'nojs-chat', 'No JS Chat');
   const context = await browser.newContext({ javaScriptEnabled: false, colorScheme: 'light' });
   const noJs = await context.newPage();
-  await noJs.goto(`${host('nojs-chat')}/studio/customisation`);
+  await noJs.goto(`${host('nojs-chat')}/dashboard/chat-widget`);
   const form = noJs.getByRole('form', { name: 'Chat widget' });
   // Without script there are no tabs: every tab's fields are in the page, and the accordions are native.
   await form.getByTestId('chat-widget-brand').fill('No JS');
@@ -838,8 +838,8 @@ test('the Chat widget form works without JavaScript, by POST', async ({ browser,
   await expect(form.getByTestId('chat-widget-panel-forms')).toBeVisible();
   await form.getByRole('button', { name: 'Save chat widget' }).click();
   await expect(noJs.getByRole('form', { name: 'Chat widget' }).getByRole('status')).toHaveText(/saved/);
-  expect(new URL(noJs.url()).pathname).toBe('/studio/customisation');
-  await noJs.goto(`${host('nojs-chat')}/studio/customisation`);
+  expect(new URL(noJs.url()).pathname).toBe('/dashboard/chat-widget');
+  await noJs.goto(`${host('nojs-chat')}/dashboard/chat-widget`);
   await expect(noJs.getByTestId('chat-widget-snippet')).toHaveText(BARE);
   // The saved look is what the live chat fetches (checked on the settings endpoint, not in the snippet).
   const here = new URL(noJs.url());

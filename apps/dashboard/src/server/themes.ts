@@ -1,5 +1,5 @@
 /**
- * What the admin themes gallery (`/studio/themes`) shows: every registered tenant's design systems (its default,
+ * What the admin themes gallery (`/dashboard/themes`) shows: every registered tenant's design systems (its default,
  * then its variants), each with a few colours per mode. Read from the store, never from a request, and never
  * throws for one broken system: that entry says what is wrong and the rest still list.
  */

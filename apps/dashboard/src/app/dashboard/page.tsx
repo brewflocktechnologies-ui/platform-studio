@@ -195,7 +195,7 @@ async function TenantsSection({ hostTenantId }: Readonly<{ hostTenantId: string 
           </tbody>
         </table>
         <p className="text-300">
-          <a href="/studio/themes" className="text-brand-foreground underline" data-testid="themes-link">
+          <a href="/dashboard/themes" className="text-brand-foreground underline" data-testid="themes-link">
             View every tenant&apos;s theme, light and dark
           </a>
         </p>
@@ -420,7 +420,7 @@ async function EmbedSection({ tenant, systemId }: Readonly<{ tenant: Tenant; sys
           <p className="text-300 text-foreground-2">
             The launcher hint, the greeting and the chat window&apos;s copy and features are its data-* attributes:{' '}
             <a
-              href={embedded === tenant.systemId ? '/studio/customisation' : `/studio/customisation?system=${encodeURIComponent(embedded)}`}
+              href={embedded === tenant.systemId ? '/dashboard/chat-widget' : `/dashboard/chat-widget?system=${encodeURIComponent(embedded)}`}
               className="text-brand-foreground underline"
               data-testid="embed-customise-link"
             >
@@ -537,7 +537,7 @@ async function SystemsSection({ tenant, systemId }: Readonly<{ tenant: Tenant; s
             {choices.map((c) => (
               <a
                 key={c.id}
-                href={c.id === tenant.id ? '/studio' : `/studio?system=${encodeURIComponent(c.id)}`}
+                href={c.id === tenant.id ? '/dashboard' : `/dashboard?system=${encodeURIComponent(c.id)}`}
                 aria-current={c.id === systemId ? 'page' : undefined}
                 className={
                   c.id === systemId
@@ -582,7 +582,7 @@ export default async function StudioPage({ searchParams }: Readonly<{ searchPara
   const params = await searchParams;
   const requested = params.system;
   // The chat widget was the Studio's second tab; it is its own page now.
-  if (params.tab === 'chat') redirect('/studio/customisation');
+  if (params.tab === 'chat') redirect('/dashboard/chat-widget');
   const systemId = Array.isArray(requested) ? undefined : await studio.resolveSystem(tenant, requested);
   if (!systemId) notFound();
   const [colors, admin] = await Promise.all([colorDefaults(tenant, systemId), isStudioAdminRequest()]);

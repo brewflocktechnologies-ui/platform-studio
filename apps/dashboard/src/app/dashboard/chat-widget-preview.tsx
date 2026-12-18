@@ -106,6 +106,7 @@ declare module 'react' {
         'hide-on-open'?: boolean;
         truncate?: boolean;
         'hover-zoom'?: boolean;
+        attention?: string;
         unread?: number;
         'badge-placement'?: string;
         'badge-tone'?: string;
@@ -819,8 +820,8 @@ function Chatbar({ widget, visit, unread, card }: Readonly<{ widget: EmbedWidget
   const badge = widget.badge ?? BADGE_DEFAULTS;
   return (
     <ds-chatbar
-      // A new element when the layout changes and in each visit: a collapsed card stays the bar, which a changed attribute would not undo.
-      key={`${card ? 'card' : 'bar'}-${visit.visitKey}`}
+      // A new element when the layout or the motion changes and in each visit: a collapsed card stays the bar, which a changed attribute would not undo, and the preview plays the motion again.
+      key={`${card ? 'card' : 'bar'}-${chatbar.attention}-${visit.visitKey}`}
       layout={card ? 'card' : 'bar'}
       open={visit.open}
       cta-label={chatbar.cta}
@@ -834,6 +835,7 @@ function Chatbar({ widget, visit, unread, card }: Readonly<{ widget: EmbedWidget
       hide-on-open={chatbar.hideOnOpen}
       truncate={chatbar.truncate}
       hover-zoom={chatbar.hoverZoom}
+      attention={chatbar.attention}
       unread={unread}
       badge-placement={badge.placement}
       badge-tone={badge.tone}

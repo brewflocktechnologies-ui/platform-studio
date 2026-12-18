@@ -32,7 +32,7 @@ test.describe('Microsoft tenant: the golden flow', () => {
 
   test('(phases 2-4) register, import the committed Fluent 2 files, pass the gate with nothing to map, publish 1.0.0', async ({ page }) => {
     await onboard(page, TENANT, 'Microsoft');
-    await page.goto(`${host(TENANT)}/studio`);
+    await page.goto(`${host(TENANT)}/dashboard`);
     await expect(page.getByTestId('no-draft')).toBeVisible();
 
     const form = page.getByRole('form', { name: 'Import DTCG tokens' });
@@ -67,7 +67,7 @@ test.describe('Microsoft tenant: the golden flow', () => {
 
   test('(phase 6) React and Lit both render the Microsoft tokens in light and dark', async ({ page }) => {
     const tokens = tokensOf(TENANT, '1.0.0');
-    await page.goto(`${host(TENANT)}/studio`);
+    await page.goto(`${host(TENANT)}/dashboard`);
     const preview = page.getByTestId('draft-preview');
     for (const mode of ['light', 'dark'] as const) {
       const brand = rgb(tokens[mode]['color.brand.background']);
@@ -102,7 +102,7 @@ test.describe('Microsoft tenant: the golden flow', () => {
   });
 
   test('(phase 7) the admin themes gallery lists the Microsoft tenant with its published system and colours', async ({ page }) => {
-    await page.goto('/studio/themes');
+    await page.goto('/dashboard/themes');
     await expect(page.getByRole('heading', { name: 'Tenant themes' })).toBeVisible();
     const card = page.getByTestId(`theme-card-${TENANT}`);
     await expect(card).toBeVisible();
@@ -121,7 +121,7 @@ test.describe('Microsoft tenant: the golden flow', () => {
     const panel = () => request.get(`${E2E_PLATFORM_ORIGIN}/embed/v1/panel.html?system=${TENANT}`);
     expect((await panel()).headers()['content-security-policy']).toContain("frame-ancestors 'none'");
 
-    await page.goto(`${host(TENANT)}/studio`);
+    await page.goto(`${host(TENANT)}/dashboard`);
     const allow = page.getByRole('form', { name: 'Allow an origin' });
     await allow.getByLabel('Origin').fill(ALLOWED_ORIGIN);
     await allow.getByRole('button', { name: 'Allow origin' }).click();

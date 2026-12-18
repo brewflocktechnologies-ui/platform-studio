@@ -75,7 +75,7 @@ export function manifestFont(tenantId: string, font: FontRef): DesignSystemFont 
 export function draftFontFaceCss(systemId: string, font: FontRef): string {
   // A variant system's draft font is looked up by its system id (validated by the route); the default system's is the host tenant's.
   const query = systemId.includes('--') ? `?system=${encodeURIComponent(systemId)}` : '';
-  return `@font-face{font-family:"${fontFamilyName(systemId, font.name)}";src:url("/studio/fonts/${checkedSha(font.sha256)}.woff2${query}") format("woff2");font-display:swap}`;
+  return `@font-face{font-family:"${fontFamilyName(systemId, font.name)}";src:url("/dashboard/fonts/${checkedSha(font.sha256)}.woff2${query}") format("woff2");font-display:swap}`;
 }
 
 export class FontQuotaError extends Error {

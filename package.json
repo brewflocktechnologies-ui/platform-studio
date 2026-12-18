@@ -13,12 +13,7 @@
     "dashboard": "pnpm tokens && pnpm --filter dashboard dev",
     "dashboard:e2e": "pnpm tokens && pnpm --filter @ds/embed build && pnpm --filter dashboard e2e",
     "studio:recompile": "pnpm tokens && pnpm --filter dashboard recompile",
-    "studio": "pnpm tokens && pnpm --filter dashboard dev",
-    "platform": "node scripts/platform.mjs",
-    "clean:slate": "node scripts/clean-slate.mjs",
-    "smoke": "node scripts/smoke.mjs",
-    "coverage": "node scripts/coverage.mjs",
-    "storybook:lit": "pnpm tokens && pnpm --filter @ds/lit storybook"
+    "studio": "pnpm tokens && pnpm --filter dashboard dev"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "3.2.7",

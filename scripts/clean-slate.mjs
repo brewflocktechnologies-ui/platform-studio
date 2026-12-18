@@ -21,10 +21,10 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const norm = (s) => s.replace(/\\/g, '/').toLowerCase();
 const repoKey = norm(repo);
 
-const envPorts = ['DASHBOARD_E2E_PORT', 'DASHBOARD_E2E_HOST_PORT']
+const envPorts = ['DASHBOARD_E2E_PORT', 'DASHBOARD_E2E_HOST_PORT', 'EMBED_HOST_PORT', 'EMBED_CDN_PORT']
   .map((k) => Number(process.env[k]))
   .filter(Number.isInteger);
-const PORTS = new Set([3000, 3100, 3101, 3102, 6007, ...envPorts]);
+const PORTS = new Set([3000, 3100, 3101, 3102, 5173, 5174, 5175, 6006, 6007, ...envPorts]);
 const SERVER_PATTERN = /\b(vite|next|storybook|playwright|turbo|size-limit|cem)\b/i;
 
 /** { pid, ppid, cmd } for every process (command lines included). */
@@ -123,6 +123,8 @@ if (process.argv.includes('--outputs')) {
     'apps/dashboard/.next',
     'apps/dashboard/.data',
     'apps/dashboard/public/vendor',
+    'apps/embed-fixture/generated',
+    'apps/storybook/storybook-static',
     'packages/lit/storybook-static',
   ];
   for (const base of ['packages', 'apps']) {

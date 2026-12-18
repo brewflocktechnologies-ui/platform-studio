@@ -5,8 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { canonicalTokenNames } from '@ds/tokens';
-import { widgetFieldSpecs } from '../src/app/studio/chat-widget-fields';
-import { chatWidgetCatalog, type CatalogRow } from '../src/app/studio/chat-widget-catalog';
+import { widgetFieldSpecs } from '../src/app/dashboard/chat-widget-fields';
+import { chatWidgetCatalog, type CatalogRow } from '../src/app/dashboard/chat-widget-catalog';
 import { WIDGET_FIELDS } from '../src/server/studio/widget';
 
 const rows: CatalogRow[] = chatWidgetCatalog.flatMap((tab) => tab.accordions.flatMap((accordion) => accordion.sections.flatMap((section) => [...section.rows])));
