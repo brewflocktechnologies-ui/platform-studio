@@ -1,7 +1,7 @@
 /**
  * The tenant design systems published on the platform, as Storybook's Vite config provides them (see
  * apps/storybook/.storybook/main.ts). Only the slice the stories use; the full type is `PlatformCatalog` in
- * `@ds/platform-client`. Empty when the platform is not configured.
+ * a tool that reads the dashboard catalogue (`GET /api/design-systems`). Empty when the platform is not configured.
  */
 declare module 'virtual:ds-platform-catalog' {
   import type { DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
