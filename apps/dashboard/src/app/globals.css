@@ -1,0 +1,60 @@
+/* Token theme + @ds/react components; this app's own utility classes come from src. */
+@import "@ds/react/styles.css";
+
+@source "../";
+
+/*
+ * The chat widget preview's window, as the embed draws it: the loader's frame (`.dock > .panel` in
+ * @ds/embed's widget.ts) and the panel page's shell (panel.css). Kept equal to them by
+ * test/chat-window-shell.test.ts.
+ */
+@utility chat-window {
+  /* As the embed's iframe (no box-sizing reset there): the border is outside the size. */
+  box-sizing: content-box;
+  inline-size: calc(var(--ds-spacing-xxxl) * 12);
+  block-size: calc(var(--ds-spacing-xxxl) * 18);
+  border-width: var(--ds-stroke-width-thin);
+  border-style: solid;
+  border-color: var(--ds-color-stroke-2);
+  border-radius: var(--ds-radius-surface);
+  box-shadow: var(--ds-shadow-16);
+  background-color: var(--ds-color-surface-canvas);
+  overflow: hidden;
+  /* The frame draws the border, radius and shadow, not the chat window shell inside it. */
+  & > ds-chat-panel::part(panel) {
+    border-style: none;
+    box-shadow: none;
+  }
+}
+
+/* Expanded is wider only: the height stays. */
+/* On a phone-sized screen (compact) the embed's open panel fills the screen with no frame of its own. */
+@utility chat-window-compact {
+  border-style: none;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: var(--ds-color-surface-canvas);
+  overflow: hidden;
+  & > ds-chat-panel::part(panel) {
+    border-style: none;
+    box-shadow: none;
+  }
+}
+
+/* The preview's phone screen: 12 × 21 of the spacing unit (384 × 672 by default), narrower than
+   the embed's compact breakpoint (the panel beside its margins), so the widget is compact on it. */
+@utility chat-phone {
+  inline-size: calc(var(--ds-spacing-xxxl) * 12);
+  block-size: calc(var(--ds-spacing-xxxl) * 21);
+}
+
+@utility chat-window-large {
+  inline-size: calc(var(--ds-spacing-xxxl) * 20);
+}
+
+/* The suggested replies above the composer. */
+@utility chat-replies {
+  padding-block: var(--ds-spacing-s);
+  padding-inline: var(--ds-spacing-l);
+  background-color: var(--ds-color-surface-card);
+}

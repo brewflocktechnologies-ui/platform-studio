@@ -1,0 +1,245 @@
+/*
+ * @ds/react stylesheet: Tailwind 4 with a token-driven theme.
+ *
+ * Import once, after the design system's tokens.css (or @ds/tokens/css/all.css):
+ *   import '@ds/tokens/css/all.css';
+ *   import '@ds/react/styles.css';
+ * or from a Tailwind CSS entry: @import "@ds/react/styles.css";
+ *
+ * Every theme value is `var(--ds-…)`. `inline` makes utilities reference the
+ * canonical variable directly (`h-9` → `calc(var(--ds-size-unit) * 9)`), so a
+ * value resolves on the element that uses it: nested design systems and local
+ * previews restyle correctly. `--*: initial` drops Tailwind's default palette and
+ * scales, so only these names exist.
+ *
+ * The two statements below are package-only: Tailwind scans the library's own
+ * sources, and apps add `@source` for their own utility classes. The shadcn
+ * registry ships the rest of this file as `ds-theme.css`, imported after the
+ * consumer's own `@import "tailwindcss"` (scripts/build-registry.mjs).
+ */
+@import "tailwindcss" source(none);
+@source "./components";
+
+/* `dark:` follows the selected design-system mode, not the OS. */
+@custom-variant dark (&:where([data-ds-mode=dark], [data-ds-mode=dark] *));
+
+@theme inline {
+  --*: initial;
+
+  /*
+   * Layout, not design tokens: viewport breakpoints (`md:`) and container sizes
+   * (`@container`, `max-w-md`) keep Tailwind's defaults. These two namespaces are
+   * the only non-token values allowed here (checked by conformance).
+   */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+  --container-3xs: 16rem;
+  --container-2xs: 18rem;
+  --container-xs: 20rem;
+  --container-sm: 24rem;
+  --container-md: 28rem;
+  --container-lg: 32rem;
+  --container-xl: 36rem;
+  --container-2xl: 42rem;
+  --container-3xl: 48rem;
+  --container-4xl: 56rem;
+  --container-5xl: 64rem;
+  --container-6xl: 72rem;
+  --container-7xl: 80rem;
+
+  /* Density: the numeric spacing scale is multiples of the system's unit. */
+  --spacing: var(--ds-size-unit);
+  --spacing-xxs: var(--ds-spacing-xxs);
+  --spacing-xs: var(--ds-spacing-xs);
+  --spacing-s: var(--ds-spacing-s);
+  --spacing-m: var(--ds-spacing-m);
+  --spacing-l: var(--ds-spacing-l);
+  --spacing-xl: var(--ds-spacing-xl);
+  --spacing-xxl: var(--ds-spacing-xxl);
+  --spacing-xxxl: var(--ds-spacing-xxxl);
+  --spacing-control-x: var(--ds-spacing-control-padding-x);
+  /* Control sizes differ per design system (a 32px dense control vs. a 56px field). */
+  --spacing-control: var(--ds-size-control-height);
+  --spacing-control-small: calc(var(--ds-size-control-height) - var(--ds-spacing-s));
+  --spacing-input: var(--ds-size-input-height);
+
+  /* Colour: canonical roles only. Hover and pressed are tokens, never opacity. */
+  --color-brand: var(--ds-color-brand-background);
+  --color-brand-hover: var(--ds-color-brand-background-hover);
+  --color-brand-pressed: var(--ds-color-brand-background-pressed);
+  --color-brand-foreground: var(--ds-color-brand-foreground);
+  --color-brand-stroke: var(--ds-color-brand-stroke);
+  --color-on-brand: var(--ds-color-foreground-on-brand);
+
+  --color-foreground-1: var(--ds-color-foreground-1);
+  --color-foreground-2: var(--ds-color-foreground-2);
+  --color-foreground-3: var(--ds-color-foreground-3);
+  --color-foreground-disabled: var(--ds-color-foreground-disabled);
+
+  --color-background-1: var(--ds-color-background-1);
+  --color-background-1-hover: var(--ds-color-background-1-hover);
+  --color-background-1-pressed: var(--ds-color-background-1-pressed);
+  --color-background-2: var(--ds-color-background-2);
+  --color-background-3: var(--ds-color-background-3);
+  --color-background-disabled: var(--ds-color-background-disabled);
+  --color-background-subtle-hover: var(--ds-color-background-subtle-hover);
+
+  --color-surface-canvas: var(--ds-color-surface-canvas);
+  --color-surface-card: var(--ds-color-surface-card);
+  --color-surface-raised: var(--ds-color-surface-raised);
+
+  --color-stroke-1: var(--ds-color-stroke-1);
+  --color-stroke-2: var(--ds-color-stroke-2);
+  --color-stroke-accessible: var(--ds-color-stroke-accessible);
+  --color-stroke-disabled: var(--ds-color-stroke-disabled);
+
+  --color-danger-foreground: var(--ds-color-status-danger-foreground);
+  --color-danger-background: var(--ds-color-status-danger-background);
+  --color-danger-border: var(--ds-color-status-danger-border);
+  --color-success-foreground: var(--ds-color-status-success-foreground);
+  --color-success-background: var(--ds-color-status-success-background);
+  --color-success-border: var(--ds-color-status-success-border);
+  --color-warning-foreground: var(--ds-color-status-warning-foreground);
+  --color-warning-background: var(--ds-color-status-warning-background);
+  --color-warning-border: var(--ds-color-status-warning-border);
+
+  --color-focus-outer: var(--ds-color-focus-stroke-outer);
+  --color-focus-inner: var(--ds-color-focus-stroke-inner);
+
+  /* Shape. */
+  --radius-small: var(--ds-radius-small);
+  --radius-medium: var(--ds-radius-medium);
+  --radius-large: var(--ds-radius-large);
+  --radius-xlarge: var(--ds-radius-xlarge);
+  --radius-circular: var(--ds-radius-circular);
+  --radius-control: var(--ds-radius-control);
+  --radius-input: var(--ds-radius-input);
+  --radius-surface: var(--ds-radius-surface);
+
+  /* Type. `text-300` sets the size and its paired line height. */
+  --font-base: var(--ds-font-family-base);
+  --font-monospace: var(--ds-font-family-monospace);
+  --default-font-family: var(--ds-font-family-base);
+  --default-mono-font-family: var(--ds-font-family-monospace);
+
+  --text-200: var(--ds-font-size-200);
+  --text-200--line-height: var(--ds-line-height-200);
+  --text-300: var(--ds-font-size-300);
+  --text-300--line-height: var(--ds-line-height-300);
+  --text-400: var(--ds-font-size-400);
+  --text-400--line-height: var(--ds-line-height-400);
+  --text-500: var(--ds-font-size-500);
+  --text-600: var(--ds-font-size-600);
+  --text-600--line-height: var(--ds-line-height-600);
+  --text-700: var(--ds-font-size-700);
+
+  --leading-200: var(--ds-line-height-200);
+  --leading-300: var(--ds-line-height-300);
+  --leading-400: var(--ds-line-height-400);
+  --leading-600: var(--ds-line-height-600);
+
+  --font-weight-regular: var(--ds-font-weight-regular);
+  --font-weight-medium: var(--ds-font-weight-medium);
+  --font-weight-semibold: var(--ds-font-weight-semibold);
+  --font-weight-bold: var(--ds-font-weight-bold);
+
+  /* Elevation. */
+  --shadow-2: var(--ds-shadow-2);
+  --shadow-4: var(--ds-shadow-4);
+  --shadow-8: var(--ds-shadow-8);
+  --shadow-16: var(--ds-shadow-16);
+  --shadow-card: var(--ds-shadow-card);
+}
+
+/*
+ * Token utilities Tailwind has no theme namespace for: stroke widths, icon
+ * size, and the focus / field indicators, which combine width and colour tokens.
+ * Registered with tailwind-merge in src/lib/utils.ts.
+ */
+@utility border-thin {
+  border-style: solid;
+  border-width: var(--ds-stroke-width-thin);
+}
+
+@utility border-t-thin {
+  border-top-style: solid;
+  border-top-width: var(--ds-stroke-width-thin);
+}
+
+@utility border-b-thin {
+  border-bottom-style: solid;
+  border-bottom-width: var(--ds-stroke-width-thin);
+}
+
+/* Icons sized by the surrounding type token (1em), not a fixed length. */
+@utility size-em {
+  width: 1em;
+  height: 1em;
+}
+
+/* Two-tone focus ring, visible on any surface: outer outline plus inner inset line. */
+@utility focus-ring {
+  outline: var(--ds-focus-width) solid var(--ds-color-focus-stroke-outer);
+  outline-offset: var(--ds-stroke-width-thin);
+  box-shadow: inset 0 0 0 var(--ds-stroke-width-thin) var(--ds-color-focus-stroke-inner);
+}
+
+/* Field indicator: a thickened bottom edge drawn as an inset shadow, so layout never shifts. */
+@utility indicator-brand {
+  box-shadow: inset 0 calc(-1 * var(--ds-stroke-width-thick)) 0 0 var(--ds-color-brand-stroke);
+}
+
+@utility indicator-danger {
+  box-shadow: inset 0 calc(-1 * var(--ds-stroke-width-thick)) 0 0 var(--ds-color-status-danger-border);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--ds-font-family-base);
+    font-size: var(--ds-font-size-300);
+    line-height: var(--ds-line-height-300);
+    font-weight: var(--ds-font-weight-regular);
+    color: var(--ds-color-foreground-1);
+    background-color: var(--ds-color-surface-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Local provider scope (Storybook, side-by-side previews) gets the same base. */
+  .ds-root {
+    font-family: var(--ds-font-family-base);
+    font-size: var(--ds-font-size-300);
+    line-height: var(--ds-line-height-300);
+    color: var(--ds-color-foreground-1);
+    background-color: var(--ds-color-surface-canvas);
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--ds-color-foreground-1);
+    font-weight: var(--ds-font-weight-semibold);
+  }
+
+  h1 {
+    font-size: var(--ds-font-size-700);
+    line-height: 1.2;
+  }
+
+  h2 {
+    font-size: var(--ds-font-size-600);
+    line-height: var(--ds-line-height-600);
+  }
+
+  h3 {
+    font-size: var(--ds-font-size-500);
+    line-height: var(--ds-line-height-400);
+  }
+}

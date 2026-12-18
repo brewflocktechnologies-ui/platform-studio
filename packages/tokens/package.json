@@ -1,0 +1,35 @@
+{
+  "name": "@ds/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": ["**/*.css"],
+  "description": "Canonical semantic layer, external-theme adapters and Style Dictionary pipeline.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./canonical": "./src/canonical.ts",
+    "./ids": "./src/ids.ts",
+    "./catalog": "./src/catalog.ts",
+    "./adapters": "./src/adapters/index.ts",
+    "./compile": "./src/compile.ts",
+    "./store": "./src/store-fs.ts",
+    "./sources/*": "./sources/*",
+    "./ds/*": "./dist/ds/*",
+    "./systems.json": "./dist/systems.json",
+    "./css/*": "./dist/css/*"
+  },
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "style-dictionary": "^5.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
+  }
+}

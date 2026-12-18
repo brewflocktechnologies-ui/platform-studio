@@ -1,0 +1,323 @@
+{
+  "$description": "Google tenant, dark mode. Canonical token names, opaque colours, px lengths. Generated from a Material Theme Builder export (dark/m3.json); see the mapping table.",
+  "color": {
+    "brand": {
+      "background": {
+        "$type": "color",
+        "$value": "#D0BCFF",
+        "$description": "zip: Schemes.Primary"
+      },
+      "background-hover": {
+        "$type": "color",
+        "$value": "#C4AFF4",
+        "$description": "zip: Schemes.Primary with 8% Schemes.On-Primary"
+      },
+      "background-pressed": {
+        "$type": "color",
+        "$value": "#C1ACF1",
+        "$description": "zip: Schemes.Primary with 10% Schemes.On-Primary"
+      },
+      "foreground": {
+        "$type": "color",
+        "$value": "#D0BCFF",
+        "$description": "zip: Schemes.Primary"
+      },
+      "stroke": {
+        "$type": "color",
+        "$value": "#D0BCFF",
+        "$description": "zip: Schemes.Primary"
+      }
+    },
+    "foreground": {
+      "1": {
+        "$type": "color",
+        "$value": "#E6E0E9",
+        "$description": "zip: Schemes.On-Surface"
+      },
+      "2": {
+        "$type": "color",
+        "$value": "#CAC4D0",
+        "$description": "zip: Schemes.On-Surface-Variant"
+      },
+      "3": {
+        "$type": "color",
+        "$value": "#938F99",
+        "$description": "zip: Schemes.Outline"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "#646067",
+        "$description": "zip: Schemes.On-Surface at 38% over Schemes.Surface (the M3 state opacity, composited opaque)"
+      },
+      "on-brand": {
+        "$type": "color",
+        "$value": "#381E72",
+        "$description": "zip: Schemes.On-Primary"
+      }
+    },
+    "background": {
+      "1": {
+        "$type": "color",
+        "$value": "#0F0D13",
+        "$description": "zip: Schemes.Surface-Container-Lowest"
+      },
+      "2": {
+        "$type": "color",
+        "$value": "#211F26",
+        "$description": "zip: Schemes.Surface-Container"
+      },
+      "3": {
+        "$type": "color",
+        "$value": "#2B2930",
+        "$description": "zip: Schemes.Surface-Container-High"
+      },
+      "1-hover": {
+        "$type": "color",
+        "$value": "#201E24",
+        "$description": "zip: Schemes.Surface-Container-Lowest with 8% Schemes.On-Surface"
+      },
+      "1-pressed": {
+        "$type": "color",
+        "$value": "#252228",
+        "$description": "zip: Schemes.Surface-Container-Lowest with 10% Schemes.On-Surface"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "#2D2B31",
+        "$description": "zip: Schemes.On-Surface at 12% over Schemes.Surface (the M3 state opacity, composited opaque)"
+      },
+      "subtle-hover": {
+        "$type": "color",
+        "$value": "#252229",
+        "$description": "zip: Schemes.On-Surface at 8% over Schemes.Surface (the M3 state opacity, composited opaque)"
+      }
+    },
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$value": "#141218",
+        "$description": "zip: Schemes.Surface"
+      },
+      "card": {
+        "$type": "color",
+        "$value": "#0F0D13",
+        "$description": "zip: Schemes.Surface-Container-Lowest"
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "#211F26",
+        "$description": "zip: Schemes.Surface-Container"
+      }
+    },
+    "status": {
+      "danger": {
+        "background": {
+          "$type": "color",
+          "$value": "#8C1D18",
+          "$description": "zip: Schemes.Error-Container"
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "#F2B8B5",
+          "$description": "zip: Schemes.Error"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#F2B8B5",
+          "$description": "zip: Schemes.Error"
+        }
+      }
+    },
+    "stroke": {
+      "1": {
+        "$type": "color",
+        "$value": "#938F99",
+        "$description": "zip: Schemes.Outline"
+      },
+      "2": {
+        "$type": "color",
+        "$value": "#49454F",
+        "$description": "zip: Schemes.Outline-Variant"
+      },
+      "accessible": {
+        "$type": "color",
+        "$value": "#938F99",
+        "$description": "zip: Schemes.Outline"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "#2D2B31",
+        "$description": "zip: Schemes.On-Surface at 12% over Schemes.Surface (the M3 state opacity, composited opaque)"
+      }
+    },
+    "focus": {
+      "stroke-outer": {
+        "$type": "color",
+        "$value": "#D0BCFF",
+        "$description": "zip: Schemes.Primary"
+      },
+      "stroke-inner": {
+        "$type": "color",
+        "$value": "#141218",
+        "$description": "zip: Schemes.Surface"
+      }
+    }
+  },
+  "radius": {
+    "small": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$description": "zip: shared/shape.json Corner.Small"
+    },
+    "medium": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$description": "zip: shared/shape.json Corner.Medium"
+    },
+    "large": {
+      "$type": "dimension",
+      "$value": "16px",
+      "$description": "zip: shared/shape.json Corner.Large"
+    },
+    "xlarge": {
+      "$type": "dimension",
+      "$value": "28px",
+      "$description": "zip: shared/shape.json Corner.Extra-large"
+    },
+    "circular": {
+      "$type": "dimension",
+      "$value": "9999px",
+      "$description": "zip: shared/shape.json Corner.Full (1000 px raised to 9999 px so large surfaces stay pill-shaped)"
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": "9999px",
+      "$description": "zip: shared/shape.json Corner.Full (1000 px raised to 9999 px so large surfaces stay pill-shaped)"
+    },
+    "input": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "zip: shared/shape.json Corner.Extra-small"
+    },
+    "surface": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$description": "zip: shared/shape.json Corner.Medium"
+    }
+  },
+  "font": {
+    "family": {
+      "base": {
+        "$type": "fontFamily",
+        "$value": [
+          "Roboto",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "Helvetica",
+          "Arial",
+          "sans-serif"
+        ],
+        "$description": "zip: baseline/font-theme.json Static.Font.Plain = Roboto; system fallback stack added (no web font ships with the import)"
+      }
+    },
+    "size": {
+      "200": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$description": "zip: shared/typescale.json Body-Small.Size"
+      },
+      "300": {
+        "$type": "dimension",
+        "$value": "14px",
+        "$description": "zip: shared/typescale.json Body-Medium.Size"
+      },
+      "400": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$description": "zip: shared/typescale.json Body-Large.Size"
+      },
+      "500": {
+        "$type": "dimension",
+        "$value": "22px",
+        "$description": "zip: shared/typescale.json Title-Large.Size"
+      },
+      "600": {
+        "$type": "dimension",
+        "$value": "28px",
+        "$description": "zip: shared/typescale.json Headline-Medium.Size"
+      },
+      "700": {
+        "$type": "dimension",
+        "$value": "36px",
+        "$description": "zip: shared/typescale.json Display-Small.Size"
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "zip: baseline/font-theme.json Static.Weight.Regular = Regular"
+      },
+      "medium": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$description": "zip: baseline/font-theme.json Static.Weight.Medium = Medium"
+      },
+      "semibold": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "zip: baseline/font-theme.json Static.Weight.Bold = SemiBold"
+      }
+    }
+  },
+  "line-height": {
+    "200": {
+      "$type": "dimension",
+      "$value": "16px",
+      "$description": "zip: shared/typescale.json Body-Small.Line-Height"
+    },
+    "300": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "zip: shared/typescale.json Body-Medium.Line-Height"
+    },
+    "400": {
+      "$type": "dimension",
+      "$value": "24px",
+      "$description": "zip: shared/typescale.json Body-Large.Line-Height"
+    },
+    "600": {
+      "$type": "dimension",
+      "$value": "36px",
+      "$description": "zip: shared/typescale.json Headline-Medium.Line-Height"
+    }
+  },
+  "shadow": {
+    "2": {
+      "$type": "shadow",
+      "$value": "0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15)",
+      "$description": "zip: shared/shadows.json M3.Elevation-Dark.1"
+    },
+    "4": {
+      "$type": "shadow",
+      "$value": "0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15)",
+      "$description": "zip: shared/shadows.json M3.Elevation-Dark.2"
+    },
+    "8": {
+      "$type": "shadow",
+      "$value": "0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15)",
+      "$description": "zip: shared/shadows.json M3.Elevation-Dark.3"
+    },
+    "16": {
+      "$type": "shadow",
+      "$value": "0 2px 3px 0 rgba(0, 0, 0, 0.3), 0 6px 10px 4px rgba(0, 0, 0, 0.15)",
+      "$description": "zip: shared/shadows.json M3.Elevation-Dark.4"
+    },
+    "card": {
+      "$type": "shadow",
+      "$value": "0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15)",
+      "$description": "zip: shared/shadows.json M3.Elevation-Dark.2"
+    }
+  }
+}

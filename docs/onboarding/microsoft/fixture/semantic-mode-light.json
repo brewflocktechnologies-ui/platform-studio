@@ -1,0 +1,264 @@
+{
+  "semantic": {
+    "Brand": {
+      "Background": {
+        "1": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Brand-80}"
+          },
+          "Hover": {
+            "$type": "color",
+            "$value": "{primitive.Brand-70}"
+          },
+          "Pressed": {
+            "$type": "color",
+            "$value": "{primitive.Brand-40}"
+          }
+        }
+      },
+      "Foreground": {
+        "1": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Brand-80}"
+          }
+        },
+        "Inverted": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Brand-100}"
+          }
+        }
+      },
+      "Stroke": {
+        "1": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Brand-80}"
+          }
+        }
+      }
+    },
+    "Neutral": {
+      "Foreground": {
+        "1": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Colors.Neutral.Grey-14}"
+          }
+        },
+        "2": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Colors.Neutral.Grey-26}"
+          }
+        },
+        "3": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Colors.Neutral.Grey-38}"
+          }
+        },
+        "Inverted": {
+          "1": {
+            "Rest": {
+              "$type": "color",
+              "$value": "{primitive.Colors.Neutral.White}"
+            }
+          }
+        },
+        "On-Brand": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Colors.Neutral.White}"
+          }
+        },
+        "Disabled": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Colors.Neutral.Grey-74}"
+          }
+        }
+      },
+      "Stroke": {
+        "1": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Colors.Neutral.Grey-82}"
+          }
+        },
+        "2": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Colors.Neutral.Grey-88}"
+          }
+        },
+        "Focus": {
+          "1": {
+            "Rest": {
+              "$type": "color",
+              "$value": "{primitive.Colors.Neutral.White}"
+            }
+          },
+          "2": {
+            "Rest": {
+              "$type": "color",
+              "$value": "{primitive.Colors.Neutral.Black}"
+            }
+          }
+        },
+        "Accessible": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Colors.Neutral.Grey-38}"
+          }
+        },
+        "Disabled": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Colors.Neutral.Grey-88}"
+          }
+        }
+      },
+      "Background": {
+        "1": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Colors.Neutral.White}"
+          },
+          "Hover": {
+            "$type": "color",
+            "$value": "{primitive.Colors.Neutral.Grey-96}"
+          },
+          "Pressed": {
+            "$type": "color",
+            "$value": "{primitive.Colors.Neutral.Grey-88}"
+          }
+        },
+        "2": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Colors.Neutral.Grey-98}"
+          }
+        },
+        "3": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Colors.Neutral.Grey-96}"
+          }
+        },
+        "Inverted": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Colors.Neutral.Grey-16}"
+          }
+        },
+        "Disabled": {
+          "Rest": {
+            "$type": "color",
+            "$value": "{primitive.Colors.Neutral.Grey-94}"
+          }
+        },
+        "Subtle": {
+          "Hover": {
+            "$type": "color",
+            "$value": "{primitive.Colors.Neutral.Grey-96}"
+          }
+        }
+      }
+    },
+    "Status": {
+      "Danger": {
+        "Foreground": {
+          "1": {
+            "Rest": {
+              "$type": "color",
+              "$value": "{primitive.Colors.Shared.Cranberry.Shade-10}"
+            }
+          },
+          "Inverted": {
+            "Rest": {
+              "$type": "color",
+              "$value": "{primitive.Colors.Shared.Cranberry.Tint-30}"
+            }
+          }
+        },
+        "Background": {
+          "1": {
+            "Rest": {
+              "$type": "color",
+              "$value": "{primitive.Colors.Shared.Cranberry.Tint-60}"
+            }
+          }
+        },
+        "Stroke": {
+          "2": {
+            "Rest": {
+              "$type": "color",
+              "$value": "{primitive.Colors.Shared.Cranberry.Primary}"
+            }
+          }
+        }
+      },
+      "Success": {
+        "Foreground": {
+          "1": {
+            "Rest": {
+              "$type": "color",
+              "$value": "{primitive.Colors.Shared.Green.Shade-10}"
+            }
+          }
+        },
+        "Background": {
+          "1": {
+            "Rest": {
+              "$type": "color",
+              "$value": "{primitive.Colors.Shared.Green.Tint-60}"
+            }
+          }
+        },
+        "Stroke": {
+          "1": {
+            "Rest": {
+              "$type": "color",
+              "$value": "{primitive.Colors.Shared.Green.Tint-40}"
+            }
+          }
+        }
+      },
+      "Warning": {
+        "Foreground": {
+          "1": {
+            "Rest": {
+              "$type": "color",
+              "$value": "{primitive.Colors.Shared.Orange.Shade-20}"
+            }
+          },
+          "Inverted": {
+            "Rest": {
+              "$type": "color",
+              "$value": "{primitive.Colors.Shared.Orange.Tint-30}"
+            }
+          }
+        },
+        "Background": {
+          "1": {
+            "Rest": {
+              "$type": "color",
+              "$value": "{primitive.Colors.Shared.Orange.Tint-60}"
+            }
+          }
+        },
+        "Stroke": {
+          "1": {
+            "Rest": {
+              "$type": "color",
+              "$value": "{primitive.Colors.Shared.Orange.Tint-40}"
+            }
+          }
+        }
+      }
+    }
+  }
+}

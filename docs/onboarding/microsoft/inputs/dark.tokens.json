@@ -1,0 +1,442 @@
+{
+  "$description": "Microsoft (Fluent 2) tenant, dark mode. Canonical token names, opaque colours, px lengths. Generated from fluent2.zip, which has a light mode only; \"inferred\" and \"dark-theme\" entries are not in the export and need Microsoft sign-off.",
+  "color": {
+    "brand": {
+      "background": {
+        "$type": "color",
+        "$value": "#115EA3",
+        "$description": "dark-theme: primitive.Brand-70 (Fluent 2 dark theme step; the export has no dark mode)"
+      },
+      "background-hover": {
+        "$type": "color",
+        "$value": "#0F6CBD",
+        "$description": "dark-theme: primitive.Brand-80 (Fluent 2 dark theme step; the export has no dark mode)"
+      },
+      "background-pressed": {
+        "$type": "color",
+        "$value": "#0C3B5E",
+        "$description": "dark-theme: primitive.Brand-40 (Fluent 2 dark theme step; the export has no dark mode)"
+      },
+      "foreground": {
+        "$type": "color",
+        "$value": "#479EF5",
+        "$description": "zip: semantic.Brand.Foreground.Inverted.Rest"
+      },
+      "stroke": {
+        "$type": "color",
+        "$value": "#479EF5",
+        "$description": "dark-theme: primitive.Brand-100 (Fluent 2 dark theme step; the export has no dark mode)"
+      }
+    },
+    "foreground": {
+      "1": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "zip: semantic.Neutral.Foreground.Inverted.1.Rest"
+      },
+      "2": {
+        "$type": "color",
+        "$value": "#D6D6D6",
+        "$description": "dark-theme: primitive.Neutral.Grey-84 (Fluent 2 dark theme step; the export has no dark mode)"
+      },
+      "3": {
+        "$type": "color",
+        "$value": "#ADADAD",
+        "$description": "dark-theme: primitive.Neutral.Grey-68 (Fluent 2 dark theme step; the export has no dark mode)"
+      },
+      "on-brand": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "zip: semantic.Neutral.Foreground.On-Brand.Rest"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "#5C5C5C",
+        "$description": "dark-theme: primitive.Neutral.Grey-36 (Fluent 2 dark theme step; the export has no dark mode)"
+      }
+    },
+    "focus": {
+      "stroke-outer": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "dark-theme: semantic.Neutral.Stroke.Focus.1.Rest (Fluent 2 dark theme step; the export has no dark mode)"
+      },
+      "stroke-inner": {
+        "$type": "color",
+        "$value": "#000000",
+        "$description": "dark-theme: semantic.Neutral.Stroke.Focus.2.Rest (Fluent 2 dark theme step; the export has no dark mode)"
+      }
+    },
+    "background": {
+      "1": {
+        "$type": "color",
+        "$value": "#292929",
+        "$description": "zip: semantic.Neutral.Background.Inverted.Rest"
+      },
+      "2": {
+        "$type": "color",
+        "$value": "#1F1F1F",
+        "$description": "dark-theme: primitive.Neutral.Grey-12 (Fluent 2 dark theme step; the export has no dark mode)"
+      },
+      "3": {
+        "$type": "color",
+        "$value": "#141414",
+        "$description": "dark-theme: primitive.Neutral.Grey-8 (Fluent 2 dark theme step; the export has no dark mode)"
+      },
+      "1-hover": {
+        "$type": "color",
+        "$value": "#3D3D3D",
+        "$description": "dark-theme: primitive.Neutral.Grey-24 (Fluent 2 dark theme step; the export has no dark mode)"
+      },
+      "1-pressed": {
+        "$type": "color",
+        "$value": "#1F1F1F",
+        "$description": "dark-theme: primitive.Neutral.Grey-12 (Fluent 2 dark theme step; the export has no dark mode)"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "#141414",
+        "$description": "dark-theme: primitive.Neutral.Grey-8 (Fluent 2 dark theme step; the export has no dark mode)"
+      },
+      "subtle-hover": {
+        "$type": "color",
+        "$value": "#383838",
+        "$description": "dark-theme: primitive.Neutral.Grey-22 (Fluent 2 dark theme step; the export has no dark mode)"
+      }
+    },
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$value": "#1F1F1F",
+        "$description": "dark-theme: primitive.Neutral.Grey-12 (Fluent 2 dark theme step; the export has no dark mode)"
+      },
+      "card": {
+        "$type": "color",
+        "$value": "#292929",
+        "$description": "zip: semantic.Neutral.Background.Inverted.Rest"
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "#292929",
+        "$description": "zip: semantic.Neutral.Background.Inverted.Rest"
+      }
+    },
+    "status": {
+      "danger": {
+        "foreground": {
+          "$type": "color",
+          "$value": "#EEACB2",
+          "$description": "gate-adjusted: semantic.Status.Danger.Foreground.Inverted.Rest is #DC626D (4.16:1 on #292929, needs 4.5); primitive.Shared.Cranberry.Tint-40 used"
+        },
+        "background": {
+          "$type": "color",
+          "$value": "#3B0509",
+          "$description": "dark-theme: primitive.Shared.Cranberry.Shade-40 (Fluent 2 dark theme step; the export has no dark mode)"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#DC626D",
+          "$description": "dark-theme: primitive.Shared.Cranberry.Tint-30 (Fluent 2 dark theme step; the export has no dark mode)"
+        }
+      },
+      "success": {
+        "foreground": {
+          "$type": "color",
+          "$value": "#54B054",
+          "$description": "dark-theme: primitive.Shared.Green.Tint-30 (Fluent 2 dark theme step; the export has no dark mode)"
+        },
+        "background": {
+          "$type": "color",
+          "$value": "#052505",
+          "$description": "dark-theme: primitive.Shared.Green.Shade-40 (Fluent 2 dark theme step; the export has no dark mode)"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#54B054",
+          "$description": "inferred: primitive.Shared.Green.Tint-30 (dark success border is not in the export or in Fluent 2's dark theme; it takes the success text colour, as the platform derive rule does)"
+        }
+      },
+      "warning": {
+        "foreground": {
+          "$type": "color",
+          "$value": "#FAA06B",
+          "$description": "zip: semantic.Status.Warning.Foreground.Inverted.Rest"
+        },
+        "background": {
+          "$type": "color",
+          "$value": "#4A1E04",
+          "$description": "dark-theme: primitive.Shared.Orange.Shade-40 (Fluent 2 dark theme step; the export has no dark mode)"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#FAA06B",
+          "$description": "inferred: primitive.Shared.Orange.Tint-30 (dark warning border is not in the export or in Fluent 2's dark theme; it takes the warning text colour, as the platform derive rule does)"
+        }
+      }
+    },
+    "stroke": {
+      "1": {
+        "$type": "color",
+        "$value": "#666666",
+        "$description": "dark-theme: primitive.Neutral.Grey-40 (Fluent 2 dark theme step; the export has no dark mode)"
+      },
+      "2": {
+        "$type": "color",
+        "$value": "#525252",
+        "$description": "dark-theme: primitive.Neutral.Grey-32 (Fluent 2 dark theme step; the export has no dark mode)"
+      },
+      "accessible": {
+        "$type": "color",
+        "$value": "#ADADAD",
+        "$description": "dark-theme: primitive.Neutral.Grey-68 (Fluent 2 dark theme step; the export has no dark mode)"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "#424242",
+        "$description": "dark-theme: primitive.Neutral.Grey-26 (Fluent 2 dark theme step; the export has no dark mode)"
+      }
+    }
+  },
+  "stroke": {
+    "width": {
+      "thin": {
+        "$type": "dimension",
+        "$value": "1px",
+        "$description": "zip: semantic.Stroke-width.Thin"
+      },
+      "thick": {
+        "$type": "dimension",
+        "$value": "2px",
+        "$description": "zip: semantic.Stroke-width.Thick"
+      }
+    }
+  },
+  "focus": {
+    "width": {
+      "$type": "dimension",
+      "$value": "2px",
+      "$description": "zip: semantic.Stroke-width.Thick"
+    }
+  },
+  "radius": {
+    "small": {
+      "$type": "dimension",
+      "$value": "2px",
+      "$description": "zip: semantic.Corner-radius.Small"
+    },
+    "medium": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "zip: semantic.Corner-radius.Medium"
+    },
+    "large": {
+      "$type": "dimension",
+      "$value": "6px",
+      "$description": "zip: semantic.Corner-radius.Large"
+    },
+    "xlarge": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$description": "zip: semantic.Corner-radius.X-Large"
+    },
+    "circular": {
+      "$type": "dimension",
+      "$value": "9999px",
+      "$description": "zip: semantic.Corner-radius.Radius-Circular"
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "zip: component.Button.Container"
+    },
+    "input": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "zip: semantic.Corner-radius.Medium"
+    },
+    "surface": {
+      "$type": "dimension",
+      "$value": "6px",
+      "$description": "zip: semantic.Corner-radius.Large"
+    }
+  },
+  "spacing": {
+    "xxs": {
+      "$type": "dimension",
+      "$value": "2px",
+      "$description": "zip: semantic.Spacing.Horizontal.XXS"
+    },
+    "xs": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "zip: semantic.Spacing.Horizontal.XS"
+    },
+    "s": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$description": "zip: semantic.Spacing.Horizontal.S"
+    },
+    "m": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$description": "zip: semantic.Spacing.Horizontal.M"
+    },
+    "l": {
+      "$type": "dimension",
+      "$value": "16px",
+      "$description": "zip: semantic.Spacing.Horizontal.L"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "zip: semantic.Spacing.Horizontal.XL"
+    },
+    "xxl": {
+      "$type": "dimension",
+      "$value": "24px",
+      "$description": "zip: semantic.Spacing.Horizontal.XXL"
+    },
+    "xxxl": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$description": "zip: semantic.Spacing.Horizontal.XXXL"
+    },
+    "control-padding-x": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$description": "zip: semantic.Spacing.Horizontal.M"
+    }
+  },
+  "size": {
+    "unit": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "zip: semantic.Spacing.Horizontal.XS"
+    },
+    "control-height": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$description": "inferred: primitive.Size.320 (the export has no control size token; Fluent 2's medium control is 32 px (primitive Size.320))"
+    },
+    "input-height": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$description": "inferred: primitive.Size.320 (the export has no control size token; Fluent 2's medium input is 32 px (primitive Size.320))"
+    }
+  },
+  "font": {
+    "family": {
+      "base": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "Helvetica",
+          "Arial",
+          "sans-serif"
+        ],
+        "$description": "zip: primitive.Typography.Font-family.Base = Inter; system fallback stack added (no web font ships with the import)"
+      }
+    },
+    "size": {
+      "200": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$description": "zip: primitive.Typography.Font-size.200"
+      },
+      "300": {
+        "$type": "dimension",
+        "$value": "14px",
+        "$description": "zip: primitive.Typography.Font-size.300"
+      },
+      "400": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$description": "zip: primitive.Typography.Font-size.400"
+      },
+      "500": {
+        "$type": "dimension",
+        "$value": "20px",
+        "$description": "zip: primitive.Typography.Font-size.500"
+      },
+      "600": {
+        "$type": "dimension",
+        "$value": "24px",
+        "$description": "zip: primitive.Typography.Font-size.600"
+      },
+      "700": {
+        "$type": "dimension",
+        "$value": "28px",
+        "$description": "zip: primitive.Typography.Font-size.700"
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "zip: primitive.Typography.Weight.Regular"
+      },
+      "semibold": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "zip: primitive.Typography.Weight.Semibold"
+      },
+      "bold": {
+        "$type": "fontWeight",
+        "$value": 700,
+        "$description": "zip: primitive.Typography.Weight.Bold"
+      }
+    }
+  },
+  "line-height": {
+    "200": {
+      "$type": "dimension",
+      "$value": "16px",
+      "$description": "zip: primitive.Typography.Line-height.200 (number, converted to px)"
+    },
+    "300": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "zip: primitive.Typography.Line-height.300 (number, converted to px)"
+    },
+    "400": {
+      "$type": "dimension",
+      "$value": "22px",
+      "$description": "zip: primitive.Typography.Line-height.400 (number, converted to px)"
+    },
+    "600": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$description": "zip: primitive.Typography.Line-height.600 (number, converted to px)"
+    }
+  },
+  "shadow": {
+    "2": {
+      "$type": "shadow",
+      "$value": "0 0 2px 0 rgba(0, 0, 0, 0.24), 0 1px 2px 0 rgba(0, 0, 0, 0.28)",
+      "$description": "dark-theme: Shadow-02 with every alpha doubled (Fluent 2 dark shadows; the export has one set)"
+    },
+    "4": {
+      "$type": "shadow",
+      "$value": "0 0 2px 0 rgba(0, 0, 0, 0.24), 0 2px 4px 0 rgba(0, 0, 0, 0.28)",
+      "$description": "dark-theme: Shadow-04 with every alpha doubled (Fluent 2 dark shadows; the export has one set)"
+    },
+    "8": {
+      "$type": "shadow",
+      "$value": "0 0 2px 0 rgba(0, 0, 0, 0.24), 0 4px 8px 0 rgba(0, 0, 0, 0.28)",
+      "$description": "dark-theme: Shadow-08 with every alpha doubled (Fluent 2 dark shadows; the export has one set)"
+    },
+    "16": {
+      "$type": "shadow",
+      "$value": "0 0 2px 0 rgba(0, 0, 0, 0.24), 0 8px 16px 0 rgba(0, 0, 0, 0.28)",
+      "$description": "dark-theme: Shadow-16 with every alpha doubled (Fluent 2 dark shadows; the export has one set)"
+    },
+    "card": {
+      "$type": "shadow",
+      "$value": "0 0 2px 0 rgba(0, 0, 0, 0.24), 0 2px 4px 0 rgba(0, 0, 0, 0.28)",
+      "$description": "dark-theme: Shadow-04 with every alpha doubled (Fluent 2 dark shadows; the export has one set)"
+    }
+  }
+}

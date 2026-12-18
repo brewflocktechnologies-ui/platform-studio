@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "paths": {
+      "@ds/react/*": ["./src/*"]
+    }
+  },
+  "include": ["src", "test", "vitest.config.ts"]
+}

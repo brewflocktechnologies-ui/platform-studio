@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+storybook-static/
+.turbo/
+test-results/
+playwright-report/
+*.log
+.claude/worktrees/
+.next
+packages/tokens/.build.lock
+coverage/

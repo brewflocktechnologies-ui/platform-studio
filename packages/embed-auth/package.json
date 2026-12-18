@@ -1,0 +1,24 @@
+{
+  "name": "@ds/embed-auth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Embed auth (server-side only): tenant embed config, platform-signed origin-bound JWTs (EdDSA / Ed25519), JWKS, and the token, JWKS and session endpoints as Fetch API handlers.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@ds/embed": "workspace:*",
+    "@ds/tokens": "workspace:*",
+    "jose": "6.2.17"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "vitest": "3.2.7"
+  }
+}

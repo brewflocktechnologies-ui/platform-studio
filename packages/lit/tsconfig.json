@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Lit's standard (TC39) decorators on `accessor` fields. Never `experimentalDecorators`.
+    "experimentalDecorators": false,
+    "useDefineForClassFields": true
+  },
+  "include": ["src", "test", ".storybook", "vitest.config.ts"]
+}

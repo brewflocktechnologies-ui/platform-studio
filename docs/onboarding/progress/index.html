@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Onboarding progress</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --fg: #1f2328;
+        --muted: #59636e;
+        --line: #d1d9e0;
+        --card: #f6f8fa;
+        --done: #1a7f37;
+        --active: #0969da;
+        --blocked: #7d4e00;
+        --failed: #cf222e;
+        --pending: #59636e;
+        --on-status: #ffffff;
+        --focus: #0969da;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1117;
+          --fg: #f0f5fc;
+          --muted: #9198a1;
+          --line: #3d444d;
+          --card: #151b23;
+          --done: #238636;
+          --active: #1f6feb;
+          --blocked: #9e6a03;
+          --failed: #da3633;
+          --pending: #656c76;
+          --focus: #4493f8;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      }
+      main {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 24px 0 8px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+        margin: 8px 0;
+      }
+      button,
+      select,
+      .file {
+        font: inherit;
+        color: var(--fg);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 4px 12px;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .file input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .file:focus-within {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .banner {
+        border: 1px solid var(--line);
+        border-inline-start: 4px solid var(--blocked);
+        background: var(--card);
+        border-radius: 6px;
+        padding: 8px 12px;
+        margin: 8px 0;
+      }
+      .phases {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 8px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .phases li {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--card);
+        padding: 8px;
+      }
+      .phases .num {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .badge {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 0 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--on-status);
+        background: var(--pending);
+        white-space: nowrap;
+      }
+      [data-state='done'] .badge,
+      .badge[data-status='completed'] {
+        background: var(--done);
+      }
+      [data-state='active'] .badge,
+      .badge[data-status='started'],
+      .badge[data-status='progress'],
+      .badge[data-status='registered'] {
+        background: var(--active);
+      }
+      [data-state='blocked'] .badge,
+      .badge[data-status='blocked'] {
+        background: var(--blocked);
+      }
+      [data-state='failed'] .badge,
+      .badge[data-status='failed'] {
+        background: var(--failed);
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 720px;
+      }
+      th,
+      td {
+        text-align: start;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      #timeline {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      #timeline li {
+        display: grid;
+        grid-template-columns: 90px 1fr;
+        gap: 4px 12px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      body.dragging {
+        outline: 3px dashed var(--focus);
+        outline-offset: -8px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Onboarding progress</h1>
+      <p class="muted">
+        Live view of <code>registry.jsonl</code>: every agent appends one JSON line per event, and this page folds them into phases, an agent registry and a timeline.
+      </p>
+
+      <div class="bar">
+        <span id="source" role="status" data-testid="source-status">Loading…</span>
+        <label>Run <select id="run" data-testid="run-filter"><option value="">All runs</option></select></label>
+        <button id="pause" type="button" aria-pressed="false">Pause polling</button>
+        <label class="file">Load file<input id="file" type="file" accept=".jsonl,.json,.txt" data-testid="file-input" /></label>
+      </div>
+      <div id="banner" class="banner" hidden data-testid="banner"></div>
+      <p id="summary" aria-live="polite" data-testid="summary"></p>
+
+      <h2 id="h-phases">Phases</h2>
+      <ol id="phases" class="phases" aria-labelledby="h-phases"></ol>
+
+      <h2 id="h-agents">Agent registry</h2>
+      <div class="scroll" role="region" aria-labelledby="h-agents" tabindex="0">
+        <table aria-labelledby="h-agents">
+          <thead>
+            <tr>
+              <th scope="col">Agent</th>
+              <th scope="col">Phase</th>
+              <th scope="col">Doing</th>
+              <th scope="col">Status</th>
+              <th scope="col">Started</th>
+              <th scope="col">Last update</th>
+              <th scope="col">Elapsed</th>
+            </tr>
+          </thead>
+          <tbody id="agents"></tbody>
+        </table>
+      </div>
+      <p id="agents-empty" class="muted" hidden>No agent has logged an event yet.</p>
+
+      <h2 id="h-timeline">Timeline</h2>
+      <ol id="timeline" aria-labelledby="h-timeline"></ol>
+      <p id="skipped" class="muted" data-testid="skipped-lines"></p>
+    </main>
+
+    <script>
+      'use strict';
+      // Registry contract: docs/onboarding/progress/README.md. Event text is untrusted: it is only ever
+      // written with textContent, never as HTML.
+      const STATUSES = ['registered', 'started', 'progress', 'blocked', 'completed', 'failed'];
+      const PHASES = ['Intake', 'Triage and convert', 'Register tenant', 'Studio import', 'Publish', 'Embed', 'Verify and hand over', 'Later: variants'];
+      const TERMINAL = new Set(['completed', 'failed']);
+      const POLL_MS = 3000;
+      const SOURCE = 'registry.jsonl';
+
+      const $ = (id) => document.getElementById(id);
+      const state = { events: [], skipped: [], mode: 'loading', fileName: '', lastText: null, paused: false, run: '' };
+
+      function check(o) {
+        if (!o || typeof o !== 'object' || Array.isArray(o)) return 'not an object';
+        if (typeof o.agentId !== 'string' || !o.agentId) return 'agentId is missing';
+        if (!STATUSES.includes(o.status)) return 'unknown status';
+        if (typeof o.ts !== 'string' || Number.isNaN(Date.parse(o.ts))) return 'ts is not a valid time';
+        if (o.phase !== undefined && !(Number.isInteger(o.phase) && o.phase >= 0 && o.phase < PHASES.length)) return 'phase is out of range';
+        return null;
+      }
+
+      /** Valid events in file order, plus the lines that were skipped and why. */
+      function parse(text) {
+        const events = [];
+        const skipped = [];
+        text.replace(/^﻿/, '').split(/\r?\n/).forEach((line, i) => {
+          if (!line.trim()) return;
+          let value;
+          try {
+            value = JSON.parse(line);
+          } catch {
+            skipped.push({ line: i + 1, reason: 'not valid JSON' });
+            return;
+          }
+          const problem = check(value);
+          if (problem) skipped.push({ line: i + 1, reason: problem });
+          else events.push(value);
+        });
+        return { events, skipped };
+      }
+
+      const visible = () => state.events.filter((e) => !state.run || e.runId === state.run);
+
+      /** Latest state per agent. */
+      function foldAgents(events) {
+        const agents = new Map();
+        for (const e of events) {
+          const a = agents.get(e.agentId) ?? { id: e.agentId, startedAt: null, firstAt: e.ts };
+          if (e.role) a.role = e.role;
+          if (e.phase !== undefined) a.phase = e.phase;
+          if (e.task) a.task = e.task;
+          a.message = e.message ?? '';
+          a.status = e.status;
+          a.lastAt = e.ts;
+          if (e.status === 'started' && !a.startedAt) a.startedAt = e.ts;
+          agents.set(e.agentId, a);
+        }
+        return [...agents.values()];
+      }
+
+      /** done | active | blocked | failed | pending, from the latest event of each agent in the phase. */
+      function phaseState(events, phase) {
+        const latest = new Map();
+        for (const e of events) if (e.phase === phase) latest.set(e.agentId, e.status);
+        const statuses = [...latest.values()];
+        if (statuses.includes('failed')) return 'failed';
+        if (statuses.includes('blocked')) return 'blocked';
+        if (statuses.some((s) => !TERMINAL.has(s))) return 'active';
+        return statuses.length ? 'done' : 'pending';
+      }
+
+      function el(tag, attrs, ...children) {
+        const node = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs ?? {})) node.setAttribute(k, v);
+        for (const c of children) node.append(c);
+        return node;
+      }
+
+      const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      function duration(ms) {
+        const s = Math.max(0, Math.round(ms / 1000));
+        if (s < 60) return `${s}s`;
+        const m = Math.floor(s / 60);
+        return m < 60 ? `${m}m ${s % 60}s` : `${Math.floor(m / 60)}h ${m % 60}m`;
+      }
+      const badge = (status) => el('span', { class: 'badge', 'data-status': status }, status);
+
+      function renderPhases(events) {
+        const list = $('phases');
+        list.replaceChildren(
+          ...PHASES.map((name, i) => {
+            const s = phaseState(events, i);
+            return el('li', { 'data-testid': `phase-${i}`, 'data-state': s }, el('div', { class: 'num' }, `Phase ${i}`), el('div', {}, name), el('span', { class: 'badge' }, s));
+          }),
+        );
+      }
+
+      function renderAgents(events) {
+        const agents = foldAgents(events).sort((a, b) => Date.parse(b.lastAt) - Date.parse(a.lastAt));
+        $('agents-empty').hidden = agents.length > 0;
+        const now = Date.now();
+        $('agents').replaceChildren(
+          ...agents.map((a) => {
+            const start = a.startedAt ?? a.firstAt;
+            const end = TERMINAL.has(a.status) ? Date.parse(a.lastAt) : now;
+            const doing = el('td', {}, a.task ?? '');
+            if (a.message) doing.append(el('div', { class: 'muted' }, a.message));
+            return el(
+              'tr',
+              { 'data-testid': `agent-${a.id}`, 'data-status': a.status },
+              el('th', { scope: 'row' }, a.id, el('div', { class: 'muted' }, a.role ?? '')),
+              el('td', {}, a.phase === undefined ? '' : `${a.phase} ${PHASES[a.phase]}`),
+              doing,
+              el('td', {}, badge(a.status)),
+              el('td', { title: start }, time(start)),
+              el('td', { title: a.lastAt }, time(a.lastAt)),
+              el('td', {}, duration(end - Date.parse(start))),
+            );
+          }),
+        );
+        const count = (s) => agents.filter((a) => a.status === s).length;
+        const working = agents.filter((a) => !TERMINAL.has(a.status) && a.status !== 'blocked').length;
+        $('summary').textContent = `${agents.length} agent(s): ${working} working, ${count('blocked')} blocked, ${count('completed')} completed, ${count('failed')} failed.`;
+      }
+
+      function renderTimeline(events) {
+        $('timeline').replaceChildren(
+          ...[...events].reverse().map((e) =>
+            el(
+              'li',
+              { 'data-testid': 'timeline-item' },
+              el('span', { class: 'muted', title: e.ts }, time(e.ts)),
+              el(
+                'div',
+                {},
+                badge(e.status),
+                ` ${e.agentId}`,
+                e.phase === undefined ? '' : ` · phase ${e.phase}`,
+                e.task ? ` · ${e.task}` : '',
+                ...(e.message ? [el('div', { class: 'muted' }, e.message)] : []),
+                ...(Array.isArray(e.artifacts) && e.artifacts.length ? [el('div', { class: 'muted' }, `Artifacts: ${e.artifacts.join(', ')}`)] : []),
+              ),
+            ),
+          ),
+        );
+      }
+
+      function renderRuns() {
+        const select = $('run');
+        const runs = [...new Set(state.events.map((e) => e.runId).filter(Boolean))];
+        const wanted = ['', ...runs];
+        if (wanted.join('\n') !== [...select.options].map((o) => o.value).join('\n')) {
+          select.replaceChildren(...wanted.map((r) => el('option', { value: r }, r || 'All runs')));
+        }
+        select.value = wanted.includes(state.run) ? state.run : '';
+        state.run = select.value;
+      }
+
+      function renderSource() {
+        const text = {
+          loading: 'Loading…',
+          live: `Live: polling ${SOURCE} every ${POLL_MS / 1000} s`,
+          paused: `Paused: showing the last ${SOURCE} read`,
+          file: `Static: showing ${state.fileName}`,
+          manual: `Cannot read ${SOURCE} from here`,
+        }[state.mode];
+        $('source').textContent = text;
+        const banner = $('banner');
+        banner.hidden = state.mode !== 'manual';
+        if (state.mode === 'manual') {
+          banner.textContent = `${SOURCE} could not be fetched. Browsers block this from a file:// page. Serve this folder (for example: npx serve docs/onboarding/progress) or use “Load file”, or drop the file onto this page.`;
+        }
+        const pause = $('pause');
+        pause.textContent = state.paused ? 'Resume polling' : 'Pause polling';
+        pause.setAttribute('aria-pressed', String(state.paused));
+        pause.hidden = state.mode === 'file';
+        $('skipped').textContent = state.skipped.length
+          ? `${state.skipped.length} line(s) skipped: ${state.skipped.slice(0, 3).map((s) => `line ${s.line} (${s.reason})`).join(', ')}${state.skipped.length > 3 ? ', …' : ''}.`
+          : '';
+      }
+
+      function render() {
+        renderRuns();
+        const events = visible();
+        renderPhases(events);
+        renderAgents(events);
+        renderTimeline(events);
+        renderSource();
+      }
+
+      function ingest(text) {
+        const { events, skipped } = parse(text);
+        // Stable sort by time keeps file order for equal timestamps.
+        state.events = events.map((e, i) => [e, i]).sort((a, b) => Date.parse(a[0].ts) - Date.parse(b[0].ts) || a[1] - b[1]).map(([e]) => e);
+        state.skipped = skipped;
+      }
+
+      async function poll() {
+        if (state.paused || state.mode === 'file') return;
+        try {
+          const response = await fetch(SOURCE, { cache: 'no-store' });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const text = await response.text();
+          state.mode = 'live';
+          if (text !== state.lastText) {
+            state.lastText = text;
+            ingest(text);
+          }
+        } catch {
+          if (state.mode === 'loading' || state.mode === 'manual') state.mode = 'manual';
+          else state.mode = 'live'; // a transient failure keeps the last good read
+        }
+        render();
+      }
+
+      function loadFile(file) {
+        if (!file) return;
+        file.text().then((text) => {
+          state.mode = 'file';
+          state.fileName = file.name;
+          ingest(text);
+          render();
+        });
+      }
+
+      $('file').addEventListener('change', (e) => loadFile(e.target.files[0]));
+      $('run').addEventListener('change', (e) => {
+        state.run = e.target.value;
+        render();
+      });
+      $('pause').addEventListener('click', () => {
+        state.paused = !state.paused;
+        if (state.paused && state.mode === 'live') state.mode = 'paused';
+        else if (!state.paused && state.mode === 'paused') state.mode = 'live';
+        render();
+        poll();
+      });
+      for (const type of ['dragenter', 'dragover']) {
+        document.addEventListener(type, (e) => {
+          e.preventDefault();
+          document.body.classList.add('dragging');
+        });
+      }
+      document.addEventListener('dragleave', () => document.body.classList.remove('dragging'));
+      document.addEventListener('drop', (e) => {
+        e.preventDefault();
+        document.body.classList.remove('dragging');
+        loadFile(e.dataTransfer?.files[0]);
+      });
+
+      render();
+      poll();
+      setInterval(poll, POLL_MS);
+      // Elapsed times of working agents tick between polls.
+      setInterval(() => state.mode !== 'file' && renderAgents(visible()), 1000);
+    </script>
+  </body>
+</html>

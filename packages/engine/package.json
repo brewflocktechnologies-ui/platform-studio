@@ -1,0 +1,41 @@
+{
+  "name": "@ds/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Token engine: selects a design system and colour mode at runtime (core, React, server and embed entries).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/react.tsx",
+    "./next": "./src/next.ts",
+    "./embed": "./src/embed.ts",
+    "./init-script": "./src/initScript.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@ds/tokens": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.0",
+    "@vitest/browser": "3.2.7",
+    "jsdom": "^25.0.1",
+    "playwright": "1.65.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
+  }
+}

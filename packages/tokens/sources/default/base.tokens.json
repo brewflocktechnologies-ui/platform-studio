@@ -1,0 +1,148 @@
+{
+  "$description": "Platform Default theme: mode-independent canonical tokens.",
+  "stroke": {
+    "width": {
+      "$type": "dimension",
+      "thin": {
+        "$value": "1px"
+      },
+      "thick": {
+        "$value": "2px"
+      }
+    }
+  },
+  "focus": {
+    "width": {
+      "$type": "dimension",
+      "$value": "2px"
+    }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "base": {
+        "$value": "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
+      },
+      "monospace": {
+        "$value": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+      }
+    },
+    "size": {
+      "200": {
+        "$value": "12px"
+      },
+      "300": {
+        "$value": "14px"
+      },
+      "400": {
+        "$value": "16px"
+      },
+      "500": {
+        "$value": "18px"
+      },
+      "600": {
+        "$value": "22px"
+      },
+      "700": {
+        "$value": "30px"
+      },
+      "$type": "dimension"
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": {
+        "$value": 400
+      },
+      "medium": {
+        "$value": 500
+      },
+      "semibold": {
+        "$value": 600
+      },
+      "bold": {
+        "$value": 700
+      }
+    }
+  },
+  "line-height": {
+    "200": {
+      "$value": "16px"
+    },
+    "300": {
+      "$value": "20px"
+    },
+    "400": {
+      "$value": "24px"
+    },
+    "600": {
+      "$value": "36px"
+    },
+    "$type": "dimension"
+  },
+  "spacing": {
+    "$type": "dimension",
+    "xxs": {
+      "$value": "2px"
+    },
+    "xs": {
+      "$value": "4px"
+    },
+    "s": {
+      "$value": "8px"
+    },
+    "m": {
+      "$value": "12px"
+    },
+    "l": {
+      "$value": "16px"
+    },
+    "xl": {
+      "$value": "20px"
+    },
+    "xxl": {
+      "$value": "24px"
+    },
+    "xxxl": {
+      "$value": "32px"
+    },
+    "control-padding-x": {
+      "$value": "16px"
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "control-height": {
+      "$value": "36px"
+    },
+    "input-height": {
+      "$value": "40px"
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "small": {
+      "$value": "4px"
+    },
+    "medium": {
+      "$value": "6px"
+    },
+    "large": {
+      "$value": "10px"
+    },
+    "xlarge": {
+      "$value": "14px"
+    },
+    "circular": {
+      "$value": "9999px"
+    },
+    "control": {
+      "$value": "8px"
+    },
+    "input": {
+      "$value": "8px"
+    },
+    "surface": {
+      "$value": "14px"
+    }
+  }
+}

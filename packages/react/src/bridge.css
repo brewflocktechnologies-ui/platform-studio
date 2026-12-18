@@ -1,0 +1,87 @@
+/*
+ * shadcn compatibility bridge, for adopted shadcn / registry blocks.
+ *
+ * Import after the token theme, from the same Tailwind CSS entry:
+ *   @import "@ds/react/styles.css";
+ *   @import "@ds/react/bridge.css";
+ * (installed from the shadcn registry: ./styles/ds-theme.css, then ./styles/ds-bridge.css).
+ *
+ * Two views of one mapping, every value a canonical `--ds-*` token:
+ *  - shadcn's variables (`--primary`, `--radius`, …) for code that reads them;
+ *    declared on every design-system scope, so they resolve per scope;
+ *  - shadcn's utility names (`bg-primary`, `border-border`, `rounded-lg`, …).
+ * Core components never use these names; they use the canonical utilities.
+ * A conformance test checks both views map each name to the same token.
+ */
+:root,
+[data-ds-system] {
+  --background: var(--ds-color-surface-canvas);
+  --foreground: var(--ds-color-foreground-1);
+  --card: var(--ds-color-surface-card);
+  --card-foreground: var(--ds-color-foreground-1);
+  --popover: var(--ds-color-surface-raised);
+  --popover-foreground: var(--ds-color-foreground-1);
+  --primary: var(--ds-color-brand-background);
+  --primary-foreground: var(--ds-color-foreground-on-brand);
+  --secondary: var(--ds-color-background-3);
+  --secondary-foreground: var(--ds-color-foreground-1);
+  --muted: var(--ds-color-background-2);
+  --muted-foreground: var(--ds-color-foreground-2);
+  --accent: var(--ds-color-background-1-hover);
+  --accent-foreground: var(--ds-color-foreground-1);
+  --destructive: var(--ds-color-status-danger-foreground);
+  --border: var(--ds-color-stroke-2);
+  --input: var(--ds-color-stroke-1);
+  --ring: var(--ds-color-focus-stroke-outer);
+  --radius: var(--ds-radius-medium);
+}
+
+@theme inline {
+  --color-background: var(--ds-color-surface-canvas);
+  --color-foreground: var(--ds-color-foreground-1);
+  --color-card: var(--ds-color-surface-card);
+  --color-card-foreground: var(--ds-color-foreground-1);
+  --color-popover: var(--ds-color-surface-raised);
+  --color-popover-foreground: var(--ds-color-foreground-1);
+  --color-primary: var(--ds-color-brand-background);
+  --color-primary-foreground: var(--ds-color-foreground-on-brand);
+  --color-secondary: var(--ds-color-background-3);
+  --color-secondary-foreground: var(--ds-color-foreground-1);
+  --color-muted: var(--ds-color-background-2);
+  --color-muted-foreground: var(--ds-color-foreground-2);
+  --color-accent: var(--ds-color-background-1-hover);
+  --color-accent-foreground: var(--ds-color-foreground-1);
+  --color-destructive: var(--ds-color-status-danger-foreground);
+  --color-border: var(--ds-color-stroke-2);
+  --color-input: var(--ds-color-stroke-1);
+  --color-ring: var(--ds-color-focus-stroke-outer);
+  --radius-sm: var(--ds-radius-small);
+  --radius-md: var(--ds-radius-medium);
+  --radius-lg: var(--ds-radius-large);
+  --radius-xl: var(--ds-radius-xlarge);
+
+  /* shadcn's type scale onto the canonical one (no step below 200 exists). */
+  --font-sans: var(--ds-font-family-base);
+  --font-mono: var(--ds-font-family-monospace);
+  --font-weight-normal: var(--ds-font-weight-regular);
+  --text-xs: var(--ds-font-size-200);
+  --text-xs--line-height: var(--ds-line-height-200);
+  --text-sm: var(--ds-font-size-200);
+  --text-sm--line-height: var(--ds-line-height-200);
+  --text-base: var(--ds-font-size-300);
+  --text-base--line-height: var(--ds-line-height-300);
+  --text-lg: var(--ds-font-size-400);
+  --text-lg--line-height: var(--ds-line-height-400);
+  --text-xl: var(--ds-font-size-500);
+  --text-2xl: var(--ds-font-size-600);
+  --text-2xl--line-height: var(--ds-line-height-600);
+  --text-3xl: var(--ds-font-size-700);
+
+  /* shadcn's elevation steps onto the canonical ones. */
+  --shadow-2xs: var(--ds-shadow-2);
+  --shadow-xs: var(--ds-shadow-2);
+  --shadow-sm: var(--ds-shadow-2);
+  --shadow-md: var(--ds-shadow-4);
+  --shadow-lg: var(--ds-shadow-8);
+  --shadow-xl: var(--ds-shadow-16);
+}

@@ -1,0 +1,24 @@
+{
+ "Static": {
+  "Font": {
+   "Plain": {
+    "$type": "string",
+    "$value": "Roboto"
+   }
+  },
+  "Weight": {
+   "Regular": {
+    "$type": "string",
+    "$value": "Regular"
+   },
+   "Medium": {
+    "$type": "string",
+    "$value": "Medium"
+   },
+   "Bold": {
+    "$type": "string",
+    "$value": "SemiBold"
+   }
+  }
+ }
+}

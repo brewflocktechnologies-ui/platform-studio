@@ -1,0 +1,82 @@
+{
+ "Static": {
+  "Body-Small": {
+   "Size": {
+    "$type": "dimension",
+    "$value": {
+     "value": 12,
+     "unit": "px"
+    }
+   },
+   "Line-Height": {
+    "$type": "number",
+    "$value": 16
+   }
+  },
+  "Body-Medium": {
+   "Size": {
+    "$type": "dimension",
+    "$value": {
+     "value": 14,
+     "unit": "px"
+    }
+   },
+   "Line-Height": {
+    "$type": "number",
+    "$value": 20
+   }
+  },
+  "Body-Large": {
+   "Size": {
+    "$type": "dimension",
+    "$value": {
+     "value": 16,
+     "unit": "px"
+    }
+   },
+   "Line-Height": {
+    "$type": "number",
+    "$value": 24
+   }
+  },
+  "Title-Large": {
+   "Size": {
+    "$type": "dimension",
+    "$value": {
+     "value": 22,
+     "unit": "px"
+    }
+   },
+   "Line-Height": {
+    "$type": "number",
+    "$value": 28
+   }
+  },
+  "Headline-Medium": {
+   "Size": {
+    "$type": "dimension",
+    "$value": {
+     "value": 28,
+     "unit": "px"
+    }
+   },
+   "Line-Height": {
+    "$type": "number",
+    "$value": 36
+   }
+  },
+  "Display-Small": {
+   "Size": {
+    "$type": "dimension",
+    "$value": {
+     "value": 36,
+     "unit": "px"
+    }
+   },
+   "Line-Height": {
+    "$type": "number",
+    "$value": 44
+   }
+  }
+ }
+}

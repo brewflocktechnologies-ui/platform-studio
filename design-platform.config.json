@@ -1,0 +1,7 @@
+{
+  "platformUrl": "http://localhost:3000",
+  "scope": "all",
+  "tenant": null,
+  "includeInBuilds": false,
+  "timeoutMs": 3000
+}

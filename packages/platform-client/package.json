@@ -1,0 +1,28 @@
+{
+  "name": "@ds/platform-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Config-driven client for the platform's design-system catalogue: loads tenant design systems published in the Studio, and exposes them to dev servers (lab, Storybook) as a Vite virtual module (Node only).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./vite": "./src/vite.ts",
+    "./browser": "./src/browser.ts",
+    "./virtual": {
+      "types": "./src/virtual.d.ts"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@ds/tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "vitest": "3.2.7"
+  }
+}
