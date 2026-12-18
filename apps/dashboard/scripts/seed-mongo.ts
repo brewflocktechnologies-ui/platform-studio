@@ -4,11 +4,11 @@
  *
  *   tsx --env-file=<file with MONGO_URI> scripts/seed-mongo.ts [--ds <dir>]... [--studio <dir>]...
  *
- * The built-in systems (`pnpm tokens` output) are always loaded: with MongoDB there is no read-only built-in store to
+ * The built-in systems (the design-tokens package's built Default) are always loaded: with MongoDB there is no read-only built-in store to
  * fall back on, so `default` must be in the database. `--ds <dir>` adds a directory of systems laid out like the
  * filesystem store (`<id>/<version>/{tokens.css,tokens.json,manifest.json}` and `<id>/current.json`), for example
- * `demo-data/ds`. `--studio <dir>` adds Studio records laid out like the filesystem repository (`tenants.json`,
- * `drafts/`, `versions/<system>/`, `embed/`), for example `demo-data/studio`.
+ * a store directory such as `.data/ds`. `--studio <dir>` adds Studio records laid out like the filesystem repository (`tenants.json`,
+ * `drafts/`, `versions/<system>/`, `embed/`), for example `.data/studio`.
  * A system's `current` pointer is set only when it has none, so a rollback made in the Studio survives a re-seed.
  *
  * Reads MONGO_URI and MONGO_DB from the environment (never from arguments, so a password is not in the command line).

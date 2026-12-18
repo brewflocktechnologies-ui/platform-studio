@@ -26,7 +26,7 @@ interface Backend {
   pointerStamp(systemId: string): Promise<string | undefined>;
 }
 
-/** Files under DS_STORE_ROOT (and STUDIO_DATA_ROOT): the default, for development and the read-only demo. */
+/** Files under DS_STORE_ROOT (and STUDIO_DATA_ROOT): the default, for development. */
 function fsStorage(): Backend {
   if (studioEnabled() && !process.env.DS_STORE_ROOT) {
     // The built-in store is build output (`pnpm tokens` wipes it): never write tenant data there.

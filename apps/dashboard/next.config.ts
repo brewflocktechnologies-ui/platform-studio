@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
   turbopack: { root: workspaceRoot },
   // Read from disk at request time, so file tracing cannot find them: the built-in token store and the embed build.
   outputFileTracingIncludes: {
-    '/**': ['./node_modules/@brewflocktechnologies-ui/design-tokens/dist/ds/**/*', '../../packages/embed/dist/embed/**/*', './demo-data/**/*'],
+    '/**': ['./node_modules/@brewflocktechnologies-ui/design-tokens/dist/ds/**/*', '../../packages/embed/dist/embed/**/*'],
   },
   env: {
     DS_BUILTIN_STORE_ROOT: buildOutput(builtInStoreRoot()),
