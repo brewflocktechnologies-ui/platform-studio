@@ -1,0 +1,135 @@
+{
+  "primitive": {
+    "$type": "color",
+    "indigo": {
+      "200": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7804,
+            0.8235,
+            0.9961
+          ],
+          "alpha": 1,
+          "hex": "#C7D2FE"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6471,
+            0.7059,
+            0.9882
+          ],
+          "alpha": 1,
+          "hex": "#A5B4FC"
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5059,
+            0.549,
+            0.9725
+          ],
+          "alpha": 1,
+          "hex": "#818CF8"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3098,
+            0.2745,
+            0.898
+          ],
+          "alpha": 1,
+          "hex": "#4F46E5"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2627,
+            0.2196,
+            0.7922
+          ],
+          "alpha": 1,
+          "hex": "#4338CA"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1176,
+            0.1059,
+            0.2941
+          ],
+          "alpha": 1,
+          "hex": "#1E1B4B"
+        }
+      }
+    },
+    "white": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#FFFFFF"
+      }
+    }
+  },
+  "color": {
+    "$type": "color",
+    "brand": {
+      "background": {
+        "$value": "{primitive.indigo.600}",
+        "$extensions": {
+          "com.figma.variable": {
+            "collection": "Semantic",
+            "mode": "Light"
+          }
+        }
+      }
+    },
+    "foreground": {
+      "on-brand": {
+        "$value": "{primitive.white}",
+        "$extensions": {
+          "com.figma.variable": {
+            "collection": "Semantic",
+            "mode": "Light"
+          }
+        }
+      }
+    }
+  },
+  "brand": {
+    "$type": "color",
+    "text-link": {
+      "$value": "{primitive.indigo.700}",
+      "$description": "Links and brand text"
+    },
+    "outline": {
+      "$value": "{primitive.indigo.600}"
+    }
+  },
+  "shape": {
+    "button-radius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      }
+    }
+  }
+}

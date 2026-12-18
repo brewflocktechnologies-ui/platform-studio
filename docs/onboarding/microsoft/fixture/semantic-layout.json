@@ -1,0 +1,72 @@
+{
+  "semantic": {
+    "Stroke-width": {
+      "Thin": {
+        "$type": "dimension",
+        "$value": "{primitive.Stroke-width.10}"
+      },
+      "Thick": {
+        "$type": "dimension",
+        "$value": "{primitive.Stroke-width.20}"
+      }
+    },
+    "Corner-radius": {
+      "Small": {
+        "$type": "dimension",
+        "$value": "{primitive.Corner-radius.20}"
+      },
+      "Medium": {
+        "$type": "dimension",
+        "$value": "{primitive.Corner-radius.40}"
+      },
+      "Large": {
+        "$type": "dimension",
+        "$value": "{primitive.Corner-radius.60}"
+      },
+      "X-Large": {
+        "$type": "dimension",
+        "$value": "{primitive.Corner-radius.80}"
+      },
+      "Radius-Circular": {
+        "$type": "dimension",
+        "$value": "{primitive.Corner-radius.Circular}"
+      }
+    },
+    "Spacing": {
+      "Horizontal": {
+        "XXS": {
+          "$type": "dimension",
+          "$value": "{primitive.Size.20}"
+        },
+        "XS": {
+          "$type": "dimension",
+          "$value": "{primitive.Size.40}"
+        },
+        "S": {
+          "$type": "dimension",
+          "$value": "{primitive.Size.80}"
+        },
+        "M": {
+          "$type": "dimension",
+          "$value": "{primitive.Size.120}"
+        },
+        "L": {
+          "$type": "dimension",
+          "$value": "{primitive.Size.160}"
+        },
+        "XL": {
+          "$type": "dimension",
+          "$value": "{primitive.Size.200}"
+        },
+        "XXL": {
+          "$type": "dimension",
+          "$value": "{primitive.Size.240}"
+        },
+        "XXXL": {
+          "$type": "dimension",
+          "$value": "{primitive.Size.320}"
+        }
+      }
+    }
+  }
+}

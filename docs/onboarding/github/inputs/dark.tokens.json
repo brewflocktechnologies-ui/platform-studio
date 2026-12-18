@@ -1,0 +1,421 @@
+{
+  "$description": "GitHub (Primer) tenant, dark mode. Canonical token names, opaque colours, px lengths. Generated from primer.zip; \"inferred\" entries are not in the export and need GitHub sign-off.",
+  "color": {
+    "brand": {
+      "background": {
+        "$type": "color",
+        "$value": "#248636",
+        "$description": "inferred: dark button.primary.bgColor.rest is missing; extrapolated from hover and active"
+      },
+      "background-hover": {
+        "$type": "color",
+        "$value": "#1C8633",
+        "$description": "gate-adjusted: zip: semantic.dark.button.primary.bgColor.hover is #29903B (white text 4.08:1, needs 4.5); compiler fix plan value"
+      },
+      "background-pressed": {
+        "$type": "color",
+        "$value": "#178932",
+        "$description": "gate-adjusted: zip: semantic.dark.button.primary.bgColor.active is #2E9A40 (white text 3.61:1, needs 4.5); compiler fix plan value"
+      },
+      "foreground": {
+        "$type": "color",
+        "$value": "#4493F8",
+        "$description": "zip: semantic.dark.fgColor.accent"
+      },
+      "stroke": {
+        "$type": "color",
+        "$value": "#4493F8",
+        "$description": "zip: semantic.dark.fgColor.accent"
+      }
+    },
+    "foreground": {
+      "1": {
+        "$type": "color",
+        "$value": "#F0F5FC",
+        "$description": "zip: semantic-tokens.json constant semantic-F0F5FC"
+      },
+      "2": {
+        "$type": "color",
+        "$value": "#9198A1",
+        "$description": "inferred: muted text chosen to pass AA on dark surfaces (not in zip)"
+      },
+      "3": {
+        "$type": "color",
+        "$value": "#848D97",
+        "$description": "inferred: hint text chosen to pass AA on dark surfaces (not in zip)"
+      },
+      "on-brand": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "zip: semantic.dark.button.primary.fgColor.disabled (base colour, alpha dropped)"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "#454C55",
+        "$description": "zip: semantic.dark.control.fgColor.disabled (alpha as authored composited over #151B23)"
+      }
+    },
+    "focus": {
+      "stroke-outer": {
+        "$type": "color",
+        "$value": "#4493F8",
+        "$description": "zip: semantic.dark.fgColor.accent"
+      },
+      "stroke-inner": {
+        "$type": "color",
+        "$value": "#0D1117",
+        "$description": "zip: semantic.dark.avatar.shadow.color (page canvas)"
+      }
+    },
+    "background": {
+      "1": {
+        "$type": "color",
+        "$value": "#151B23",
+        "$description": "zip: semantic.dark.header.bgColor (base colour, alpha dropped)"
+      },
+      "2": {
+        "$type": "color",
+        "$value": "#252B34",
+        "$description": "zip: semantic.dark.bgColor.neutral-muted (alpha as authored composited over #151B23)"
+      },
+      "3": {
+        "$type": "color",
+        "$value": "#2D333C",
+        "$description": "inferred: neutral base at alpha 0.3 over the card (one step above background.2)"
+      },
+      "1-hover": {
+        "$type": "color",
+        "$value": "#252B34",
+        "$description": "zip: semantic.dark.control.transparent.bgColor.hover (alpha as authored composited over #151B23)"
+      },
+      "1-pressed": {
+        "$type": "color",
+        "$value": "#292F38",
+        "$description": "zip: semantic.dark.control.transparent.bgColor.active (alpha as authored composited over #151B23)"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "#1D232B",
+        "$description": "zip: semantic.dark.control.borderColor.disabled (alpha as authored composited over #151B23)"
+      },
+      "subtle-hover": {
+        "$type": "color",
+        "$value": "#252B34",
+        "$description": "zip: semantic.dark.control.transparent.bgColor.hover (alpha as authored composited over #151B23)"
+      }
+    },
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$value": "#0D1117",
+        "$description": "zip: semantic.dark.avatar.shadow.color (page canvas)"
+      },
+      "card": {
+        "$type": "color",
+        "$value": "#151B23",
+        "$description": "zip: semantic.dark.header.bgColor (base colour, alpha dropped)"
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "#151B23",
+        "$description": "zip: semantic.dark.header.bgColor (base colour, alpha dropped)"
+      }
+    },
+    "status": {
+      "danger": {
+        "foreground": {
+          "$type": "color",
+          "$value": "#FA5E55",
+          "$description": "zip: semantic.dark.button.danger.fgColor.rest"
+        },
+        "background": {
+          "$type": "color",
+          "$value": "#2C2027",
+          "$description": "zip: semantic.dark.bgColor.danger-muted (alpha as authored composited over #151B23)"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#703132",
+          "$description": "zip: semantic.dark.borderColor.danger-muted (alpha as authored composited over #151B23)"
+        }
+      },
+      "success": {
+        "foreground": {
+          "$type": "color",
+          "$value": "#3FB950",
+          "$description": "zip: semantic.dark.diffBlob.addition.bgColor.num (base colour, alpha dropped)"
+        },
+        "background": {
+          "$type": "color",
+          "$value": "#192F28",
+          "$description": "zip: semantic.dark.bgColor.success-muted (alpha as authored composited over #151B23)"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#1F5030",
+          "$description": "zip: semantic.dark.borderColor.success-muted (alpha as authored composited over #151B23)"
+        }
+      },
+      "warning": {
+        "foreground": {
+          "$type": "color",
+          "$value": "#D29922",
+          "$description": "zip: semantic.dark.highlight.neutral.bgColor (base colour, alpha dropped)"
+        },
+        "background": {
+          "$type": "color",
+          "$value": "#2E2A1F",
+          "$description": "zip: semantic.dark.bgColor.attention-muted (alpha as authored composited over #151B23)"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#574319",
+          "$description": "zip: semantic.dark.borderColor.attention-muted (alpha as authored composited over #151B23)"
+        }
+      }
+    },
+    "stroke": {
+      "1": {
+        "$type": "color",
+        "$value": "#3D444D",
+        "$description": "zip: semantic.dark.borderColor.muted (base colour, alpha dropped)"
+      },
+      "2": {
+        "$type": "color",
+        "$value": "#313840",
+        "$description": "zip: semantic.dark.borderColor.muted (alpha as authored composited over #151B23)"
+      },
+      "accessible": {
+        "$type": "color",
+        "$value": "#656C76",
+        "$description": "zip: semantic.dark.control.fgColor.disabled (neutral base colour, alpha dropped)"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "#1D232B",
+        "$description": "zip: semantic.dark.borderColor.disabled (alpha as authored composited over #151B23)"
+      }
+    }
+  },
+  "radius": {
+    "small": {
+      "$type": "dimension",
+      "$value": "3px",
+      "$description": "zip: semantic.*.borderRadius.small"
+    },
+    "medium": {
+      "$type": "dimension",
+      "$value": "6px",
+      "$description": "zip: semantic.*.borderRadius.medium"
+    },
+    "large": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$description": "zip: semantic.*.borderRadius.large"
+    },
+    "xlarge": {
+      "$type": "dimension",
+      "$value": "16px",
+      "$description": "zip: semantic-tokens.json radius.16"
+    },
+    "circular": {
+      "$type": "dimension",
+      "$value": "9999px",
+      "$description": "zip: semantic.*.borderRadius.full"
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": "6px",
+      "$description": "zip: semantic.*.borderRadius.default"
+    },
+    "input": {
+      "$type": "dimension",
+      "$value": "6px",
+      "$description": "zip: semantic.*.borderRadius.default"
+    },
+    "surface": {
+      "$type": "dimension",
+      "$value": "6px",
+      "$description": "zip: semantic.*.borderRadius.default"
+    }
+  },
+  "spacing": {
+    "xxs": {
+      "$type": "dimension",
+      "$value": "2px",
+      "$description": "zip: semantic.*.space.xxsmall (number, converted to px)"
+    },
+    "xs": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "zip: semantic.*.space.xsmall"
+    },
+    "s": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$description": "zip: base-size.json base.size.8"
+    },
+    "m": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$description": "zip: base-size.json base.size.12"
+    },
+    "l": {
+      "$type": "dimension",
+      "$value": "16px",
+      "$description": "zip: base-size.json base.size.16"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "zip: base-size.json base.size.20"
+    },
+    "xxl": {
+      "$type": "dimension",
+      "$value": "24px",
+      "$description": "zip: base-size.json base.size.24"
+    },
+    "xxxl": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$description": "zip: base-size.json base.size.32"
+    },
+    "control-padding-x": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$description": "zip: semantic.*.control.medium.paddingInline.normal"
+    }
+  },
+  "size": {
+    "unit": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "zip: base-size.json base.size.4"
+    },
+    "control-height": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$description": "zip: semantic.*.control.medium.size"
+    },
+    "input-height": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$description": "zip: semantic.*.control.medium.size"
+    }
+  },
+  "font": {
+    "size": {
+      "200": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$description": "zip: semantic.*.text.caption.size (number, converted to px where needed)"
+      },
+      "300": {
+        "$type": "dimension",
+        "$value": "14px",
+        "$description": "zip: semantic.*.text.body.size.medium (number, converted to px where needed)"
+      },
+      "400": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$description": "zip: semantic.*.text.body.size.large (number, converted to px where needed)"
+      },
+      "500": {
+        "$type": "dimension",
+        "$value": "20px",
+        "$description": "zip: semantic.*.text.subtitle.size (number, converted to px where needed)"
+      },
+      "600": {
+        "$type": "dimension",
+        "$value": "32px",
+        "$description": "zip: semantic.*.text.title.size.large (number, converted to px where needed)"
+      },
+      "700": {
+        "$type": "dimension",
+        "$value": "40px",
+        "$description": "zip: semantic.*.text.display.size (number, converted to px where needed)"
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "zip: base-typography.json base.text.weight.normal"
+      },
+      "medium": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$description": "zip: base-typography.json base.text.weight.medium"
+      },
+      "semibold": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "zip: base-typography.json base.text.weight.semibold"
+      }
+    },
+    "family": {
+      "base": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "Helvetica",
+          "Arial",
+          "sans-serif"
+        ],
+        "$description": "zip: semantic.*.fontStack.sansSerif = Inter; system fallback stack added (no web font ships with the import)"
+      }
+    }
+  },
+  "line-height": {
+    "200": {
+      "$type": "dimension",
+      "$value": "16px",
+      "$description": "zip: semantic.*.text.caption.lineHeight (number, converted to px)"
+    },
+    "300": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "zip: semantic.*.text.body.lineHeight.medium (number, converted to px)"
+    },
+    "400": {
+      "$type": "dimension",
+      "$value": "24px",
+      "$description": "zip: semantic.*.text.body.lineHeight.large (number, converted to px)"
+    },
+    "600": {
+      "$type": "dimension",
+      "$value": "48px",
+      "$description": "zip: semantic.*.text.title.lineHeight.large (number, converted to px)"
+    }
+  },
+  "shadow": {
+    "2": {
+      "$type": "shadow",
+      "$value": "0 1px 0 0 rgba(31, 35, 40, 0.1)",
+      "$description": "zip: shadows.json shadow.resting.xsmall (same in both modes: the export has one shadow set)"
+    },
+    "4": {
+      "$type": "shadow",
+      "$value": "0 1px 3px 0 rgba(31, 35, 40, 0.08), 0 1px 0 0 rgba(31, 35, 40, 0.06)",
+      "$description": "zip: shadows.json shadow.resting.small (same in both modes: the export has one shadow set)"
+    },
+    "8": {
+      "$type": "shadow",
+      "$value": "0 3px 6px 0 rgba(37, 41, 46, 0.12)",
+      "$description": "zip: shadows.json shadow.resting.medium (same in both modes: the export has one shadow set)"
+    },
+    "16": {
+      "$type": "shadow",
+      "$value": "0 6px 18px 0 rgba(37, 41, 46, 0.12), 0 6px 12px -3px rgba(37, 41, 46, 0.04), 0 0 0 1px rgba(209, 217, 224, 0.5)",
+      "$description": "zip: shadows.json shadow.floating.small (same in both modes: the export has one shadow set)"
+    },
+    "card": {
+      "$type": "shadow",
+      "$value": "0 1px 3px 0 rgba(31, 35, 40, 0.08), 0 1px 0 0 rgba(31, 35, 40, 0.06)",
+      "$description": "zip: shadows.json shadow.resting.small (same in both modes: the export has one shadow set)"
+    }
+  }
+}

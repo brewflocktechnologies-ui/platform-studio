@@ -1,0 +1,67 @@
+{
+  "$description": "Platform Default theme: dark mode colours and elevation.",
+  "color": {
+    "$type": "color",
+    "brand": {
+      "background": { "$value": "#047857" },
+      "background-hover": { "$value": "#065F46" },
+      "background-pressed": { "$value": "#064E3B" },
+      "foreground": { "$value": "#34D399" },
+      "stroke": { "$value": "#34D399" }
+    },
+    "foreground": {
+      "1": { "$value": "#F1F5F9" },
+      "2": { "$value": "#CBD5E1" },
+      "3": { "$value": "#94A3B8" },
+      "disabled": { "$value": "#64748B" },
+      "on-brand": { "$value": "#FFFFFF" }
+    },
+    "background": {
+      "1": { "$value": "#1E293B" },
+      "1-hover": { "$value": "#273449" },
+      "1-pressed": { "$value": "#334155" },
+      "2": { "$value": "#162032" },
+      "3": { "$value": "#0F172A" },
+      "disabled": { "$value": "#1E293B" },
+      "subtle-hover": { "$value": "#1A2E2A" }
+    },
+    "surface": {
+      "canvas": { "$value": "#0B1120" },
+      "card": { "$value": "#111A2E" },
+      "raised": { "$value": "#111A2E" }
+    },
+    "status": {
+      "danger": {
+        "foreground": { "$value": "#F87171" },
+        "background": { "$value": "#3B0D0D" },
+        "border": { "$value": "#EF4444" }
+      },
+      "success": {
+        "foreground": { "$value": "#4ADE80" },
+        "background": { "$value": "#052E16" }
+      },
+      "warning": {
+        "foreground": { "$value": "#FBBF24" },
+        "background": { "$value": "#3B1F03" }
+      }
+    },
+    "stroke": {
+      "1": { "$value": "#475569" },
+      "2": { "$value": "#1E293B" },
+      "accessible": { "$value": "#64748B" },
+      "disabled": { "$value": "#1E293B" }
+    },
+    "focus": {
+      "stroke-outer": { "$value": "#34D399" },
+      "stroke-inner": { "$value": "#0B1120" }
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "2": { "$value": "0 1px 2px rgba(0, 0, 0, 0.40)" },
+    "4": { "$value": "0 1px 3px rgba(0, 0, 0, 0.50), 0 1px 2px rgba(0, 0, 0, 0.30)" },
+    "8": { "$value": "0 4px 12px rgba(0, 0, 0, 0.55)" },
+    "16": { "$value": "0 12px 32px rgba(0, 0, 0, 0.60)" },
+    "card": { "$value": "0 1px 3px rgba(0, 0, 0, 0.50), 0 1px 2px rgba(0, 0, 0, 0.30)" }
+  }
+}

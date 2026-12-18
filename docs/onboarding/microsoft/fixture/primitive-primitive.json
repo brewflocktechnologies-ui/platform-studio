@@ -1,0 +1,655 @@
+{
+  "primitive": {
+    "Colors": {
+      "Neutral": {
+        "Grey-14": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1412,
+              0.1412,
+              0.1412
+            ],
+            "alpha": 1
+          }
+        },
+        "White": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              1,
+              1
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-26": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2588,
+              0.2588,
+              0.2588
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-84": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8392,
+              0.8392,
+              0.8392
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-38": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3804,
+              0.3804,
+              0.3804
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-68": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6784,
+              0.6784,
+              0.6784
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-74": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7412,
+              0.7412,
+              0.7412
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-36": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3608,
+              0.3608,
+              0.3608
+            ],
+            "alpha": 1
+          }
+        },
+        "Black": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0,
+              0
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-16": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1608,
+              0.1608,
+              0.1608
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-98": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9804,
+              0.9804,
+              0.9804
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-12": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1216,
+              0.1216,
+              0.1216
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-96": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9608,
+              0.9608,
+              0.9608
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-8": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0784,
+              0.0784,
+              0.0784
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-24": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2392,
+              0.2392,
+              0.2392
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-88": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8784,
+              0.8784,
+              0.8784
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-94": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9412,
+              0.9412,
+              0.9412
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-22": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2196,
+              0.2196,
+              0.2196
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-82": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8196,
+              0.8196,
+              0.8196
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-40": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "alpha": 1
+          }
+        },
+        "Grey-32": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3216,
+              0.3216,
+              0.3216
+            ],
+            "alpha": 1
+          }
+        }
+      },
+      "Shared": {
+        "Cranberry": {
+          "Shade-10": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6941,
+                0.0549,
+                0.1098
+              ],
+              "alpha": 1
+            }
+          },
+          "Tint-30": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8627,
+                0.3843,
+                0.4275
+              ],
+              "alpha": 1
+            }
+          },
+          "Tint-40": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9333,
+                0.6745,
+                0.698
+              ],
+              "alpha": 1
+            }
+          },
+          "Tint-60": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9922,
+                0.9529,
+                0.9569
+              ],
+              "alpha": 1
+            }
+          },
+          "Shade-40": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2314,
+                0.0196,
+                0.0353
+              ],
+              "alpha": 1
+            }
+          },
+          "Primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.7725,
+                0.0588,
+                0.1216
+              ],
+              "alpha": 1
+            }
+          }
+        },
+        "Green": {
+          "Shade-10": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0549,
+                0.4392,
+                0.0549
+              ],
+              "alpha": 1
+            }
+          },
+          "Tint-30": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3294,
+                0.6902,
+                0.3294
+              ],
+              "alpha": 1
+            }
+          },
+          "Tint-60": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9451,
+                0.9804,
+                0.9451
+              ],
+              "alpha": 1
+            }
+          },
+          "Shade-40": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0196,
+                0.1451,
+                0.0196
+              ],
+              "alpha": 1
+            }
+          },
+          "Tint-40": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6235,
+                0.8471,
+                0.6235
+              ],
+              "alpha": 1
+            }
+          }
+        },
+        "Orange": {
+          "Shade-20": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.7373,
+                0.2941,
+                0.0353
+              ],
+              "alpha": 1
+            }
+          },
+          "Tint-30": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9804,
+                0.6275,
+                0.4196
+              ],
+              "alpha": 1
+            }
+          },
+          "Tint-60": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                0.9765,
+                0.9608
+              ],
+              "alpha": 1
+            }
+          },
+          "Shade-40": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2902,
+                0.1176,
+                0.0157
+              ],
+              "alpha": 1
+            }
+          },
+          "Tint-40": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9922,
+                0.8118,
+                0.7059
+              ],
+              "alpha": 1
+            }
+          }
+        }
+      }
+    },
+    "Stroke-width": {
+      "10": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      "20": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      }
+    },
+    "Corner-radius": {
+      "20": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "40": {
+        "$type": "dimension",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        }
+      },
+      "60": {
+        "$type": "dimension",
+        "$value": {
+          "value": 6,
+          "unit": "px"
+        }
+      },
+      "80": {
+        "$type": "dimension",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        }
+      },
+      "Circular": {
+        "$type": "dimension",
+        "$value": {
+          "value": 9999,
+          "unit": "px"
+        }
+      }
+    },
+    "Size": {
+      "20": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "40": {
+        "$type": "dimension",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        }
+      },
+      "80": {
+        "$type": "dimension",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        }
+      },
+      "120": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        }
+      },
+      "160": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "200": {
+        "$type": "dimension",
+        "$value": {
+          "value": 20,
+          "unit": "px"
+        }
+      },
+      "240": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "320": {
+        "$type": "dimension",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      }
+    },
+    "Typography": {
+      "Font-family": {
+        "Base": {
+          "$type": "fontFamily",
+          "$value": "Inter"
+        }
+      },
+      "Font-size": {
+        "200": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        },
+        "300": {
+          "$type": "dimension",
+          "$value": {
+            "value": 14,
+            "unit": "px"
+          }
+        },
+        "400": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        },
+        "500": {
+          "$type": "dimension",
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          }
+        },
+        "600": {
+          "$type": "dimension",
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          }
+        },
+        "700": {
+          "$type": "dimension",
+          "$value": {
+            "value": 28,
+            "unit": "px"
+          }
+        }
+      },
+      "Weight": {
+        "Regular": {
+          "$type": "fontWeight",
+          "$value": 400
+        },
+        "Semibold": {
+          "$type": "fontWeight",
+          "$value": 600
+        },
+        "Bold": {
+          "$type": "fontWeight",
+          "$value": 700
+        }
+      },
+      "Line-height": {
+        "200": {
+          "$type": "number",
+          "$value": 16
+        },
+        "300": {
+          "$type": "number",
+          "$value": 20
+        },
+        "400": {
+          "$type": "number",
+          "$value": 22
+        },
+        "600": {
+          "$type": "number",
+          "$value": 32
+        }
+      }
+    }
+  }
+}

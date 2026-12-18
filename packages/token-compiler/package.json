@@ -1,0 +1,26 @@
+{
+  "name": "@ds/token-compiler",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bring-your-own design system compiler: importers, sanitizer, mode generator, publish gate and emitters (Node only).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./converters": "./src/converters/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@ds/tokens": "workspace:*",
+    "@material/material-color-utilities": "0.4.0",
+    "culori": "4.0.2"
+  },
+  "devDependencies": {
+    "@types/culori": "4.0.1",
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
+  }
+}

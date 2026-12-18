@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "ds",
+  "homepage": "https://github.com/brewflocktechnologies-ui/MVPDS/tree/main/packages/react",
+  "items": [
+    {
+      "name": "base",
+      "type": "registry:base",
+      "title": "Design-system base",
+      "description": "Token-driven Tailwind 4 theme (canonical --ds-* tokens only), the shadcn variable bridge, and cn(). Load a design system's tokens.css on the page as well.",
+      "dependencies": ["clsx", "tailwind-merge"],
+      "files": [
+        { "path": "src/styles.css", "type": "registry:file", "target": "~/src/styles/ds-theme.css" },
+        { "path": "src/bridge.css", "type": "registry:file", "target": "~/src/styles/ds-bridge.css" },
+        { "path": "src/lib/utils.ts", "type": "registry:lib" }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Core Button on Base UI: primary, secondary and subtle; small and medium; icon support.",
+      "dependencies": ["@base-ui/react", "class-variance-authority", "clsx", "tailwind-merge"],
+      "registryDependencies": ["@ds/base"],
+      "files": [{ "path": "src/components/ui/button.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Core text Input on Base UI with label, hint and error wired for assistive technology.",
+      "dependencies": ["@base-ui/react", "class-variance-authority", "clsx", "tailwind-merge"],
+      "registryDependencies": ["@ds/base"],
+      "files": [{ "path": "src/components/ui/input.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "Core Card: token-styled surface with optional title, subtitle, actions and footer.",
+      "dependencies": ["class-variance-authority", "clsx", "tailwind-merge"],
+      "registryDependencies": ["@ds/base"],
+      "files": [{ "path": "src/components/ui/card.tsx", "type": "registry:ui" }]
+    }
+  ]
+}

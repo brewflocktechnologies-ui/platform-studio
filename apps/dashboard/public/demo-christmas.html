@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Chat widget demo</title>
+    <script>
+      window.dsChat = {
+        getToken: async () => {
+          const response = await fetch('/api/demo/token', { method: 'POST' });
+          return response.ok ? (await response.json()).token : undefined;
+        },
+      };
+    </script>
+    <script src="/embed/v1/loader.js" data-system="google--christmas-eve" async></script>
+  </head>
+  <body>
+    <main>
+      <h1>Chat widget demo</h1>
+      <p>The Google demo tenant, Christmas Eve variant. Open the chat in the corner.</p>
+      <p><a href="/demo.html">Default look</a></p>
+    </main>
+  </body>
+</html>

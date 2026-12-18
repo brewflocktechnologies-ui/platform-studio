@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "dashboard": {
+      "root": "apps/dashboard",
+      "framework": "nextjs",
+      "buildCommand": "cd ../.. && pnpm tokens && pnpm --filter dashboard exec node scripts/seed-store.mjs demo-data/ds && pnpm turbo run build --filter=dashboard"
+    }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": { "service": "dashboard" } }]
+}

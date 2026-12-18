@@ -1,0 +1,74 @@
+{
+ "Corner": {
+  "None": {
+   "$type": "dimension",
+   "$value": {
+    "value": 0,
+    "unit": "px"
+   }
+  },
+  "Extra-small": {
+   "$type": "dimension",
+   "$value": {
+    "value": 4,
+    "unit": "px"
+   }
+  },
+  "Small": {
+   "$type": "dimension",
+   "$value": {
+    "value": 8,
+    "unit": "px"
+   }
+  },
+  "Medium": {
+   "$type": "dimension",
+   "$value": {
+    "value": 12,
+    "unit": "px"
+   }
+  },
+  "Large": {
+   "$type": "dimension",
+   "$value": {
+    "value": 16,
+    "unit": "px"
+   }
+  },
+  "Extra-large": {
+   "$type": "dimension",
+   "$value": {
+    "value": 28,
+    "unit": "px"
+   }
+  },
+  "Full": {
+   "$type": "dimension",
+   "$value": {
+    "value": 1000,
+    "unit": "px"
+   }
+  },
+  "Large-increased": {
+   "$type": "dimension",
+   "$value": {
+    "value": 20,
+    "unit": "px"
+   }
+  },
+  "Extra-large-increased": {
+   "$type": "dimension",
+   "$value": {
+    "value": 32,
+    "unit": "px"
+   }
+  },
+  "Extra-extra-large": {
+   "$type": "dimension",
+   "$value": {
+    "value": 48,
+    "unit": "px"
+   }
+  }
+ }
+}

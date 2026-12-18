@@ -1,0 +1,14 @@
+{
+  "tenants": [
+    {
+      "id": "google",
+      "name": "Google",
+      "host": "google.localhost",
+      "systemId": "google",
+      "systems": [
+        "google",
+        "google--christmas-eve"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+import 'server-only';
+import { headers } from 'next/headers';
+import { notFound } from 'next/navigation';
+import type { Tenant } from '../tenants';
+import { isStudioAdminHost, studioEnabled } from './config';
+import { tenantRegistry } from './storage';
+
+/*
+ * Who may use the Studio. Pages, route handlers and every Server Action call these
+ * (proxy.ts applies the same host rule before any of them run).
+ *
+ * TODO(auth): the Studio has no authentication yet. Replace the STUDIO_ENABLED flag
+ * and the admin-host rule with real admin authentication (an authenticated user with
+ * an admin role for this tenant) before enabling the Studio anywhere but dev and e2e.
+ */
+
+/**
+ * The tenant whose Studio this request may use: only when the Studio is enabled and
+ * the `Host` is exactly a registered tenant host. Never the render fallback, so an
+ * unknown host, a bare IP or a DNS-rebinding page gets nothing.
+ */
+export async function findStudioTenant(): Promise<Tenant | undefined> {
+  if (!studioEnabled()) return undefined;
+  return tenantRegistry.find((await headers()).get('host'));
+}
+
+/** As `findStudioTenant`, as a 404 otherwise. */
+export async function studioTenant(): Promise<Tenant> {
+  const tenant = await findStudioTenant();
+  if (!tenant) notFound();
+  return tenant;
+}
+
+/** True only on the configured admin host (STUDIO_ADMIN_HOST, with port): tenants are managed there. */
+export async function isStudioAdminRequest(): Promise<boolean> {
+  return isStudioAdminHost((await headers()).get('host'));
+}

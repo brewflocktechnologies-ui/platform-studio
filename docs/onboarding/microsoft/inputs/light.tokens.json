@@ -1,0 +1,442 @@
+{
+  "$description": "Microsoft (Fluent 2) tenant, light mode. Canonical token names, opaque colours, px lengths. Generated from fluent2.zip, which has a light mode only; \"inferred\" and \"dark-theme\" entries are not in the export and need Microsoft sign-off.",
+  "color": {
+    "brand": {
+      "background": {
+        "$type": "color",
+        "$value": "#0F6CBD",
+        "$description": "zip: semantic.Brand.Background.1.Rest"
+      },
+      "background-hover": {
+        "$type": "color",
+        "$value": "#115EA3",
+        "$description": "zip: semantic.Brand.Background.1.Hover"
+      },
+      "background-pressed": {
+        "$type": "color",
+        "$value": "#0C3B5E",
+        "$description": "zip: semantic.Brand.Background.1.Pressed"
+      },
+      "foreground": {
+        "$type": "color",
+        "$value": "#0F6CBD",
+        "$description": "zip: semantic.Brand.Foreground.1.Rest"
+      },
+      "stroke": {
+        "$type": "color",
+        "$value": "#0F6CBD",
+        "$description": "zip: semantic.Brand.Stroke.1.Rest"
+      }
+    },
+    "foreground": {
+      "1": {
+        "$type": "color",
+        "$value": "#242424",
+        "$description": "zip: semantic.Neutral.Foreground.1.Rest"
+      },
+      "2": {
+        "$type": "color",
+        "$value": "#424242",
+        "$description": "zip: semantic.Neutral.Foreground.2.Rest"
+      },
+      "3": {
+        "$type": "color",
+        "$value": "#616161",
+        "$description": "zip: semantic.Neutral.Foreground.3.Rest"
+      },
+      "on-brand": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "zip: semantic.Neutral.Foreground.On-Brand.Rest"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "#BDBDBD",
+        "$description": "zip: semantic.Neutral.Foreground.Disabled.Rest"
+      }
+    },
+    "focus": {
+      "stroke-outer": {
+        "$type": "color",
+        "$value": "#000000",
+        "$description": "zip: semantic.Neutral.Stroke.Focus.2.Rest"
+      },
+      "stroke-inner": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "zip: semantic.Neutral.Stroke.Focus.1.Rest"
+      }
+    },
+    "background": {
+      "1": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "zip: semantic.Neutral.Background.1.Rest"
+      },
+      "2": {
+        "$type": "color",
+        "$value": "#FAFAFA",
+        "$description": "zip: semantic.Neutral.Background.2.Rest"
+      },
+      "3": {
+        "$type": "color",
+        "$value": "#F5F5F5",
+        "$description": "zip: semantic.Neutral.Background.3.Rest"
+      },
+      "1-hover": {
+        "$type": "color",
+        "$value": "#F5F5F5",
+        "$description": "zip: semantic.Neutral.Background.1.Hover"
+      },
+      "1-pressed": {
+        "$type": "color",
+        "$value": "#E0E0E0",
+        "$description": "zip: semantic.Neutral.Background.1.Pressed"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "#F0F0F0",
+        "$description": "zip: semantic.Neutral.Background.Disabled.Rest"
+      },
+      "subtle-hover": {
+        "$type": "color",
+        "$value": "#F5F5F5",
+        "$description": "zip: semantic.Neutral.Background.Subtle.Hover"
+      }
+    },
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$value": "#FAFAFA",
+        "$description": "zip: semantic.Neutral.Background.2.Rest"
+      },
+      "card": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "zip: semantic.Neutral.Background.1.Rest"
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "zip: semantic.Neutral.Background.1.Rest"
+      }
+    },
+    "status": {
+      "danger": {
+        "foreground": {
+          "$type": "color",
+          "$value": "#B10E1C",
+          "$description": "zip: semantic.Status.Danger.Foreground.1.Rest"
+        },
+        "background": {
+          "$type": "color",
+          "$value": "#FDF3F4",
+          "$description": "zip: semantic.Status.Danger.Background.1.Rest"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#C50F1F",
+          "$description": "zip: semantic.Status.Danger.Stroke.2.Rest"
+        }
+      },
+      "success": {
+        "foreground": {
+          "$type": "color",
+          "$value": "#0E700E",
+          "$description": "zip: semantic.Status.Success.Foreground.1.Rest"
+        },
+        "background": {
+          "$type": "color",
+          "$value": "#F1FAF1",
+          "$description": "zip: semantic.Status.Success.Background.1.Rest"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#9FD89F",
+          "$description": "zip: semantic.Status.Success.Stroke.1.Rest"
+        }
+      },
+      "warning": {
+        "foreground": {
+          "$type": "color",
+          "$value": "#BC4B09",
+          "$description": "zip: semantic.Status.Warning.Foreground.1.Rest"
+        },
+        "background": {
+          "$type": "color",
+          "$value": "#FFF9F5",
+          "$description": "zip: semantic.Status.Warning.Background.1.Rest"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#FDCFB4",
+          "$description": "zip: semantic.Status.Warning.Stroke.1.Rest"
+        }
+      }
+    },
+    "stroke": {
+      "1": {
+        "$type": "color",
+        "$value": "#D1D1D1",
+        "$description": "zip: semantic.Neutral.Stroke.1.Rest"
+      },
+      "2": {
+        "$type": "color",
+        "$value": "#E0E0E0",
+        "$description": "zip: semantic.Neutral.Stroke.2.Rest"
+      },
+      "accessible": {
+        "$type": "color",
+        "$value": "#616161",
+        "$description": "zip: semantic.Neutral.Stroke.Accessible.Rest"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "#E0E0E0",
+        "$description": "zip: semantic.Neutral.Stroke.Disabled.Rest"
+      }
+    }
+  },
+  "stroke": {
+    "width": {
+      "thin": {
+        "$type": "dimension",
+        "$value": "1px",
+        "$description": "zip: semantic.Stroke-width.Thin"
+      },
+      "thick": {
+        "$type": "dimension",
+        "$value": "2px",
+        "$description": "zip: semantic.Stroke-width.Thick"
+      }
+    }
+  },
+  "focus": {
+    "width": {
+      "$type": "dimension",
+      "$value": "2px",
+      "$description": "zip: semantic.Stroke-width.Thick"
+    }
+  },
+  "radius": {
+    "small": {
+      "$type": "dimension",
+      "$value": "2px",
+      "$description": "zip: semantic.Corner-radius.Small"
+    },
+    "medium": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "zip: semantic.Corner-radius.Medium"
+    },
+    "large": {
+      "$type": "dimension",
+      "$value": "6px",
+      "$description": "zip: semantic.Corner-radius.Large"
+    },
+    "xlarge": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$description": "zip: semantic.Corner-radius.X-Large"
+    },
+    "circular": {
+      "$type": "dimension",
+      "$value": "9999px",
+      "$description": "zip: semantic.Corner-radius.Radius-Circular"
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "zip: component.Button.Container"
+    },
+    "input": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "zip: semantic.Corner-radius.Medium"
+    },
+    "surface": {
+      "$type": "dimension",
+      "$value": "6px",
+      "$description": "zip: semantic.Corner-radius.Large"
+    }
+  },
+  "spacing": {
+    "xxs": {
+      "$type": "dimension",
+      "$value": "2px",
+      "$description": "zip: semantic.Spacing.Horizontal.XXS"
+    },
+    "xs": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "zip: semantic.Spacing.Horizontal.XS"
+    },
+    "s": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$description": "zip: semantic.Spacing.Horizontal.S"
+    },
+    "m": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$description": "zip: semantic.Spacing.Horizontal.M"
+    },
+    "l": {
+      "$type": "dimension",
+      "$value": "16px",
+      "$description": "zip: semantic.Spacing.Horizontal.L"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "zip: semantic.Spacing.Horizontal.XL"
+    },
+    "xxl": {
+      "$type": "dimension",
+      "$value": "24px",
+      "$description": "zip: semantic.Spacing.Horizontal.XXL"
+    },
+    "xxxl": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$description": "zip: semantic.Spacing.Horizontal.XXXL"
+    },
+    "control-padding-x": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$description": "zip: semantic.Spacing.Horizontal.M"
+    }
+  },
+  "size": {
+    "unit": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "zip: semantic.Spacing.Horizontal.XS"
+    },
+    "control-height": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$description": "inferred: primitive.Size.320 (the export has no control size token; Fluent 2's medium control is 32 px (primitive Size.320))"
+    },
+    "input-height": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$description": "inferred: primitive.Size.320 (the export has no control size token; Fluent 2's medium input is 32 px (primitive Size.320))"
+    }
+  },
+  "font": {
+    "family": {
+      "base": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "Helvetica",
+          "Arial",
+          "sans-serif"
+        ],
+        "$description": "zip: primitive.Typography.Font-family.Base = Inter; system fallback stack added (no web font ships with the import)"
+      }
+    },
+    "size": {
+      "200": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$description": "zip: primitive.Typography.Font-size.200"
+      },
+      "300": {
+        "$type": "dimension",
+        "$value": "14px",
+        "$description": "zip: primitive.Typography.Font-size.300"
+      },
+      "400": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$description": "zip: primitive.Typography.Font-size.400"
+      },
+      "500": {
+        "$type": "dimension",
+        "$value": "20px",
+        "$description": "zip: primitive.Typography.Font-size.500"
+      },
+      "600": {
+        "$type": "dimension",
+        "$value": "24px",
+        "$description": "zip: primitive.Typography.Font-size.600"
+      },
+      "700": {
+        "$type": "dimension",
+        "$value": "28px",
+        "$description": "zip: primitive.Typography.Font-size.700"
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "zip: primitive.Typography.Weight.Regular"
+      },
+      "semibold": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "zip: primitive.Typography.Weight.Semibold"
+      },
+      "bold": {
+        "$type": "fontWeight",
+        "$value": 700,
+        "$description": "zip: primitive.Typography.Weight.Bold"
+      }
+    }
+  },
+  "line-height": {
+    "200": {
+      "$type": "dimension",
+      "$value": "16px",
+      "$description": "zip: primitive.Typography.Line-height.200 (number, converted to px)"
+    },
+    "300": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "zip: primitive.Typography.Line-height.300 (number, converted to px)"
+    },
+    "400": {
+      "$type": "dimension",
+      "$value": "22px",
+      "$description": "zip: primitive.Typography.Line-height.400 (number, converted to px)"
+    },
+    "600": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$description": "zip: primitive.Typography.Line-height.600 (number, converted to px)"
+    }
+  },
+  "shadow": {
+    "2": {
+      "$type": "shadow",
+      "$value": "0 0 2px 0 rgba(0, 0, 0, 0.12), 0 1px 2px 0 rgba(0, 0, 0, 0.14)",
+      "$description": "zip: Shadow-02"
+    },
+    "4": {
+      "$type": "shadow",
+      "$value": "0 0 2px 0 rgba(0, 0, 0, 0.12), 0 2px 4px 0 rgba(0, 0, 0, 0.14)",
+      "$description": "zip: Shadow-04"
+    },
+    "8": {
+      "$type": "shadow",
+      "$value": "0 0 2px 0 rgba(0, 0, 0, 0.12), 0 4px 8px 0 rgba(0, 0, 0, 0.14)",
+      "$description": "zip: Shadow-08"
+    },
+    "16": {
+      "$type": "shadow",
+      "$value": "0 0 2px 0 rgba(0, 0, 0, 0.12), 0 8px 16px 0 rgba(0, 0, 0, 0.14)",
+      "$description": "zip: Shadow-16"
+    },
+    "card": {
+      "$type": "shadow",
+      "$value": "0 0 2px 0 rgba(0, 0, 0, 0.12), 0 2px 4px 0 rgba(0, 0, 0, 0.14)",
+      "$description": "zip: Shadow-04"
+    }
+  }
+}

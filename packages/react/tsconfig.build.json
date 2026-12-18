@@ -1,0 +1,16 @@
+{
+  // npm build: unbundled ES2022 modules plus declarations in dist/, one file per source module.
+  // The stylesheets are copied next to them by the build script (styles.css scans ./components).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    // Sources import `./x.ts` (they run directly in Vite and Next); the emitted JS imports `./x.js`.
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "paths": {}
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.stories.tsx", "src/**/*.test.tsx"]
+}
