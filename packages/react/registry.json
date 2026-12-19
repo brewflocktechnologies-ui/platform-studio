@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "ds",
-  "homepage": "https://github.com/brewflocktechnologies-ui/MVPDS/tree/main/packages/react",
+  "homepage": "https://github.com/brewflocktechnologies-ui/platform-studio/tree/main/packages/react",
   "items": [
     {
       "name": "base",

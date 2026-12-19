@@ -176,7 +176,7 @@ Then load a host page you control with the snippet, open the chat, and send a me
 
 ## 7. Storybook
 
-Not part of this repository (the Storybooks stayed in MVPDS and `platform-litcomponents`).
+Not part of this repository (the Storybooks are in `platform-litcomponents`).
 
 ## 8. Design System Studio
 

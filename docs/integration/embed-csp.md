@@ -102,7 +102,7 @@ Everything under `/embed/`, `/ds/` and `/fonts/` is served with `Access-Control-
 
 ## Verification
 
-**Automated in MVPDS** (its `apps/embed-fixture`, not part of this repository), in Chromium, Firefox and WebKit:
+**Automated outside this repository** (the `apps/embed-fixture` app, not part of it), in Chromium, Firefox and WebKit:
 - The fixture serves `/strict-csp.html` with the allow-list policy above and `/strict-csp-nonce.html` with a per-response nonce on every script and `'strict-dynamic'`. Both come from `hostCsp()` in `apps/embed-fixture/host-csp.ts`, with our origin `http://localhost:5175` in place of `https://app.example.com`. The test checks that the response carries exactly that policy.
 - Each page loads the `fontdemo` system, which ships a web font (Geist, OFL). The test checks that the font is `loaded` in the host document and in the panel, opens the panel, sends a message, and asserts **zero** `securitypolicyviolation` events, no CSP console errors and no page errors.
 - Alongside: the panel runs under its own CSP without violations; `panel.html` is served only under its canonical path, uncached (`no-store`), and always with its CSP; a non-allow-listed origin gets no panel.

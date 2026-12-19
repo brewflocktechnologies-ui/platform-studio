@@ -2,7 +2,7 @@
 
 The dashboard lists every design system published in the Studio at one endpoint, so other tools can load a tenant's tokens without a restart or a code change. It also draws the admin gallery.
 
-(The lab, the Storybooks and the Node client that read this endpoint in MVPDS are not part of this repository.)
+(The lab, the Storybooks and the Node client that read this endpoint are not part of this repository.)
 
 ## The endpoint
 

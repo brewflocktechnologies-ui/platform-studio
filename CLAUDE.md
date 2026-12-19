@@ -4,13 +4,13 @@ Guidance for Claude Code (claude.ai/code) in this repository.
 
 ## What this is
 
-The **Design System Studio** of the platform, ported from MVPDS: the Next dashboard (`apps/dashboard`) where tenants author a design system, customise their chat widget and get the embed snippet, plus the embed loader/panel and the embed auth API it serves. pnpm + Turbo monorepo, React 19.3, Next 16.4, Vitest 3, Playwright 1.65 (Chromium), Tailwind 4.3, jose 6. Windows dev environment.
+The **Design System Studio** of the platform: the Next dashboard (`apps/dashboard`) where tenants author a design system, customise their chat widget and get the embed snippet, plus the embed loader/panel and the embed auth API it serves. pnpm + Turbo monorepo, React 19.3, Next 16.4, Vitest 3, Playwright 1.65 (Chromium), Tailwind 4.3, jose 6. Windows dev environment.
 
 Local workspace packages (`packages/`): `@ds/react` (shadcn on Base UI, the dashboard's UI and Tailwind theme), `@ds/embed` (chat loader, launcher, iframe panel, the `data-*` settings readers), `@ds/embed-auth` (server only: tenant secrets, Ed25519 tokens, JWKS, sessions, rate limits) and `@ds/engine` (only the React and Next helpers: `/react`, `/next`).
 
 Published packages from GitHub Packages (scope `@brewflocktechnologies-ui`, a read token in your user-level `~/.npmrc`, never in the repo): `design-tokens` (canonical tokens, the Default system, the compiler and vendor converters, the store, and the framework-free runtime under `/runtime`) and `lit-components` (the Lit chat components, bundled for the Studio previews). Their source is the `platform-designtokens` and `platform-litcomponents` repositories: change them there, not here.
 
-Not here (they stayed in MVPDS): the lab, both Storybooks, the embed fixture host pages, the conformance suite and the platform catalogue client. Spec and plan documents of that project were removed with them; `DECISIONS.md` is kept as a historical record.
+Not here: the lab, both Storybooks, the embed fixture host pages, the conformance suite and the platform catalogue client. Spec and plan documents of that project were removed with them; `DECISIONS.md` is kept as a historical record.
 
 ## Commands
 
