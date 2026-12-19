@@ -1,7 +1,7 @@
 {
   "name": "platform-studio",
   "private": true,
-  "description": "Design System Studio: tenant design-system authoring, chat widget customisation and the embed config/auth API (ported from MVPDS).",
+  "description": "Design System Studio: tenant design-system authoring, chat widget customisation and the embed config/auth API.",
   "packageManager": "pnpm@10.16.0",
   "scripts": {
     "build": "turbo run build",

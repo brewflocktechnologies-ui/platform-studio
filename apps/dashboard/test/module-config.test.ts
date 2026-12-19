@@ -12,7 +12,7 @@ import { generateEmbedSigningKey } from '@ds/embed-auth';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { builtInStoreRoot, embedDistRoot } from '../src/server/built-in-root';
 
-const API = Symbol.for('mvpds.dashboard.embed-auth-api');
+const API = Symbol.for('studio.dashboard.embed-auth-api');
 
 let dir: string;
 beforeEach(() => {

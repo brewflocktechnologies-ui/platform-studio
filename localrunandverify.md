@@ -1,6 +1,6 @@
 # Local run and verification
 
-How to run the Design System Studio locally and verify it, automatically and by hand: the dashboard, the Studio, the chat widget customisation and the embed from the dashboard. (Spec and plan documents of the MVPDS project, and its lab, Storybook and embed-fixture apps, are not part of this repository.)
+How to run the Design System Studio locally and verify it, automatically and by hand: the dashboard, the Studio, the chat widget customisation and the embed from the dashboard. (Spec and plan documents of the original project, and its lab, Storybook and embed-fixture apps, are not part of this repository.)
 
 Commands are written for **Windows PowerShell 5.1**. Run them from the repository root unless a step says otherwise.
 

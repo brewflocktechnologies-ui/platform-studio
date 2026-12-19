@@ -12,7 +12,7 @@ Proposal 001 §3.5 and §2.1, plus the canonical-versioning ADR in `DECISIONS.md
 
 ## Component libraries: semver tied to the component contract
 
-`@ds/react` and `@brewflocktechnologies-ui/lit-components` are meant to follow one component contract (held by the conformance suite in MVPDS), so release them together.
+`@ds/react` and `@brewflocktechnologies-ui/lit-components` are meant to follow one component contract (held by the conformance suite, which is not in this repository), so release them together.
 
 **Major** (breaking for a consumer):
 - removing or renaming a component, prop, attribute, event, slot or CSS part, or changing its type or default in a way existing code notices;

@@ -27,7 +27,7 @@ export const E2E_ADMIN_HOST = `localhost:${E2E_PORT}`;
  * output) per run, so the Studio tests never mutate packages/tokens/dist. The Studio
  * repository is created beside it (`studio/`). One per port, so parallel runs don't collide.
  */
-export const E2E_STORE_ROOT = join(tmpdir(), `mvpds-dashboard-e2e-${E2E_PORT}`, 'ds');
+export const E2E_STORE_ROOT = join(tmpdir(), `studio-dashboard-e2e-${E2E_PORT}`, 'ds');
 
 export default defineConfig({
   testDir: './e2e',

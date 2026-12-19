@@ -22,7 +22,7 @@ import { createEmbedAuthApi, createEmbedKeySet, forwardedForAddress, generateEmb
 import { embedRegistry } from '../storage';
 import { embedConfig, type EmbedConfig } from './config';
 
-const API = Symbol.for('mvpds.dashboard.embed-auth-api');
+const API = Symbol.for('studio.dashboard.embed-auth-api');
 type Global = typeof globalThis & { [API]?: Promise<EmbedAuthApi> };
 
 /** No limit: for failed authentications when no proxy supplies a trustworthy client address. */

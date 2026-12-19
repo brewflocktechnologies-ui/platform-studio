@@ -1,6 +1,6 @@
 # platform-studio
 
-The Design System Studio of the platform, ported from MVPDS. Tenants author a design system here (templates, a seed wizard, DTCG and shadcn import, mapping, contrast fixes, publish, rollback, fonts), customise their chat widget, and get the embed snippet. The same dashboard serves the embed loader and panel, the embed auth API (origin-bound, short-lived tokens) and the tenant catalogue.
+The Design System Studio of the platform. Tenants author a design system here (templates, a seed wizard, DTCG and shadcn import, mapping, contrast fixes, publish, rollback, fonts), customise their chat widget, and get the embed snippet. The same dashboard serves the embed loader and panel, the embed auth API (origin-bound, short-lived tokens) and the tenant catalogue.
 
 Windows PowerShell, Node 22.18 or later, pnpm 10.16. `design-tokens` and `lit-components` are installed from GitHub Packages: add the `@brewflocktechnologies-ui` registry and a read token to your user-level `~/.npmrc` first (never to the repository).
 
@@ -23,4 +23,4 @@ Tenants are chosen by host: `http://<tenant>.localhost:3000`. The header's tenan
 | `@brewflocktechnologies-ui/design-tokens` | tokens, Default system, compiler, converters, store, runtime (repo `platform-designtokens`) |
 | `@brewflocktechnologies-ui/lit-components` | Lit chat components for the previews (repo `platform-litcomponents`) |
 
-Not part of this repository (they stayed in MVPDS): the lab, the Storybooks, the embed fixture pages and the conformance suite. More: [CLAUDE.md](CLAUDE.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) (a historical record), [localrunandverify.md](localrunandverify.md), [docs/](docs).
+Not part of this repository: the lab, the Storybooks, the embed fixture pages and the conformance suite. More: [CLAUDE.md](CLAUDE.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) (a historical record), [localrunandverify.md](localrunandverify.md), [docs/](docs).
