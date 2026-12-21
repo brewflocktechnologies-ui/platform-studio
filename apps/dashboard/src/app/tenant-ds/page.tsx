@@ -2,6 +2,7 @@ import { Card } from '@ds/react';
 import { canonicalTokens, colorModes, parseArtifacts, presetList, type ColorMode } from '@brewflocktechnologies-ui/design-tokens';
 import type { CompileReport, Issue } from '@brewflocktechnologies-ui/design-tokens/compile';
 import { notFound, redirect } from 'next/navigation';
+import type { ReactNode } from 'react';
 import { isVariantOf, seedTenants, variantName, type Tenant } from '../../tenants';
 import { presets } from '../../server/catalog';
 import { embedRegistry, embedSettings, repository, resolvePublished, store, studio, tenantRegistry } from '../../server/design-systems';
@@ -30,11 +31,12 @@ import {
   type CanonicalGroup,
 } from './draft-forms';
 import { CompileStepper } from './compile-stepper';
-import { TenantRowActions, WithoutScript } from './tenant-actions';
+import { AddTenant, TenantRowActions, WithoutScript } from './tenant-actions';
 import { draftSteps, generatedValues, STEP_TARGETS, valueOrigins, type DraftOrigins } from './compile-steps';
 import { AddOriginForm, IssueKeyForm, RemoveOriginForm, RevokeKeyForm } from './embed-forms';
 import { DesignSystemPreview } from './preview';
 import { DtcgImportForm, ExportZipForm, SeedWizard, ShadcnImportForm, SourcePicker, TemplateForm, type ColorDefaults } from './start-forms';
+import { StudioWizard, type WizardStep } from './studio-wizard';
 import { SystemProvider } from './system-context';
 import { CodeBlock } from './code-block';
 import { Badge, cellClass, headCellClass, headRowClass, Panel, rowClass, Swatch, tableClass, TableScroll } from './ui';
@@ -220,7 +222,7 @@ async function TenantsSection({ hostTenantId }: Readonly<{ hostTenantId: string 
     return undefined;
   };
   return (
-    <Card headingLevel={2} title="Tenants" subtitle="Hosts and the design system each one renders. Tenants are data: add one here, then open its Studio on its host.">
+    <Card headingLevel={2} title="Tenants" actions={<AddTenant />} subtitle="Hosts and the design system each one renders. Tenants are data: add one here, then open its Studio on its host.">
       <div className="flex flex-col gap-l">
         <TableScroll>
           <table id="tenants-table" tabIndex={-1} className={`${tableClass} focus:outline-hidden`} data-testid="tenant-list">
@@ -256,8 +258,8 @@ async function TenantsSection({ hostTenantId }: Readonly<{ hostTenantId: string 
             View every tenant&apos;s theme, light and dark
           </a>
         </p>
-        <TenantForm />
         <WithoutScript>
+          <TenantForm />
           <section aria-labelledby="manage-tenants-heading" className="flex flex-col gap-s border-t-thin border-stroke-2 pt-l">
             <h3 id="manage-tenants-heading">Edit or delete a tenant</h3>
             {tenants.map((t) => (
@@ -278,29 +280,42 @@ async function TenantsSection({ hostTenantId }: Readonly<{ hostTenantId: string 
   );
 }
 
-async function DraftSections({ tenant, systemId }: Readonly<{ tenant: Tenant; systemId: string }>) {
+interface DraftParts {
+  /** The draft card: its checks, or why there is none. */
+  overview: ReactNode;
+  mapping?: ReactNode;
+  contrast?: ReactNode;
+  preview?: ReactNode;
+  font?: ReactNode;
+  publish?: ReactNode;
+  /** When the draft was saved, and how it stands (for the step layout). */
+  stamp?: string;
+  report?: CompileReport;
+}
+
+async function draftParts(tenant: Tenant, systemId: string): Promise<DraftParts> {
   let compiled: Awaited<ReturnType<typeof studio.compileDraft>>;
   try {
     compiled = await studio.compileDraft(tenant, systemId);
   } catch (error) {
     // A draft that no longer compiles (or a store that cannot be read) must not take the Studio down.
     console.error(`[studio] cannot compile the draft of "${systemId}"`, error);
-    return (
+    return { overview: (
       <Card headingLevel={2} title="Draft">
         <p className="text-300 text-danger-foreground" data-testid="draft-broken">
           The draft could not be compiled. Start a new draft above; your published versions are not affected.
         </p>
       </Card>
-    );
+    ) };
   }
   if (!compiled) {
-    return (
+    return { overview: (
       <Card headingLevel={2} title="Draft">
         <p className="text-300 text-foreground-2" data-testid="no-draft">
           No draft yet. Start one above.
         </p>
       </Card>
-    );
+    ) };
   }
   const { draft, result } = compiled;
   const { report, system } = result;
@@ -316,80 +331,104 @@ async function DraftSections({ tenant, systemId }: Readonly<{ tenant: Tenant; sy
 
   const filledFrom = draft.extends ? `, gaps filled from ${presetList.find((p) => p.id === draft.extends)?.label ?? draft.extends}` : '';
 
+  return {
+    stamp: draft.updatedAt,
+    report,
+    overview: (
+      <>
+        <Card
+          headingLevel={2}
+          title="Draft"
+          subtitle={`${flowLabels[draft.flow]}${filledFrom}. Saved ${new Date(draft.updatedAt).toUTCString()}.`}
+          data-testid="draft"
+        >
+          <div className="flex flex-col gap-l">
+            <CompileStepper
+              label="Draft checks"
+              steps={draftSteps(report, draft, {
+                generated: system ? generatedValues(report, system, (token) => colourTokens.has(token)) : [],
+                nextVersion: bumps[0]?.version,
+                currentVersion,
+              })}
+            />
+            <ValueOriginSummary draft={draft} />
+            <p className="text-300" data-testid="gate-status">
+              {report.passed ? 'The draft passes the publish gate.' : 'The draft does not pass the publish gate yet.'}
+            </p>
+            <IssueList id={STEP_TARGETS.errors} title="Errors" issues={report.errors} tone="danger" />
+            <IssueList id={STEP_TARGETS.warnings} title="Warnings" issues={report.warnings} tone="warning" />
+            {report.unmapped.length ? (
+              <p className="text-300 text-foreground-2">{report.unmapped.length} source token(s) are not mapped to a canonical slot.</p>
+            ) : null}
+          </div>
+        </Card>
+      </>
+    ),
+    mapping: mappingRows.length ? (
+      <Card headingLevel={2} title="Mapping" subtitle="Choose a canonical slot for source tokens whose names are not canonical. Tokens left unmapped are ignored.">
+            <MappingForm rows={mappingRows.map((path) => ({ path, mapped: choices[path] ?? '' }))} groups={canonicalGroups} fieldPrefix={MAPPING_FIELD_PREFIX} />
+          </Card>
+    ) : null,
+    contrast: system ? (
+      <Card
+              headingLevel={2}
+              title="Contrast"
+              subtitle="WCAG AA for every pair the components render, per mode."
+              actions={report.fix ? <ApplyAllFixesForm /> : undefined}
+              data-testid="contrast-report"
+            >
+              <ContrastReport report={report} />
+            </Card>
+    ) : null,
+    preview: system ? (
+      <>
+        {draft.font ? <style>{draftFontFaceCss(systemId, draft.font)}</style> : null}
+        <Card headingLevel={2} title="Preview" subtitle="React and Lit components rendered with the draft's tokens, scoped to this preview.">
+              <div data-testid="draft-preview">
+                <DesignSystemPreview system={system} label="Draft preview" />
+              </div>
+            </Card>
+      </>
+    ) : null,
+    font: (
+      <>
+        <Card headingLevel={2} title="Font" subtitle="Upload a web font for the base font family. Only .woff2 files you are licensed to embed.">
+          <div className="flex flex-col gap-m">
+            {draft.font ? (
+              <p className="text-300" data-testid="draft-font">
+                Current: {draft.font.name}, CSS family <span className="font-monospace">{fontFamilyName(systemId, draft.font.name)}</span>, falling back to{' '}
+                {fontStacks[draft.font.fallback].label}.
+              </p>
+            ) : null}
+            <FontForm />
+          </div>
+        </Card>
+      </>
+    ),
+    publish: (
+      <>
+        <Card id={STEP_TARGETS.publish} headingLevel={2} title="Publish" subtitle={
+            systemId === tenant.id
+              ? `Publishing makes the draft the design system of ${tenant.host}.`
+              : `Publishing makes ${systemId} available on ${tenant.host}: visitors choose it in Settings, and it can be embedded with data-system.`
+          }>
+          <PublishForm bumps={bumps} blocked={blockedMessage(report)} blockers={publishBlockers(report, Boolean(system))} />
+        </Card>
+      </>
+    ),
+  };
+}
+
+/** The tenant Studios' layout of the draft: every block, one under the other. */
+function DraftSections({ parts }: Readonly<{ parts: DraftParts }>) {
   return (
     <>
-      <Card
-        headingLevel={2}
-        title="Draft"
-        subtitle={`${flowLabels[draft.flow]}${filledFrom}. Saved ${new Date(draft.updatedAt).toUTCString()}.`}
-        data-testid="draft"
-      >
-        <div className="flex flex-col gap-l">
-          <CompileStepper
-            label="Draft checks"
-            steps={draftSteps(report, draft, {
-              generated: system ? generatedValues(report, system, (token) => colourTokens.has(token)) : [],
-              nextVersion: bumps[0]?.version,
-              currentVersion,
-            })}
-          />
-          <ValueOriginSummary draft={draft} />
-          <p className="text-300" data-testid="gate-status">
-            {report.passed ? 'The draft passes the publish gate.' : 'The draft does not pass the publish gate yet.'}
-          </p>
-          <IssueList id={STEP_TARGETS.errors} title="Errors" issues={report.errors} tone="danger" />
-          <IssueList id={STEP_TARGETS.warnings} title="Warnings" issues={report.warnings} tone="warning" />
-          {report.unmapped.length ? (
-            <p className="text-300 text-foreground-2">{report.unmapped.length} source token(s) are not mapped to a canonical slot.</p>
-          ) : null}
-        </div>
-      </Card>
-
-      {mappingRows.length ? (
-        <Card headingLevel={2} title="Mapping" subtitle="Choose a canonical slot for source tokens whose names are not canonical. Tokens left unmapped are ignored.">
-          <MappingForm rows={mappingRows.map((path) => ({ path, mapped: choices[path] ?? '' }))} groups={canonicalGroups} fieldPrefix={MAPPING_FIELD_PREFIX} />
-        </Card>
-      ) : null}
-
-      {draft.font ? <style>{draftFontFaceCss(systemId, draft.font)}</style> : null}
-      {system ? (
-        <>
-          <Card
-            headingLevel={2}
-            title="Contrast"
-            subtitle="WCAG AA for every pair the components render, per mode."
-            actions={report.fix ? <ApplyAllFixesForm /> : undefined}
-            data-testid="contrast-report"
-          >
-            <ContrastReport report={report} />
-          </Card>
-          <Card headingLevel={2} title="Preview" subtitle="React and Lit components rendered with the draft's tokens, scoped to this preview.">
-            <div data-testid="draft-preview">
-              <DesignSystemPreview system={system} label="Draft preview" />
-            </div>
-          </Card>
-        </>
-      ) : null}
-
-      <Card headingLevel={2} title="Font" subtitle="Upload a web font for the base font family. Only .woff2 files you are licensed to embed.">
-        <div className="flex flex-col gap-m">
-          {draft.font ? (
-            <p className="text-300" data-testid="draft-font">
-              Current: {draft.font.name}, CSS family <span className="font-monospace">{fontFamilyName(systemId, draft.font.name)}</span>, falling back to{' '}
-              {fontStacks[draft.font.fallback].label}.
-            </p>
-          ) : null}
-          <FontForm />
-        </div>
-      </Card>
-
-      <Card id={STEP_TARGETS.publish} headingLevel={2} title="Publish" subtitle={
-          systemId === tenant.id
-            ? `Publishing makes the draft the design system of ${tenant.host}.`
-            : `Publishing makes ${systemId} available on ${tenant.host}: visitors choose it in Settings, and it can be embedded with data-system.`
-        }>
-        <PublishForm bumps={bumps} blocked={blockedMessage(report)} blockers={publishBlockers(report, Boolean(system))} />
-      </Card>
+      {parts.overview}
+      {parts.mapping}
+      {parts.contrast}
+      {parts.preview}
+      {parts.font}
+      {parts.publish}
     </>
   );
 }
@@ -666,20 +705,15 @@ export default async function StudioPage({ searchParams }: Readonly<{ searchPara
         ) : null}
       </div>
 
-      <DesignTab tenant={tenant} systemId={systemId} colors={colors} admin={admin} />
+      <DesignTab tenant={tenant} systemId={systemId} colors={colors} admin={admin} step={typeof params.step === 'string' ? params.step : undefined} />
     </>
   );
 }
 
-/** The design systems, and the embed's origins and secrets. */
-function DesignTab({ tenant, systemId, colors, admin }: Readonly<{ tenant: Tenant; systemId: string; colors: ColorDefaults; admin: boolean }>) {
-  return (
-    <>
-      {admin ? <TenantsSection hostTenantId={tenant.id} /> : null}
-
-      <SystemsSection tenant={tenant} systemId={systemId} />
-
-      <SystemProvider systemId={systemId}>
+/** The admin host shows the steps one at a time with the tenants apart; a tenant's Studio is one page. */
+async function DesignTab({ tenant, systemId, colors, admin, step }: Readonly<{ tenant: Tenant; systemId: string; colors: ColorDefaults; admin: boolean; step?: string }>) {
+  const parts = await draftParts(tenant, systemId);
+  const startDraft = (
         <Card headingLevel={2} title="Start a draft" subtitle="Each start replaces the current draft's source; an uploaded font is kept.">
           <SourcePicker
             sources={[
@@ -691,11 +725,58 @@ function DesignTab({ tenant, systemId, colors, admin }: Readonly<{ tenant: Tenan
             ]}
           />
         </Card>
-
-        <DraftSections tenant={tenant} systemId={systemId} />
-        <VersionsSection tenant={tenant} systemId={systemId} />
-      </SystemProvider>
-      <EmbedSection tenant={tenant} systemId={systemId} />
-    </>
   );
+  const systems = <SystemsSection tenant={tenant} systemId={systemId} />;
+  const versions = <VersionsSection tenant={tenant} systemId={systemId} />;
+  const embed = <EmbedSection tenant={tenant} systemId={systemId} />;
+
+  if (!admin) {
+    return (
+      <>
+        {systems}
+        <SystemProvider systemId={systemId}>
+          {startDraft}
+          <DraftSections parts={parts} />
+          {versions}
+        </SystemProvider>
+        {embed}
+      </>
+    );
+  }
+
+  return (
+    <SystemProvider systemId={systemId}>
+      <StudioWizard
+        initialStep={step}
+        draftStamp={parts.stamp}
+        tenants={<TenantsSection hostTenantId={tenant.id} />}
+        steps={wizardSteps(parts, { systems, startDraft, versions, embed })}
+      />
+    </SystemProvider>
+  );
+}
+
+/** The admin host's steps, one per block, each draft step marked with how the draft stands on it. */
+function wizardSteps(parts: DraftParts, blocks: { systems: ReactNode; startDraft: ReactNode; versions: ReactNode; embed: ReactNode }): WizardStep[] {
+  const { report } = parts;
+  const failures = report?.contrast.filter((r) => !r.pass).length ?? 0;
+  let draft: WizardStep['mark'];
+  let contrast: WizardStep['mark'];
+  if (report) {
+    draft = report.errors.length ? 'failed' : report.warnings.length ? 'warning' : 'passed';
+    if (report.contrast.length) contrast = failures ? 'failed' : 'passed';
+  }
+  const needsDraft = <p className="text-300 text-foreground-2">Nothing to show yet: start a draft first.</p>;
+  return [
+    { id: 'systems', label: 'Design systems', content: blocks.systems },
+    { id: 'start', label: 'Start', content: blocks.startDraft },
+    { id: 'draft', label: 'Draft', mark: draft, content: parts.overview },
+    ...(parts.mapping ? [{ id: 'mapping', label: 'Mapping', content: parts.mapping }] : []),
+    { id: 'contrast', label: 'Contrast', mark: contrast, content: report?.contrast.length ? parts.contrast : needsDraft },
+    { id: 'font', label: 'Font', content: parts.font ?? needsDraft },
+    { id: 'preview', label: 'Preview', content: parts.preview ?? needsDraft },
+    { id: 'publish', label: 'Publish', mark: report && !report.passed ? 'blocked' : undefined, content: parts.publish ?? needsDraft },
+    { id: 'versions', label: 'Versions', content: blocks.versions },
+    { id: 'embed', label: 'Embed', content: blocks.embed },
+  ];
 }

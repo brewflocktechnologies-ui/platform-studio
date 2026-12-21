@@ -5,7 +5,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { brandFill, painted, startForm } from './studio-helpers';
+import { brandFill, painted, startForm, openAddTenant } from './studio-helpers';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -261,7 +261,7 @@ test.describe('(6) accessibility (axe, WCAG 2.1 A/AA)', () => {
 
   test('the admin Studio after a rejected tenant (field errors)', async ({ page }) => {
     await page.goto('/tenant-ds');
-    const form = page.getByRole('form', { name: 'Add a tenant' });
+    const form = await openAddTenant(page);
     await fillInvalidTenant(page);
     await form.getByRole('button', { name: 'Add tenant' }).click();
     await expect(form.getByRole('status')).toHaveText('Check the highlighted fields.');
@@ -287,7 +287,7 @@ test.describe('access (no fallback to the platform tenant)', () => {
   test('Server Action POSTs from an unregistered host are a 404, even with a real action id', async ({ page, request }) => {
     // Capture a real action id from the admin Studio (the tenant form).
     await page.goto('/tenant-ds');
-    const form = page.getByRole('form', { name: 'Add a tenant' });
+    const form = await openAddTenant(page);
     const posted = page.waitForRequest((r) => r.method() === 'POST' && Boolean(r.headers()['next-action']));
     await fillInvalidTenant(page);
     await form.getByRole('button', { name: 'Add tenant' }).click();
@@ -347,4 +347,17 @@ test('the embed snippet uses the tenant’s own, stable system id after its firs
   await expect(page.getByTestId('embed-snippet')).toHaveText(
     `<script src="${E2E_PLATFORM_ORIGIN}/embed/v1/loader.js" data-system="cyberdyne" async></script>`,
   );
+});
+
+test('the admin Studio shows one step at a time, and keeps the step over a reload', async ({ page }) => {
+  await page.goto('/tenant-ds');
+  await expect(page.getByTestId('wizard-systems')).toHaveAttribute('aria-current', 'step');
+  await expect(page.getByTestId('source-picker')).toBeHidden();
+  await page.getByTestId('wizard-next').click();
+  await expect(page.getByTestId('wizard-start')).toHaveAttribute('aria-current', 'step');
+  await expect(page.getByTestId('source-picker')).toBeVisible();
+  await page.getByTestId('wizard-embed').click();
+  await expect(page.getByTestId('source-picker')).toBeHidden();
+  await page.reload();
+  await expect(page.getByTestId('wizard-embed')).toHaveAttribute('aria-current', 'step');
 });

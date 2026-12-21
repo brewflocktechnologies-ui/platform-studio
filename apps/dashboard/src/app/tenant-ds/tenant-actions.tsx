@@ -1,9 +1,9 @@
 'use client';
 
-/** The edit and delete icons of a tenant row, each opening its form in a popup. */
+/** Adding a tenant, and the edit and delete icons of a tenant row: each opens its form in a popup. */
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@ds/react';
-import { DeleteTenantForm, UpdateTenantForm } from './draft-forms';
+import { DeleteTenantForm, TenantForm, UpdateTenantForm } from './draft-forms';
 import { useHydrated } from './use-hydrated';
 
 /** For what stands in when script is off: the popups need it. */
@@ -50,6 +50,23 @@ function Icon({ name }: Readonly<{ name: keyof typeof icons }>) {
     <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d={icons[name]} />
     </svg>
+  );
+}
+
+export function AddTenant() {
+  const [open, setOpen] = useState(false);
+  if (!useHydrated()) return null;
+  return (
+    <>
+      <Button type="button" variant="primary" onClick={() => setOpen(true)} data-testid="tenant-add-open">
+        Add tenant
+      </Button>
+      {open ? (
+        <Popup title="Add a tenant" onClose={() => setOpen(false)}>
+          <TenantForm />
+        </Popup>
+      ) : null}
+    </>
   );
 }
 

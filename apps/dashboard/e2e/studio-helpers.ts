@@ -17,10 +17,22 @@ export function rgb(hex: string): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
+/** The Add tenant popup of the admin host, and its form. */
+export async function openAddTenant(page: Page): Promise<Locator> {
+  await showTenants(page);
+  await page.getByTestId('tenant-add-open').click();
+  return page.getByRole('form', { name: 'Add a tenant' });
+}
+
+/** The admin host keeps the tenants in a view of their own. */
+export async function showTenants(page: Page) {
+  await page.getByTestId('view-tenants').click();
+}
+
 /** Registers `<id>.localhost` from the platform admin host's Studio. */
 export async function onboard(page: Page, id: string, name: string) {
   await page.goto('/tenant-ds');
-  const form = page.getByRole('form', { name: 'Add a tenant' });
+  const form = await openAddTenant(page);
   await form.getByLabel('Name').fill(name);
   await form.getByLabel('Id').fill(id);
   await form.getByLabel('Host').fill(`${id}.localhost`);
@@ -38,8 +50,16 @@ const sourceOf: Record<string, string> = {
   'Import a shadcn theme': 'shadcn theme',
 };
 
+/** Opens a step of the admin host's layout; a tenant's Studio is one page and has none. */
+export async function showStep(page: Page, id: 'systems' | 'start' | 'draft' | 'mapping' | 'contrast' | 'preview' | 'font' | 'publish' | 'versions' | 'embed') {
+  await page.getByTestId('source-picker').waitFor({ state: 'attached' });
+  const step = page.getByTestId(`wizard-${id}`);
+  if (await step.count()) await step.click();
+}
+
 /** A start form, shown first through the source picker (which appears once the page hydrates). */
 export async function startForm(page: Page, formName: string): Promise<Locator> {
+  await showStep(page, 'start');
   await page.getByTestId('source-picker').getByText(sourceOf[formName], { exact: true }).click();
   return page.getByRole('form', { name: formName });
 }

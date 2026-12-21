@@ -6,7 +6,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { E2E_CATALOG_TOKEN, E2E_PLATFORM_ORIGIN, E2E_PORT } from '../playwright.config';
-import { host, onboard, publish, submit, tokensOf } from './studio-helpers';
+import { host, onboard, publish, submit, tokensOf, showTenants } from './studio-helpers';
 
 const CATALOG_URL = `${E2E_PLATFORM_ORIGIN}/api/design-systems`;
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -92,6 +92,7 @@ test.describe('catalogue and themes gallery', () => {
 
   test('the admin gallery lists the tenant with its colours, and opens a light and dark preview on demand', async ({ page }) => {
     await page.goto('/tenant-ds');
+    await showTenants(page);
     await page.getByTestId('themes-link').click();
     await expect(page).toHaveURL(/\/tenant-ds\/themes$/);
     await expect(page.getByRole('heading', { name: 'Tenant themes' })).toBeVisible();

@@ -34,7 +34,7 @@ export function TenantForm() {
   const { state, pending, action, onSubmit, formRef, errors } = useFormAction(createTenantAction);
   return (
     <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-m" aria-label="Add a tenant">
-      <div className="grid gap-m md:grid-cols-3">
+      <div className="grid gap-m">
         <Input label="Name" name="name" required error={errors.name} />
         <Input label="Id" name="id" required hint="Lowercase letters, digits and dashes." error={errors.id} />
         <Input label="Host" name="host" required hint="For example initech.localhost" error={errors.host} />

@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { E2E_PORT, E2E_STORE_ROOT } from '../playwright.config';
-import { host, onboard, publish, submit, startForm } from './studio-helpers';
+import { host, onboard, publish, submit, startForm, showTenants } from './studio-helpers';
 
 const TENANT = 'vertex';
 const VARIANT = `${TENANT}--night`;
@@ -81,6 +81,7 @@ test('a tenant renames a design system, then deletes it: the selector, the files
 
 test('the admin host edits a tenant: name and host change, the id and its design system do not', async ({ page }) => {
   await page.goto('/tenant-ds');
+  await showTenants(page);
   await page.getByTestId(`tenant-edit-open-${TENANT}`).click();
   const edit = page.getByTestId(`tenant-edit-${TENANT}`);
   await edit.getByLabel('Host').fill('initech.localhost');
@@ -103,6 +104,7 @@ test('the admin host edits a tenant: name and host change, the id and its design
 
 test('the admin host deletes a tenant, with everything it owns, after the id is typed back; Platform cannot be deleted', async ({ page }) => {
   await page.goto('/tenant-ds');
+  await showTenants(page);
   await page.getByTestId('tenant-delete-open-platform').click();
   await expect(page.getByTestId('tenant-delete-refused-platform')).toContainText('part of the platform');
   await expect(page.getByTestId('tenant-delete-platform')).toHaveCount(0);
