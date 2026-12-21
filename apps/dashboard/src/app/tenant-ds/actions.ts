@@ -5,7 +5,8 @@
  *  - is gated like the pages, before it reads its input: a 404 unless the Studio is
  *    enabled and the Host is a registered tenant host (an action can be invoked by
  *    POSTing its id to any route; proxy.ts applies the same rule earlier);
- *  - acts on the tenant of the request's Host only (no tenant id is ever read from the form);
+ *  - acts on the tenant of the request's Host; only the admin host may name another one for its design systems
+ *    (the hidden `tenant` field, `editedTenant`). Embed and chat widget settings always stay with the Host's tenant;
  *  - validates its FormData server-side (validation.ts) before touching any state.
  * Next.js rejects Server Action requests whose Origin is not the Host (allowedOrigins is empty).
  */
@@ -17,7 +18,7 @@ import type { Tenant } from '../../tenants';
 import { embedSettings, publishedSystem, studio, tenantRegistry } from '../../server/design-systems';
 import { welcomeContrastProblem } from './welcome-colors';
 import { embedAllowsLocalhost, studioMutationsAllowed } from '../../server/embed/config';
-import { isStudioAdminRequest, studioTenant } from '../../server/studio-access';
+import { editedTenant, isStudioAdminRequest, studioTenant } from '../../server/studio-access';
 import { createRateLimiter } from '../../server/studio/rate-limit';
 import { inspectExportZip, type ExportInspection } from '../../server/studio/export-zip';
 import { importInput, seedInput, templateInput } from '../../server/studio/inputs';
@@ -48,6 +49,7 @@ import {
   parseResetWidget,
   parseWidget,
   systemFieldOf,
+  tenantFieldOf,
   type ActionState,
   type Parsed,
 } from '../../server/studio/validation';
@@ -74,17 +76,21 @@ function failure(error: unknown): ActionState {
 /**
  * Validates, runs `work` for the request's tenant and design system and refreshes every page (the published system
  * may have changed). The system comes from the form's hidden `system` field and is resolved by the Studio against the
- * host tenant (`resolveSystem`): absent means the tenant's own; anything the tenant does not own is refused. Pass a
- * null `form` for actions that are about the tenant, not a system (tenants, embed settings).
+ * tenant (`resolveSystem`): absent means the tenant's own; anything the tenant does not own is refused. Pass a
+ * null `form` for actions that are about the tenant, not a system (tenants, embed settings): they act on the Host's
+ * tenant unless `scope` is the form that names the tenant.
  */
 async function run<T>(
   form: FormData | null,
   parse: (tenant: Tenant) => Parsed<T> | Promise<Parsed<T>>,
   work: (tenant: Tenant, value: T, systemId: string) => Promise<string>,
+  scope: FormData | null = form,
 ): Promise<ActionState> {
-  const tenant = await studioTenant();
+  const hostTenant = await studioTenant();
   // Defence in depth (production refuses to start with the Studio on): no mutation without admin auth.
   if (!studioMutationsAllowed(process.env)) return { status: 'error', message: 'The Studio cannot change anything in production until admin authentication exists.' };
+  const tenant = scope ? await editedTenant(hostTenant, tenantFieldOf(scope)) : hostTenant;
+  if (!tenant) return { status: 'error', message: 'Only the admin host can change another tenant.' };
   const systemId = form ? await studio.resolveSystem(tenant, systemFieldOf(form)) : tenant.id;
   if (!systemId) return { status: 'error', message: 'Unknown design system.' };
   const input = await parse(tenant);
@@ -233,8 +239,10 @@ export interface SeedPreview {
 
 /** The seed wizard's live preview: compiles the brand basics without saving anything. */
 export async function previewSeedAction(form: FormData): Promise<SeedPreview> {
-  const tenant = await studioTenant();
-  if (!previewLimit(tenant.id)) return { errors: ['Too many preview requests. Wait a moment, then change a field again.'] };
+  const hostTenant = await studioTenant();
+  if (!previewLimit(hostTenant.id)) return { errors: ['Too many preview requests. Wait a moment, then change a field again.'] };
+  const tenant = await editedTenant(hostTenant, tenantFieldOf(form));
+  if (!tenant) return { errors: ['Only the admin host can change another tenant.'] };
   const systemId = await studio.resolveSystem(tenant, systemFieldOf(form));
   if (!systemId) return { errors: ['Unknown design system.'] };
   const parsed = parseSeed(form);
@@ -290,7 +298,7 @@ export async function saveWidgetAction(_prev: ActionState, form: FormData): Prom
     if (problem) throw new StudioError(problem);
     await embedSettings.saveWidget(tenant, widget, systemId);
     return isOwnSystem(tenant, systemId) ? 'Chat widget settings saved. Live chats pick them up within about a minute.' : `Chat widget settings of ${systemId} saved. Live chats pick them up within about a minute.`;
-  });
+  }, null);
 }
 
 /** The form's design system back to the defaults: the built-in ones for the tenant's own, the default system's for a variant. */
@@ -300,7 +308,7 @@ export async function resetWidgetAction(_prev: ActionState, form: FormData): Pro
     return isOwnSystem(tenant, systemId)
       ? 'Chat widget settings are back to the defaults. Live chats pick them up within about a minute.'
       : `Chat widget settings of ${systemId} follow ${tenant.systemId}'s again. Live chats pick them up within about a minute.`;
-  });
+  }, null);
 }
 
 // ------------------------------------------------------------------ design systems
@@ -314,7 +322,7 @@ export async function createSystemAction(_prev: ActionState, form: FormData): Pr
   const state = await run(null, (tenant) => parseNewSystem(form, tenant.id), async (tenant, { variant, label }) => {
     created = await studio.createSystem(tenant, variant, label);
     return `${label} draft created. Build it below, then publish it.`;
-  });
+  }, form);
   return created && state.status === 'success' ? { ...state, system: created } : state;
 }
 
@@ -331,12 +339,15 @@ export async function renameSystemAction(_prev: ActionState, form: FormData): Pr
  * typed back. The page it was shown on is gone afterwards, so a success goes to the tenant's own Studio.
  */
 export async function deleteSystemAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  let after = '/tenant-ds';
   const state = await run(form, (tenant) => parseDeleteSystem(form, tenant.id), async (tenant, _value, systemId) => {
+    const named = tenantFieldOf(form);
+    if (named) after = `/tenant-ds?tenant=${encodeURIComponent(tenant.id)}`;
     // With its own chat widget settings (removed by the delete itself).
     await studio.deleteSystem(tenant, systemId);
     return `${systemId} is deleted.`;
   });
   // `redirect` throws, so it stays outside `run`'s error handling.
-  if (state.status === 'success') redirect('/tenant-ds');
+  if (state.status === 'success') redirect(after);
   return state;
 }

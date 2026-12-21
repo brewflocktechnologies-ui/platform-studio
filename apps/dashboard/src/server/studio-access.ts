@@ -35,3 +35,13 @@ export async function studioTenant(): Promise<Tenant> {
 export async function isStudioAdminRequest(): Promise<boolean> {
   return isStudioAdminHost((await headers()).get('host'));
 }
+
+/**
+ * The tenant this request edits: the host's own, or, on the admin host only, any registered tenant it names.
+ * Undefined for a tenant the request may not edit, or that does not exist.
+ */
+export async function editedTenant(hostTenant: Tenant, requested: string | null | undefined): Promise<Tenant | undefined> {
+  if (!requested || requested === hostTenant.id) return hostTenant;
+  if (!(await isStudioAdminRequest())) return undefined;
+  return (await tenantRegistry.all()).find((t) => t.id === requested);
+}

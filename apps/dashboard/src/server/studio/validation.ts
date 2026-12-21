@@ -367,10 +367,11 @@ export function parseResetWidget(form: FormData): Parsed<null> {
 
 // ------------------------------------------------------------------ design systems
 
-import { SYSTEM_FIELD } from './system-field';
+import { SYSTEM_FIELD, TENANT_FIELD } from './system-field';
 export { SYSTEM_FIELD };
 
 export const systemFieldOf = (form: FormData): string | undefined => text(form, SYSTEM_FIELD);
+export const tenantFieldOf = (form: FormData): string | undefined => text(form, TENANT_FIELD);
 
 const MAX_LABEL = 60;
 

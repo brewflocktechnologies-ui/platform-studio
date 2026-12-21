@@ -5,7 +5,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { brandFill, painted, startForm, openAddTenant } from './studio-helpers';
+import { brandFill, painted, startForm, openAddTenant, showTenants, showStep } from './studio-helpers';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -351,8 +351,10 @@ test('the embed snippet uses the tenant’s own, stable system id after its firs
 
 test('the admin Studio shows one step at a time, and keeps the step over a reload', async ({ page }) => {
   await page.goto('/tenant-ds');
-  await expect(page.getByTestId('wizard-systems')).toHaveAttribute('aria-current', 'step');
+  await expect(page.getByTestId('wizard-tenant')).toHaveAttribute('aria-current', 'step');
   await expect(page.getByTestId('source-picker')).toBeHidden();
+  await page.getByTestId('wizard-next').click();
+  await expect(page.getByTestId('wizard-systems')).toHaveAttribute('aria-current', 'step');
   await page.getByTestId('wizard-next').click();
   await expect(page.getByTestId('wizard-start')).toHaveAttribute('aria-current', 'step');
   await expect(page.getByTestId('source-picker')).toBeVisible();
@@ -360,4 +362,23 @@ test('the admin Studio shows one step at a time, and keeps the step over a reloa
   await expect(page.getByTestId('source-picker')).toBeHidden();
   await page.reload();
   await expect(page.getByTestId('wizard-embed')).toHaveAttribute('aria-current', 'step');
+});
+
+test('the admin host edits and publishes another tenant’s design system', async ({ page }) => {
+  await onboard(page, 'otherco', 'Otherco');
+  await page.goto('/tenant-ds');
+  await showTenants(page);
+  await page.getByTestId('tenant-design-otherco').click();
+  await expect(page.getByTestId('editing-tenant')).toContainText('You are editing Otherco from the admin host.');
+  const wizard = await startForm(page, 'Brand basics');
+  await wizard.getByRole('button', { name: 'Use these basics' }).click();
+  await expect(page.getByTestId('gate-status')).toHaveText('The draft passes the publish gate.');
+  await showStep(page, 'publish');
+  await publish(page, '1.0.0');
+  await showStep(page, 'embed');
+  await expect(page.getByTestId('embed-own-host')).toBeVisible();
+  await expectRendered(page, 'otherco', '1.0.0');
+
+  // A tenant host cannot name another one.
+  expect((await page.goto(`${host('acme')}/tenant-ds?tenant=otherco`))!.status()).toBe(404);
 });

@@ -19,7 +19,7 @@ import {
   updateTenantAction,
   uploadFontAction,
 } from './actions';
-import { SystemField } from './system-context';
+import { SystemField, TenantField, useEditedTenant } from './system-context';
 import { CheckboxField, controlClass, Field, FormStatus, SelectField } from './ui';
 import { useFormAction } from './use-form-action';
 
@@ -334,11 +334,15 @@ export function RollbackForm({ version }: Readonly<{ version: string }>) {
 export function NewSystemForm({ tenantId }: Readonly<{ tenantId: string }>) {
   const { state, pending, action, onSubmit, formRef, errors } = useFormAction(createSystemAction);
   const router = useRouter();
+  const editedTenant = useEditedTenant();
   useEffect(() => {
-    if (state.status === 'success' && state.system) router.push(`/tenant-ds?system=${encodeURIComponent(state.system)}`);
-  }, [state, router]);
+    if (state.status !== 'success' || !state.system) return;
+    const tenant = editedTenant ? `tenant=${encodeURIComponent(editedTenant)}&` : '';
+    router.push(`/tenant-ds?${tenant}system=${encodeURIComponent(state.system)}`);
+  }, [state, router, editedTenant]);
   return (
     <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-m" aria-label="New design system" data-testid="new-system-form">
+      <TenantField />
       <div className="grid gap-m md:grid-cols-2">
         <Input label="Name" name="variant" required hint={`Lowercase letters, digits and single dashes. The id is ${tenantId}--<name>.`} error={errors.variant} data-testid="new-system-name" />
         <Input label="Label" name="label" required hint="Shown to people, e.g. High contrast." error={errors.label} data-testid="new-system-label" />

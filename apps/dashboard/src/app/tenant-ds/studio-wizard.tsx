@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * The admin host's layout of the Studio: the design system one step at a time, the tenants in a view of their own.
+ * The admin host's layout of the Studio: one step at a time, starting with the tenant to design.
  * Every step stays in the page (`hidden`), so forms keep what was entered; without JavaScript all of it shows.
  */
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
@@ -22,10 +22,6 @@ const marks = {
   failed: { sign: '✕', text: 'failed', className: 'text-danger-foreground' },
   blocked: { sign: '–', text: 'blocked', className: 'text-foreground-2' },
 };
-
-const tabClass = 'cursor-pointer border-b-thick px-m py-s text-300 focus-visible:focus-ring';
-const selectedClass = 'border-brand font-semibold text-brand-foreground';
-const idleClass = 'border-transparent text-foreground-1';
 
 /** The numbered circles joined by a line: filled for the open step, outlined in the brand colour up to it. */
 function Stepper({ steps, current, onSelect }: Readonly<{ steps: WizardStep[]; current: string; onSelect: (id: string) => void }>) {
@@ -70,12 +66,10 @@ function Stepper({ steps, current, onSelect }: Readonly<{ steps: WizardStep[]; c
 
 export function StudioWizard({
   steps,
-  tenants,
   initialStep,
   draftStamp,
-}: Readonly<{ steps: WizardStep[]; tenants: ReactNode; initialStep?: string; draftStamp?: string }>) {
+}: Readonly<{ steps: WizardStep[]; initialStep?: string; draftStamp?: string }>) {
   const hydrated = useHydrated();
-  const [view, setView] = useState<'system' | 'tenants'>('system');
   const [current, setCurrent] = useState(() => (steps.some((s) => s.id === initialStep) ? initialStep! : steps[0].id));
   const stamp = useRef(draftStamp);
 
@@ -108,42 +102,24 @@ export function StudioWizard({
   const index = steps.findIndex((s) => s.id === current);
   return (
     <div className="flex flex-col gap-l" onClick={follow}>
+      {hydrated ? <Stepper steps={steps} current={current} onSelect={go} /> : null}
+
+      {steps.map((step) => (
+        <div key={step.id} data-step={step.id} hidden={hydrated && step.id !== current}>
+          <div className="flex flex-col gap-l">{step.content}</div>
+        </div>
+      ))}
+
       {hydrated ? (
-        <div className="flex gap-s" data-testid="studio-views">
-          {(['system', 'tenants'] as const).map((id) => (
-            <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className={cn(tabClass, view === id ? selectedClass : idleClass)} data-testid={`view-${id}`}>
-              {id === 'system' ? 'Design system' : 'Tenants'}
-            </button>
-          ))}
+        <div className="flex justify-between gap-m">
+          <Button type="button" variant="secondary" disabled={index === 0} onClick={() => go(steps[index - 1].id)} data-testid="wizard-back">
+            Back
+          </Button>
+          <Button type="button" variant="primary" disabled={index === steps.length - 1} onClick={() => go(steps[index + 1].id)} data-testid="wizard-next">
+            Next
+          </Button>
         </div>
       ) : null}
-
-      <div hidden={hydrated && view !== 'tenants'} className="flex flex-col gap-l">
-        {tenants}
-      </div>
-
-      <div hidden={hydrated && view !== 'system'}>
-        <div className="flex flex-col gap-l">
-          {hydrated ? <Stepper steps={steps} current={current} onSelect={go} /> : null}
-
-          {steps.map((step) => (
-            <div key={step.id} data-step={step.id} hidden={hydrated && step.id !== current}>
-              <div className="flex flex-col gap-l">{step.content}</div>
-            </div>
-          ))}
-
-          {hydrated ? (
-            <div className="flex justify-between gap-m">
-              <Button type="button" variant="secondary" disabled={index === 0} onClick={() => go(steps[index - 1].id)} data-testid="wizard-back">
-                Back
-              </Button>
-              <Button type="button" variant="primary" disabled={index === steps.length - 1} onClick={() => go(steps[index + 1].id)} data-testid="wizard-next">
-                Next
-              </Button>
-            </div>
-          ) : null}
-        </div>
-      </div>
     </div>
   );
 }

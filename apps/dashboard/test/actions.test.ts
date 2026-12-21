@@ -856,3 +856,28 @@ describe('importExportZip: a design tool export as one zip', () => {
     expect((await actions.inspectExportZipAction(form({ zip: zipOfFolder(join(repoRoot, 'docs', 'onboarding', 'github')) }))).error).toMatch(/not a Material Theme Builder or Fluent 2 export/);
   });
 });
+
+describe('another tenant from the admin host', () => {
+  const fields = { ...seedFields, tenant: 'initech' };
+
+  it('the admin host starts and publishes the design system of a tenant it names', async () => {
+    state.host = ADMIN_HOST;
+    expect(await actions.startFromSeedAction(idle, form(fields))).toMatchObject({ status: 'success' });
+    expect(await draft()).toBeDefined();
+    expect(await actions.publishAction(idle, form({ bump: 'minor', tenant: 'initech' }))).toEqual({
+      status: 'success',
+      message: 'Published 1.0.0. initech.localhost now renders it.',
+    });
+    expect((await ctx.tenants.forHost(tenant.host)).systemId).toBe('initech');
+  });
+
+  it('any other host, and an unknown tenant, change nothing', async () => {
+    const refused = { status: 'error', message: 'Only the admin host can change another tenant.' };
+    state.host = 'globex.localhost:3100';
+    expect(await actions.startFromSeedAction(idle, form(fields))).toEqual(refused);
+    expect((await actions.previewSeedAction(form(fields))).errors).toEqual(['Only the admin host can change another tenant.']);
+    state.host = ADMIN_HOST;
+    expect(await actions.startFromSeedAction(idle, form({ ...seedFields, tenant: 'nobody' }))).toEqual(refused);
+    expect(await draft()).toBeUndefined();
+  });
+});

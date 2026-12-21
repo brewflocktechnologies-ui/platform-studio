@@ -72,9 +72,12 @@ export function manifestFont(tenantId: string, font: FontRef): DesignSystemFont 
 }
 
 /** `@font-face` for a draft's font in the Studio preview, loaded through the Studio-only route. */
-export function draftFontFaceCss(systemId: string, font: FontRef): string {
+export function draftFontFaceCss(systemId: string, font: FontRef, otherTenant?: string): string {
   // A variant system's draft font is looked up by its system id (validated by the route); the default system's is the host tenant's.
-  const query = systemId.includes('--') ? `?system=${encodeURIComponent(systemId)}` : '';
+  const params = new URLSearchParams();
+  if (otherTenant) params.set('tenant', otherTenant);
+  if (systemId.includes('--')) params.set('system', systemId);
+  const query = params.size ? `?${params}` : '';
   return `@font-face{font-family:"${fontFamilyName(systemId, font.name)}";src:url("/tenant-ds/fonts/${checkedSha(font.sha256)}.woff2${query}") format("woff2");font-display:swap}`;
 }
 
