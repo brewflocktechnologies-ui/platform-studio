@@ -22,7 +22,7 @@ test('a tenant renames a design system, then deletes it: the selector, the files
   await page.goto(`${host(TENANT)}/tenant-ds`);
 
   // The tenant's own system is named after the tenant and removed with it: no rename or delete form here.
-  await expect(page.getByTestId('manage-system-default')).toContainText('named after the tenant');
+  await expect(page.getByTestId('manage-system')).toHaveCount(0);
   await expect(page.getByTestId('system-delete-form')).toHaveCount(0);
 
   await (await startForm(page, 'Brand basics')).locator('input[name=primary]').fill('#0f766e');

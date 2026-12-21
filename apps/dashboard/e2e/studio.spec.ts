@@ -358,6 +358,10 @@ test('the admin Studio shows one step at a time, and keeps the step over a reloa
   await page.getByTestId('wizard-next').click();
   await expect(page.getByTestId('wizard-start')).toHaveAttribute('aria-current', 'step');
   await expect(page.getByTestId('source-picker')).toBeVisible();
+  await page.getByRole('button', { name: 'Previous step' }).click();
+  await expect(page.getByTestId('wizard-systems')).toHaveAttribute('aria-current', 'step');
+  await page.getByRole('button', { name: 'Next step' }).click();
+  await expect(page.getByTestId('wizard-start')).toHaveAttribute('aria-current', 'step');
   await page.getByTestId('wizard-embed').click();
   await expect(page.getByTestId('source-picker')).toBeHidden();
   await page.reload();

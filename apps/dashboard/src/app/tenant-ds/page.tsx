@@ -683,18 +683,15 @@ async function SystemsSection({ tenant, systemId, otherTenant }: Readonly<{ tena
         <Panel id="new-system-heading" title="New design system">
           <NewSystemForm tenantId={tenant.id} />
         </Panel>
-        <Panel id="manage-system-heading" title={<>Rename or delete {systemId}</>} data-testid="manage-system">
-          {systemId === tenant.id ? (
-            <p className="text-300 text-foreground-2" data-testid="manage-system-default">
-              This is {tenant.name}&apos;s own design system. It is named after the tenant and removed with it: edit or delete the tenant on the admin host.
-            </p>
-          ) : (
+        {/* The tenant's own system is named after it and removed with it: nothing to manage here. */}
+        {systemId === tenant.id ? null : (
+          <Panel id="manage-system-heading" title={<>Rename or delete {systemId}</>} data-testid="manage-system">
             <SystemProvider systemId={systemId}>
               <RenameSystemForm label={choices.find((c) => c.id === systemId)?.label ?? variantName(tenant.id, systemId)} />
               <DeleteSystemForm systemId={systemId} />
             </SystemProvider>
-          )}
-        </Panel>
+          </Panel>
+        )}
       </div>
     </Card>
   );

@@ -23,13 +23,32 @@ const marks = {
   blocked: { sign: '–', text: 'blocked', className: 'text-foreground-2' },
 };
 
+/** A chevron beside the circles, to the step before or after; off at that end. */
+function StepArrow({ label, path, target, onSelect }: Readonly<{ label: string; path: string; target?: string; onSelect: (id: string) => void }>) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={!target}
+      onClick={() => onSelect(target!)}
+      className="flex size-[2rem] shrink-0 cursor-pointer items-center justify-center rounded-full text-brand-foreground focus-visible:focus-ring disabled:cursor-default disabled:text-foreground-2 disabled:opacity-40"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d={path} />
+      </svg>
+    </button>
+  );
+}
+
 /** The numbered circles joined by a line: filled for the open step, outlined in the brand colour up to it. */
 function Stepper({ steps, current, onSelect }: Readonly<{ steps: WizardStep[]; current: string; onSelect: (id: string) => void }>) {
   const index = steps.findIndex((s) => s.id === current);
   const line = (reached: boolean) => cn('absolute top-[1rem] h-[2px] w-1/2', reached ? 'bg-brand' : 'bg-stroke-2');
   return (
-    <nav aria-label="Studio steps">
-      <ol className="flex overflow-x-auto py-xs" data-testid="wizard-steps">
+    <nav aria-label="Studio steps" className="flex items-start gap-xs py-xs">
+      <StepArrow label="Previous step" path="M15 5l-7 7 7 7" target={steps[index - 1]?.id} onSelect={onSelect} />
+      <ol className="flex min-w-0 flex-1 overflow-x-auto" data-testid="wizard-steps">
         {steps.map((step, i) => {
           const mark = step.mark ? marks[step.mark] : undefined;
           const active = i === index;
@@ -60,6 +79,7 @@ function Stepper({ steps, current, onSelect }: Readonly<{ steps: WizardStep[]; c
           );
         })}
       </ol>
+      <StepArrow label="Next step" path="M9 5l7 7-7 7" target={steps[index + 1]?.id} onSelect={onSelect} />
     </nav>
   );
 }
