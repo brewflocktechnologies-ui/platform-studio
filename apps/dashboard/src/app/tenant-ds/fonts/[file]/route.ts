@@ -2,7 +2,7 @@ import { fonts, studio } from '../../../../server/design-systems';
 import { findStudioTenant } from '../../../../server/studio-access';
 
 /**
- * Studio-only font files: /dashboard/fonts/<sha256>.woff2 for the request host's own
+ * Studio-only font files: /tenant-ds/fonts/<sha256>.woff2 for the request host's own
  * tenant, including fonts of its draft that are not public yet (the preview). A
  * variant system's draft font adds `?system=<id>`, resolved against the host tenant
  * like every other Studio request (never another tenant's system).
@@ -12,7 +12,7 @@ const FILE = /^([0-9a-f]{64})\.woff2$/;
 
 const notFound = () => new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
 
-export async function GET(request: Request, { params }: RouteContext<'/dashboard/fonts/[file]'>) {
+export async function GET(request: Request, { params }: RouteContext<'/tenant-ds/fonts/[file]'>) {
   const tenant = await findStudioTenant();
   const sha256 = FILE.exec((await params).file)?.[1];
   if (!tenant || !sha256) return notFound();

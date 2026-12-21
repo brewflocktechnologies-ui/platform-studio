@@ -61,7 +61,7 @@ describe('the preview window is the embed’s', () => {
   it('the margin around the dock', () => {
     expect(rule(widget, '.dock').inset).toBe('var(--ds-spacing-xxl)');
     expect(rule(widget, '.dock[data-compact]').inset).toBe('var(--ds-spacing-m)');
-    const preview = read(join(__dirname, '..', 'src', 'app', 'dashboard', 'chat-widget-preview.tsx'));
+    const preview = read(join(__dirname, '..', 'src', 'app', 'tenant-ds', 'chat-widget-preview.tsx'));
     // Regular, and on a phone (compact): smaller, none while the window fills the screen.
     expect(preview).toContain("compact ? (visit.open ? 'inset-0' : 'inset-m') : 'inset-xxl'");
   });

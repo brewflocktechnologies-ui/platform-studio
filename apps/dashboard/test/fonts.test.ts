@@ -79,7 +79,7 @@ describe('font families', () => {
 
   it('the draft preview loads the font through the Studio-only route', () => {
     expect(draftFontFaceCss('initech', font)).toBe(
-      `@font-face{font-family:"ds-initech-brand-sans";src:url("/dashboard/fonts/${'a'.repeat(64)}.woff2") format("woff2");font-display:swap}`,
+      `@font-face{font-family:"ds-initech-brand-sans";src:url("/tenant-ds/fonts/${'a'.repeat(64)}.woff2") format("woff2");font-display:swap}`,
     );
     expect(() => draftFontFaceCss('initech', { ...font, sha256: '../../etc/passwd' })).toThrow(/Invalid font hash/);
   });

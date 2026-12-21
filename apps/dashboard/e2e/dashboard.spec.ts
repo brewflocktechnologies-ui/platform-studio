@@ -43,7 +43,7 @@ test.describe('first HTML response (no JavaScript)', () => {
   ]) {
     test(`${host} is server-rendered with ${systemId} and its tokens.css`, async ({ request }) => {
       const { version } = published(systemId);
-      const res = await request.get('/dashboard', { headers: { host } });
+      const res = await request.get('/tenant-ds', { headers: { host } });
       expect(res.status()).toBe(200);
       const html = await res.text();
       expect(html).toMatch(new RegExp(`<html[^>]*data-ds-system="${systemId}"`));
@@ -55,7 +55,7 @@ test.describe('first HTML response (no JavaScript)', () => {
   }
 
   test('an explicit mode cookie is rendered on <html> by the server', async ({ request }) => {
-    const html = await (await request.get('/dashboard', { headers: { cookie: 'ds-mode=dark' } })).text();
+    const html = await (await request.get('/tenant-ds', { headers: { cookie: 'ds-mode=dark' } })).text();
     expect(html).toMatch(/<html[^>]*data-ds-mode="dark"/);
     expect(html).toMatch(/<html[^>]*style="color-scheme:dark"/);
   });
@@ -67,7 +67,7 @@ test.describe('first HTML response (no JavaScript)', () => {
       'x-forwarded-host': `globex.localhost:${E2E_PORT}`,
     };
     // Pages, the not-found page, and paths a middleware matcher would typically skip.
-    for (const path of ['/', '/dashboard', '/favicon.ico', '/no-such-page']) {
+    for (const path of ['/', '/tenant-ds', '/favicon.ico', '/no-such-page']) {
       const html = await (await request.get(path, { headers: spoofed })).text();
       expect(html, path).toMatch(/<html[^>]*data-ds-system="default"/);
     }
@@ -129,7 +129,7 @@ test('system mode resolves to dark before the first animation frame', async ({ p
 test('the mode toggle switches between light and dark without a reload and remembers it', async ({ page, context }) => {
   const { tokens } = published('default');
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/dashboard');
+  await page.goto('/tenant-ds');
   await page.evaluate(() => {
     window.__noReload = true;
   });
@@ -168,7 +168,7 @@ test('the root opens the Studio, with its renamed navigation and the mode toggle
     if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text());
   });
   await page.goto('/');
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/tenant-ds$/);
   await expect(page.getByTestId('tenant-name')).toHaveText('Platform');
   await expect(page.locator('header').getByTestId('mode-toggle')).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Main' });

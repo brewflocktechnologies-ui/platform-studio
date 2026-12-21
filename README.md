@@ -6,7 +6,7 @@ Windows PowerShell, Node 22.18 or later, pnpm 10.16. `design-tokens` and `lit-co
 
 ```powershell
 pnpm install
-pnpm dashboard           # dashboard + Studio on http://localhost:3000/dashboard
+pnpm dashboard           # dashboard + Studio on http://localhost:3000/tenant-ds
 pnpm test                # unit tests of every package
 pnpm typecheck           # runs the builds too, including next build
 pnpm dashboard:e2e       # Playwright suite (production build on :3100)
@@ -16,7 +16,7 @@ Tenants are chosen by host: `http://<tenant>.localhost:3000`. The header's tenan
 
 | Where | What |
 |---|---|
-| `apps/dashboard` | Next 16: tenants from the Host header, the Studio (`/dashboard`), chat widget customisation (`/dashboard/chat-widget`), embed platform, tenant catalogue |
+| `apps/dashboard` | Next 16: tenants from the Host header, the Studio (`/tenant-ds`), chat widget customisation (`/chat-widget-customisation`), embed platform, tenant catalogue |
 | `packages/react` | `@ds/react`: the dashboard's UI components and Tailwind theme (also a shadcn registry) |
 | `packages/embed`, `packages/embed-auth` | chat loader, launcher and panel; server-side embed auth |
 | `packages/engine` | `@ds/engine`: React and Next helpers for the token runtime |

@@ -19,7 +19,7 @@ export function rgb(hex: string): string {
 
 /** Registers `<id>.localhost` from the platform admin host's Studio. */
 export async function onboard(page: Page, id: string, name: string) {
-  await page.goto('/dashboard');
+  await page.goto('/tenant-ds');
   const form = page.getByRole('form', { name: 'Add a tenant' });
   await form.getByLabel('Name').fill(name);
   await form.getByLabel('Id').fill(id);

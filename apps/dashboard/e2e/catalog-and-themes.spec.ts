@@ -1,7 +1,7 @@
 /**
  * Newly onboarded tenants reach the other apps: the all-tenants catalogue (`GET /api/design-systems`) that the
  * other tools read, and the admin themes gallery
- * (`/dashboard/themes`). The real dashboard on `next start` with the temp store from playwright.config.ts.
+ * (`/tenant-ds/themes`). The real dashboard on `next start` with the temp store from playwright.config.ts.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext } from '@playwright/test';
@@ -36,7 +36,7 @@ test.describe('catalogue and themes gallery', () => {
     // Registered but not published: it renders a built-in, so it is not a tenant system yet.
     expect((await listCatalog(request)).map((s) => s.id)).not.toContain('catalogco');
 
-    await page.goto(`${host('catalogco')}/dashboard`);
+    await page.goto(`${host('catalogco')}/tenant-ds`);
     await submit(page, 'Brand basics', 'Use these basics', 'Draft generated from your brand basics.');
     await publish(page, '1.0.0');
 
@@ -91,9 +91,9 @@ test.describe('catalogue and themes gallery', () => {
   });
 
   test('the admin gallery lists the tenant with its colours, and opens a light and dark preview on demand', async ({ page }) => {
-    await page.goto('/dashboard');
+    await page.goto('/tenant-ds');
     await page.getByTestId('themes-link').click();
-    await expect(page).toHaveURL(/\/dashboard\/themes$/);
+    await expect(page).toHaveURL(/\/tenant-ds\/themes$/);
     await expect(page.getByRole('heading', { name: 'Tenant themes' })).toBeVisible();
 
     const card = page.getByTestId('theme-card-catalogco');
@@ -112,7 +112,7 @@ test.describe('catalogue and themes gallery', () => {
     await expect(card.getByTestId('theme-colors-catalogco-dark')).toContainText(tokensOf('catalogco', '1.0.0').dark['color.brand.background']);
     await expect(card.getByTestId('preview-light')).toBeVisible();
     await expect(card.getByTestId('preview-dark')).toBeVisible();
-    await expect(card.getByRole('link', { name: /Open Catalog Co.s Studio/ })).toHaveAttribute('href', `http://catalogco.localhost:${E2E_PORT}/dashboard`);
+    await expect(card.getByRole('link', { name: /Open Catalog Co.s Studio/ })).toHaveAttribute('href', `http://catalogco.localhost:${E2E_PORT}/tenant-ds`);
 
     // The page and the opened card have no accessibility violations (the preview shows the tenant's own colours on purpose).
     await page.waitForFunction(() => customElements.get('ds-button') !== undefined);
@@ -123,11 +123,11 @@ test.describe('catalogue and themes gallery', () => {
   test('a tenant published later appears on the next refresh, and one that has not published says so', async ({ page }) => {
     await onboard(page, 'laterco', 'Later Co');
     await onboard(page, 'draftco', 'Draft Co'); // registered, never published
-    await page.goto(`${host('laterco')}/dashboard`);
+    await page.goto(`${host('laterco')}/tenant-ds`);
     await submit(page, 'Brand basics', 'Use these basics', 'Draft generated from your brand basics.');
     await publish(page, '1.0.0');
 
-    await page.goto('/dashboard/themes');
+    await page.goto('/tenant-ds/themes');
     await expect(page.getByTestId('theme-system-laterco')).toHaveText('laterco@1.0.0');
     await expect(page.getByTestId('theme-status-laterco')).toHaveText('Own design system');
     await expect(page.getByTestId('theme-system-draftco')).toHaveText(/^default@\d+\.\d+\.\d+$/);
@@ -137,11 +137,11 @@ test.describe('catalogue and themes gallery', () => {
 
   test('only the admin host can open the gallery', async ({ page, request }) => {
     // A tenant's own Studio host, an unregistered host and a bare IP all get a 404.
-    expect((await page.goto(`${host('catalogco')}/dashboard/themes`))!.status()).toBe(404);
-    expect((await request.get(`http://127.0.0.1:${E2E_PORT}/dashboard/themes`)).status()).toBe(404);
-    expect((await request.get(`${E2E_PLATFORM_ORIGIN}/dashboard/themes`, { headers: { Host: 'evil.example' } })).status()).toBe(404);
+    expect((await page.goto(`${host('catalogco')}/tenant-ds/themes`))!.status()).toBe(404);
+    expect((await request.get(`http://127.0.0.1:${E2E_PORT}/tenant-ds/themes`)).status()).toBe(404);
+    expect((await request.get(`${E2E_PLATFORM_ORIGIN}/tenant-ds/themes`, { headers: { Host: 'evil.example' } })).status()).toBe(404);
     // The tenant's own Studio has no link to it.
-    await page.goto(`${host('catalogco')}/dashboard`);
+    await page.goto(`${host('catalogco')}/tenant-ds`);
     await expect(page.getByTestId('themes-link')).toHaveCount(0);
   });
 });

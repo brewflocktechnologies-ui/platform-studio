@@ -17,7 +17,7 @@ The asset files are public and immutable once published: `GET /ds/<id>/<version>
 
 ## Admin gallery
 
-`/dashboard/themes` on the admin host (`STUDIO_ADMIN_HOST`) shows every tenant's design systems in light and dark. It reads the store directly (`src/server/themes.ts`), so a tenant published a moment ago is listed on refresh. Other hosts get a 404.
+`/tenant-ds/themes` on the admin host (`STUDIO_ADMIN_HOST`) shows every tenant's design systems in light and dark. It reads the store directly (`src/server/themes.ts`), so a tenant published a moment ago is listed on refresh. Other hosts get a 404.
 
 ## Checking it
 

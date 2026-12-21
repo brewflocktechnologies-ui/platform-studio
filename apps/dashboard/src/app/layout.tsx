@@ -49,8 +49,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <span className="text-200 text-foreground-3">Studio</span>
             </div>
             <nav aria-label="Main" className="flex items-center gap-xs">
-              {studioTenant ? <NavLink href="/dashboard">Tenant DS</NavLink> : null}
-              {studioTenant ? <NavLink href="/dashboard/chat-widget">Chat Widget Customisation</NavLink> : null}
+              {studioTenant ? <NavLink href="/tenant-ds">Tenant DS</NavLink> : null}
+              {studioTenant ? <NavLink href="/chat-widget-customisation">Chat Widget Customisation</NavLink> : null}
             </nav>
             <div className="ms-auto flex items-center gap-l">
               {studioTenant && switchable.length > 1 ? <TenantSwitcher tenants={switchable} currentId={studioTenant.id} /> : null}

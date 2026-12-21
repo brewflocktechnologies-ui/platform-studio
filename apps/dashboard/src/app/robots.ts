@@ -6,6 +6,6 @@ import type { MetadataRoute } from 'next';
  */
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: '*', allow: '/', disallow: ['/dashboard', '/api/', '/embed/', '/ds/', '/fonts/'] },
+    rules: { userAgent: '*', allow: '/', disallow: ['/tenant-ds', '/chat-widget-customisation', '/api/', '/embed/', '/ds/', '/fonts/'] },
   };
 }

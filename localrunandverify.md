@@ -69,31 +69,31 @@ Any other host renders Platform. The Studio never falls back like that: it retur
 
 ## 6. Design System Studio
 
-With `pnpm dashboard` running, the Studio is at `/dashboard` on every registered tenant host. In development it is on because of `.env.development`. It has **no authentication**: production refuses to start with it enabled (section 11).
+With `pnpm dashboard` running, the Studio is at `/tenant-ds` on every registered tenant host. In development it is on because of `.env.development`. It has **no authentication**: production refuses to start with it enabled (section 11).
 
-- **The admin host** (`STUDIO_ADMIN_HOST`, here `localhost:3000`, port included): http://localhost:3000/dashboard is the Platform tenant's Studio plus the **Tenants** card, where tenants are added.
-- **A tenant host**, for example http://github.localhost:3000/dashboard: that tenant's Studio, without tenant management.
+- **The admin host** (`STUDIO_ADMIN_HOST`, here `localhost:3000`, port included): http://localhost:3000/tenant-ds is the Platform tenant's Studio plus the **Tenants** card, where tenants are added.
+- **A tenant host**, for example http://github.localhost:3000/tenant-ds: that tenant's Studio, without tenant management.
 
 Sample inputs are in the repository: `apps/dashboard/test/fixtures/figma-light.tokens.json`, `figma-dark.tokens.json` and `shadcn-low-contrast.css`. For the font steps use any WOFF2 file under 2 MB.
 
 ### Human verification: Studio
 
-1. **Admin host and tenants as data.** Open http://localhost:3000/dashboard. The Tenants card lists Platform, GitHub, Google and Microsoft. In **Add a tenant**, enter Name `Initech`, Id `initech`, Host `initech.localhost`, and submit. The tenant appears in the list with no deploy. Open http://github.localhost:3000/dashboard: there is no Tenants card, because only the admin host manages tenants.
+1. **Admin host and tenants as data.** Open http://localhost:3000/tenant-ds. The Tenants card lists Platform, GitHub, Google and Microsoft. In **Add a tenant**, enter Name `Initech`, Id `initech`, Host `initech.localhost`, and submit. The tenant appears in the list with no deploy. Open http://github.localhost:3000/tenant-ds: there is no Tenants card, because only the admin host manages tenants.
 2. **Unknown hosts get a 404.** In PowerShell:
 
    ```powershell
-   curl.exe -s -o NUL -w "%{http_code}`n" -H "Host: evil.localhost:3000" http://127.0.0.1:3000/dashboard
-   curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:3000/dashboard
-   curl.exe -s -o NUL -w "%{http_code}`n" -H "Host: github.localhost:3000" http://127.0.0.1:3000/dashboard
+   curl.exe -s -o NUL -w "%{http_code}`n" -H "Host: evil.localhost:3000" http://127.0.0.1:3000/tenant-ds
+   curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:3000/tenant-ds
+   curl.exe -s -o NUL -w "%{http_code}`n" -H "Host: github.localhost:3000" http://127.0.0.1:3000/tenant-ds
    ```
 
    The output is `404` (unregistered host), `404` (bare IP) and `200` (a registered tenant). `proxy.ts` returns the 404 before rendering, and also for any Server Action POST from such a host.
-3. **Seed wizard.** Open http://initech.localhost:3000/dashboard. In **Brand basics**, change the brand colour, set Corner style to Pill and Density to Comfortable. The preview below updates live in both light and dark, with the React and the Lit button side by side and identical. Click **Use these basics**: the status says "Draft generated from your brand basics." and the Draft card says "The draft passes the publish gate."
+3. **Seed wizard.** Open http://initech.localhost:3000/tenant-ds. In **Brand basics**, change the brand colour, set Corner style to Pill and Density to Comfortable. The preview below updates live in both light and dark, with the React and the Lit button side by side and identical. Click **Use these basics**: the status says "Draft generated from your brand basics." and the Draft card says "The draft passes the publish gate."
 4. **Publish.** In **Publish**, keep version `1.0.0` and publish. The Versions table shows `1.0.0` as Current. Open http://initech.localhost:3000/: the dashboard renders the new brand, and the page source links `/ds/initech/1.0.0/tokens.css`.
 5. **DTCG import and mapping.** Add another tenant (for example `hooli` on `hooli.localhost`) and open its Studio. In **Import DTCG tokens**, choose `figma-light.tokens.json` as the light file and `figma-dark.tokens.json` as the dark file, then import. The **Mapping** card lists source tokens with no canonical slot. Map `brand.text-link` to `color.brand.foreground`, `brand.outline` to `color.brand.stroke` and `shape.button-radius` to `radius.control`, leave the primitives unmapped, and save. The draft passes the gate. Publish it.
 6. **Contrast fixes.** Add a third tenant and open its Studio. In **Import a shadcn theme**, paste the contents of `shadcn-low-contrast.css` and import. The Draft card says it does not pass the gate, the **Contrast** card lists failing pairs with their ratios ("needs 4.5"), and Publish is disabled with an explanation. Click **Apply all fixes** (or the per-pair fix button). The failures disappear, focus moves to the contrast results, and Publish becomes enabled. The fixed values are stored as pins, so regeneration keeps them.
 7. **Rollback.** On a tenant you published, start again from **Start from a template**, tick "Replace the brand colour", choose another colour, use the template and publish `1.1.0`. In **Versions**, click **Make 1.0.0 current**. The tenant's pages render 1.0.0 again, and http://127.0.0.1:3000/ds/<tenant>/current.json returns `{"version":"1.0.0"}`.
-8. **Fonts.** In a tenant's Studio, open **Upload a font**: Font name `Geist`, any WOFF2 file under 2 MB. Submit without ticking the licence checkbox: the form says "Check the highlighted fields.", focus moves to the checkbox, and your input is kept. Tick it and upload: the draft's base font becomes `ds-<tenant>-geist`. The draft font is private (served only under `/dashboard/fonts/…` on that tenant's host, `private, no-store`). Publish, then open the tenant's home page: a `@font-face` with `font-display:swap` points at `/fonts/<tenant>/<sha256>.woff2`, served `font/woff2`, `immutable`, with `Access-Control-Allow-Origin: *`. The body font starts with `ds-<tenant>-geist`. The same font list goes into the version's `manifest.json` (`fonts`), which the embed reads too.
+8. **Fonts.** In a tenant's Studio, open **Upload a font**: Font name `Geist`, any WOFF2 file under 2 MB. Submit without ticking the licence checkbox: the form says "Check the highlighted fields.", focus moves to the checkbox, and your input is kept. Tick it and upload: the draft's base font becomes `ds-<tenant>-geist`. The draft font is private (served only under `/tenant-ds/fonts/…` on that tenant's host, `private, no-store`). Publish, then open the tenant's home page: a `@font-face` with `font-display:swap` points at `/fonts/<tenant>/<sha256>.woff2`, served `font/woff2`, `immutable`, with `Access-Control-Allow-Origin: *`. The body font starts with `ds-<tenant>-geist`. The same font list goes into the version's `manifest.json` (`fonts`), which the embed reads too.
 9. **No JavaScript.** With JavaScript disabled, the Studio forms still work: each posts to its Server Action, and no input ever appears in the URL.
 
 The recompile CLI (after a canonical minor) runs against the same store: `pnpm studio:recompile`. It publishes each Studio-managed tenant's current version again as the next patch.
@@ -104,9 +104,9 @@ The dashboard's origin (`PLATFORM_ORIGIN`, in development `http://localhost:3000
 
 A tenant can embed only **its own** design systems: its default (system id equal to its tenant id, which it gets at its first Studio publish) and any variant `<tenant>--<variant>` it added. A system the tenant does not own gets no panel. The Platform tenant never can.
 
-1. **GitHub is already published.** `pnpm dashboard` onboarded it. Open http://github.localhost:3000/dashboard: the Embed card's snippet shows `data-system="github"` (a tenant that has not published yet shows `data-system="default"`, and its snippet changes to its own id at its first publish, which never changes again).
+1. **GitHub is already published.** `pnpm dashboard` onboarded it. Open http://github.localhost:3000/tenant-ds: the Embed card's snippet shows `data-system="github"` (a tenant that has not published yet shows `data-system="default"`, and its snippet changes to its own id at its first publish, which never changes again).
 2. **Allowed origins.** In the **Embed** card, under **Allowed origins**, add `http://localhost:8080`. Exact origins only: https, plus `http://localhost` in development. Wildcards and paths are refused.
-3. **Secret, shown once.** Issue it in **the tenant's own Studio**, http://github.localhost:3000/dashboard, whose heading reads "GitHub on github.localhost". `http://localhost:3000/dashboard` is the Platform tenant's Studio: a secret issued there is refused for `github` with 401 `invalid_client`, and Platform can never embed a chat. Under **Backend secrets**, click **Issue a new secret**. The secret is shown once, with "store it in your backend's secret manager now". Copy it. Reload the page: only the key id and its issue date remain. The platform stores only a SHA-256 hash.
+3. **Secret, shown once.** Issue it in **the tenant's own Studio**, http://github.localhost:3000/tenant-ds, whose heading reads "GitHub on github.localhost". `http://localhost:3000/tenant-ds` is the Platform tenant's Studio: a secret issued there is refused for `github` with 401 `invalid_client`, and Platform can never embed a chat. Under **Backend secrets**, click **Issue a new secret**. The secret is shown once, with "store it in your backend's secret manager now". Copy it. Reload the page: only the key id and its issue date remain. The platform stores only a SHA-256 hash.
 4. **Host backend example.** **Your backend and page** shows the `curl` call your server makes and the `getToken` page snippet. Save this script **outside the repository**, for example as `C:\temp\ds-site\site.mjs`. It plays a tenant's site on http://localhost:8080 and its backend:
 
    ```js
@@ -192,7 +192,7 @@ Stop the site script with Ctrl+C when done.
 
 | What you see | Cause | Fix |
 |---|---|---|
-| `token request refused: 401 {"error":"invalid_client"}` | The secret is another tenant's (often Platform's) or was revoked | Issue a new secret on http://github.localhost:3000/dashboard and restart the script with it |
+| `token request refused: 401 {"error":"invalid_client"}` | The secret is another tenant's (often Platform's) or was revoked | Issue a new secret on http://github.localhost:3000/tenant-ds and restart the script with it |
 | `token request refused: 403` | The page's origin is not in **Allowed origins** | Add the exact origin: `localhost` and `127.0.0.1` are different origins |
 | `token request failed: is the dashboard running…` | Nothing listens on port 3000 | Start `pnpm dashboard` |
 | Session `401 {"error":"invalid_token"}` right after restarting the dashboard | The development signing key changed | Reload the page: the script mints a new token on every call |
@@ -254,7 +254,7 @@ Startup refuses to serve when:
 - **Port in use.** Find the process with `Get-NetTCPConnection -LocalPort 3000 -State Listen` and stop it. The dashboard dev server is fixed on 3000 (`STUDIO_ADMIN_HOST` and the default `PLATFORM_ORIGIN` assume it); the e2e uses `$env:DASHBOARD_E2E_PORT` (default 3100) and `$env:DASHBOARD_E2E_HOST_PORT` (the next port).
 - **`github.localhost` does not load:** use a browser that resolves `*.localhost` to loopback (Chrome, Edge, Firefox).
 - **The dashboard always shows Platform:** the tenant comes from `Host` only. Headers such as `X-Forwarded-Host` are ignored.
-- **`/dashboard` is a 404:** the host isn't a registered tenant host (bare IPs and unknown names never fall back), or `STUDIO_ENABLED` is not set (`apps/dashboard/.env.development`).
+- **`/tenant-ds` is a 404:** the host isn't a registered tenant host (bare IPs and unknown names never fall back), or `STUDIO_ENABLED` is not set (`apps/dashboard/.env.development`).
 - **The Embed card says the chat can't be embedded yet:** publish the tenant's own system first.
 - **Panel shows "Sign-in required" after restarting `pnpm dashboard`:** the development signing key is ephemeral. Reload the host page.
 - **Previews are empty:** `public/vendor/ds-lit.js` is missing; `pnpm dashboard` builds it (`node apps/dashboard/scripts/build-lit.mjs`).

@@ -37,7 +37,7 @@ async function expectRendered(page: Page, id: string, version: string) {
 
 test('(1) onboard a tenant from brand basics: live preview, publish, the host renders the new brand', async ({ page }) => {
   await onboard(page, 'initech', 'Initech');
-  await page.goto(`${host('initech')}/dashboard`);
+  await page.goto(`${host('initech')}/tenant-ds`);
   await expect(page.getByTestId('no-draft')).toBeVisible();
 
   // Live preview: every change recompiles without saving.
@@ -71,7 +71,7 @@ test('(1) onboard a tenant from brand basics: live preview, publish, the host re
 
 test('(2) onboard from a Figma-style DTCG export: light + dark with aliases; map the unmapped tokens, publish', async ({ page }) => {
   await onboard(page, 'hooli', 'Hooli');
-  await page.goto(`${host('hooli')}/dashboard`);
+  await page.goto(`${host('hooli')}/tenant-ds`);
   const form = page.getByRole('form', { name: 'Import DTCG tokens' });
   await form.getByLabel('Light tokens (.json)').setInputFiles(join(FIXTURES, 'figma-light.tokens.json'));
   await form.getByLabel('Dark tokens (.json)').setInputFiles(join(FIXTURES, 'figma-dark.tokens.json'));
@@ -97,7 +97,7 @@ test('(2) onboard from a Figma-style DTCG export: light + dark with aliases; map
 
 test('(3) a shadcn import that fails the gate: publish is blocked, apply all fixes, then publish succeeds', async ({ page }) => {
   await onboard(page, 'umbrella', 'Umbrella');
-  await page.goto(`${host('umbrella')}/dashboard`);
+  await page.goto(`${host('umbrella')}/tenant-ds`);
   const form = page.getByRole('form', { name: 'Import a shadcn theme' });
   await form.getByLabel('Theme CSS').fill(readFileSync(join(FIXTURES, 'shadcn-low-contrast.css'), 'utf8'));
   await submit(page, 'Import a shadcn theme', 'Import theme', /^shadcn theme imported/);
@@ -119,7 +119,7 @@ test('(3) a shadcn import that fails the gate: publish is blocked, apply all fix
 
 test('(4) rollback moves the pointer and the pages render the previous version', async ({ page }) => {
   await onboard(page, 'stark', 'Stark');
-  const studio = `${host('stark')}/dashboard`;
+  const studio = `${host('stark')}/tenant-ds`;
   for (const [brand, version] of [
     ['#b91c1c', '1.0.0'],
     ['#1d4ed8', '1.1.0'],
@@ -147,7 +147,7 @@ test('(4) rollback moves the pointer and the pages render the previous version',
 
 test('(5) a font upload requires the licence attestation, and the pages use the namespaced family', async ({ page }) => {
   await onboard(page, 'wayne', 'Wayne');
-  await page.goto(`${host('wayne')}/dashboard`);
+  await page.goto(`${host('wayne')}/tenant-ds`);
   await submit(page, 'Brand basics', 'Use these basics', 'Draft generated from your brand basics.');
 
   // A minimal well-formed WOFF2 header: signature, TrueType flavor, length, one table, compressed size.
@@ -174,12 +174,12 @@ test('(5) a font upload requires the licence attestation, and the pages use the 
   await expect(page.getByTestId('draft-font')).toContainText('ds-wayne-brand-sans');
 
   // Draft fonts are private: only the Studio of the tenant's own host serves them.
-  const sha = /\/dashboard\/fonts\/([0-9a-f]{64})\.woff2/.exec((await page.locator('style').allTextContents()).join('\n'))![1];
+  const sha = /\/tenant-ds\/fonts\/([0-9a-f]{64})\.woff2/.exec((await page.locator('style').allTextContents()).join('\n'))![1];
   expect((await page.request.get(`/fonts/wayne/${sha}.woff2`)).status()).toBe(404);
-  const studioFont = await page.request.get(`/dashboard/fonts/${sha}.woff2`, { headers: { host: `wayne.localhost:${E2E_PORT}` } });
+  const studioFont = await page.request.get(`/tenant-ds/fonts/${sha}.woff2`, { headers: { host: `wayne.localhost:${E2E_PORT}` } });
   expect(studioFont.status()).toBe(200);
   expect(studioFont.headers()['cache-control']).toBe('private, no-store');
-  expect((await page.request.get(`/dashboard/fonts/${sha}.woff2`, { headers: { host: `initech.localhost:${E2E_PORT}` } })).status()).toBe(404);
+  expect((await page.request.get(`/tenant-ds/fonts/${sha}.woff2`, { headers: { host: `initech.localhost:${E2E_PORT}` } })).status()).toBe(404);
   await publish(page, '1.0.0');
 
   await page.goto(`${host('wayne')}/`);
@@ -220,14 +220,14 @@ test.describe('(6) accessibility (axe, WCAG 2.1 A/AA)', () => {
   }
 
   test('the platform Studio (tenants, start forms, live preview)', async ({ page }) => {
-    await page.goto('/dashboard');
+    await page.goto('/tenant-ds');
     await expect(page.getByTestId('seed-preview')).toBeVisible();
     await scan(page);
   });
 
   test('a tenant Studio with a failing draft, the mapping table and versions', async ({ page }) => {
     await onboard(page, 'oscorp', 'Oscorp');
-    await page.goto(`${host('oscorp')}/dashboard`);
+    await page.goto(`${host('oscorp')}/tenant-ds`);
     const form = page.getByRole('form', { name: 'Import a shadcn theme' });
     await form.getByLabel('Theme CSS').fill(readFileSync(join(FIXTURES, 'shadcn-low-contrast.css'), 'utf8'));
     await submit(page, 'Import a shadcn theme', 'Import theme', /^shadcn theme imported/);
@@ -256,7 +256,7 @@ test.describe('(6) accessibility (axe, WCAG 2.1 A/AA)', () => {
   });
 
   test('the admin Studio after a rejected tenant (field errors)', async ({ page }) => {
-    await page.goto('/dashboard');
+    await page.goto('/tenant-ds');
     const form = page.getByRole('form', { name: 'Add a tenant' });
     await fillInvalidTenant(page);
     await form.getByRole('button', { name: 'Add tenant' }).click();
@@ -267,10 +267,10 @@ test.describe('(6) accessibility (axe, WCAG 2.1 A/AA)', () => {
 });
 
 test.describe('access (no fallback to the platform tenant)', () => {
-  test('an unregistered host, a bare IP or a spoofed Host gets a 404 on /dashboard', async ({ page, request }) => {
-    expect((await page.goto(`${host('unknown')}/dashboard`))!.status()).toBe(404);
+  test('an unregistered host, a bare IP or a spoofed Host gets a 404 on /tenant-ds', async ({ page, request }) => {
+    expect((await page.goto(`${host('unknown')}/tenant-ds`))!.status()).toBe(404);
     for (const spoof of [`unknown.localhost:${E2E_PORT}`, `127.0.0.1:${E2E_PORT}`, `192.168.0.10:${E2E_PORT}`, 'attacker.example']) {
-      const res = await request.get('/dashboard', { headers: { host: spoof, 'x-forwarded-host': `localhost:${E2E_PORT}` } });
+      const res = await request.get('/tenant-ds', { headers: { host: spoof, 'x-forwarded-host': `localhost:${E2E_PORT}` } });
       expect(res.status(), spoof).toBe(404);
     }
     // An unknown host has no Studio: a 404 at the root, still rendered with the default system.
@@ -282,14 +282,14 @@ test.describe('access (no fallback to the platform tenant)', () => {
 
   test('Server Action POSTs from an unregistered host are a 404, even with a real action id', async ({ page, request }) => {
     // Capture a real action id from the admin Studio (the tenant form).
-    await page.goto('/dashboard');
+    await page.goto('/tenant-ds');
     const form = page.getByRole('form', { name: 'Add a tenant' });
     const posted = page.waitForRequest((r) => r.method() === 'POST' && Boolean(r.headers()['next-action']));
     await fillInvalidTenant(page);
     await form.getByRole('button', { name: 'Add tenant' }).click();
     const actionId = (await posted).headers()['next-action'];
     expect(actionId).toBeTruthy();
-    for (const path of ['/dashboard', '/']) {
+    for (const path of ['/tenant-ds', '/']) {
       for (const spoof of ['squat.localhost', `127.0.0.1:${E2E_PORT}`]) {
         const res = await request.post(path, {
           headers: { host: spoof, origin: `http://${spoof}`, 'next-action': actionId, 'content-type': 'text/plain;charset=UTF-8' },
@@ -298,11 +298,11 @@ test.describe('access (no fallback to the platform tenant)', () => {
         expect(res.status(), `${spoof} ${path}`).toBe(404);
       }
     }
-    expect(await (await request.get('/dashboard')).text()).not.toContain('squat.localhost');
+    expect(await (await request.get('/tenant-ds')).text()).not.toContain('squat.localhost');
   });
 
   test('a tenant host’s Studio has no tenant management (only the admin host has)', async ({ page }) => {
-    await page.goto(`${host('acme')}/dashboard`);
+    await page.goto(`${host('acme')}/tenant-ds`);
     await expect(page.getByRole('heading', { name: 'Design System Studio' })).toBeVisible();
     await expect(page.getByRole('form', { name: 'Add a tenant' })).toHaveCount(0);
     await expect(page.getByTestId('embed-snippet')).toContainText('data-system="default"');
@@ -315,7 +315,7 @@ test('forms work without JavaScript, by POST, and never put input in the URL', a
   const noJs = await context.newPage();
   const requests: { method: string; url: string }[] = [];
   noJs.on('request', (r) => requests.push({ method: r.method(), url: r.url() }));
-  await noJs.goto(`${host('nojs')}/dashboard`);
+  await noJs.goto(`${host('nojs')}/tenant-ds`);
   const form = noJs.getByRole('form', { name: 'Start from a template' });
   // One preset: no select, `default` is submitted as a hidden field.
   await expect(form.getByLabel('Template')).toHaveCount(0);
@@ -323,14 +323,14 @@ test('forms work without JavaScript, by POST, and never put input in the URL', a
   await expect(noJs.getByTestId('gate-status')).toHaveText('The draft passes the publish gate.');
   await expect(noJs.getByRole('form', { name: 'Start from a template' }).getByRole('status')).toHaveText('Draft created from the template.');
   expect(new URL(noJs.url()).search).toBe('');
-  expect(requests.some((r) => r.method === 'POST' && new URL(r.url).pathname === '/dashboard')).toBe(true);
+  expect(requests.some((r) => r.method === 'POST' && new URL(r.url).pathname === '/tenant-ds')).toBe(true);
   expect(requests.every((r) => !new URL(r.url).search.includes('preset'))).toBe(true);
   await context.close();
 });
 
 test('the embed snippet uses the tenant’s own, stable system id after its first publish', async ({ page }) => {
   await onboard(page, 'cyberdyne', 'Cyberdyne');
-  await page.goto(`${host('cyberdyne')}/dashboard`);
+  await page.goto(`${host('cyberdyne')}/tenant-ds`);
   await expect(page.getByTestId('embed-snippet')).toContainText('data-system="default"');
   await submit(page, 'Start from a template', 'Use template', 'Draft created from the template.');
   await publish(page, '1.0.0');

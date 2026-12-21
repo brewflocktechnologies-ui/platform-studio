@@ -1,5 +1,5 @@
 /**
- * The tenant's chat widget settings (the Customisation page, /dashboard/chat-widget): the trigger and corner, the
+ * The tenant's chat widget settings (the Customisation page, /chat-widget-customisation): the trigger and corner, the
  * launcher, its hint, the chat bar, the unread badge, the greeting and the chat window, as `@ds/embed` reads them from the loader's `data-*`
  * attributes. They reach the widget only through the snippet, so the Studio validates them
  * with the loader's own readers and writes them back as `data-*` attributes.

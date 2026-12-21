@@ -15,5 +15,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard', '/dashboard/:path*', { source: '/:path*', has: [{ type: 'header', key: 'next-action' }] }],
+  matcher: ['/tenant-ds', '/tenant-ds/:path*', '/chat-widget-customisation', '/chat-widget-customisation/:path*', { source: '/:path*', has: [{ type: 'header', key: 'next-action' }] }],
 };
