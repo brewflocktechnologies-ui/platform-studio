@@ -31,7 +31,7 @@ import {
 } from './draft-forms';
 import { CompileStepper } from './compile-stepper';
 import { TenantRowActions, WithoutScript } from './tenant-actions';
-import { draftSteps, STEP_TARGETS, valueOrigins, type DraftOrigins } from './compile-steps';
+import { draftSteps, generatedValues, STEP_TARGETS, valueOrigins, type DraftOrigins } from './compile-steps';
 import { AddOriginForm, IssueKeyForm, RemoveOriginForm, RevokeKeyForm } from './embed-forms';
 import { DesignSystemPreview } from './preview';
 import { DtcgImportForm, ExportZipForm, SeedWizard, ShadcnImportForm, SourcePicker, TemplateForm, type ColorDefaults } from './start-forms';
@@ -97,6 +97,8 @@ function IssueList({ id, title, issues, tone }: Readonly<{ id: string; title: st
     </div>
   );
 }
+
+const colourTokens = new Set<string>(canonicalTokens.filter((t) => t.type === 'color' || t.type === 'shadow').map((t) => t.name));
 
 function ContrastReport({ report }: Readonly<{ report: CompileReport }>) {
   const suggestions = new Map(report.suggestions.map((s) => [`${s.mode}|${s.fg}|${s.bg}`, s]));
@@ -305,6 +307,7 @@ async function DraftSections({ tenant, systemId }: Readonly<{ tenant: Tenant; sy
   const mappingRows = sourcePaths(draft.source).other;
   const choices = mappingChoices(draft.mapping);
   const existing = await store.listVersions(systemId);
+  const currentVersion = (await studio.versions(tenant, systemId)).find((v) => v.current)?.version;
   const bumps = publishBumps.map((bump) => ({
     bump,
     label: bump === 'minor' ? 'Minor (default)' : 'Major',
@@ -322,7 +325,14 @@ async function DraftSections({ tenant, systemId }: Readonly<{ tenant: Tenant; sy
         data-testid="draft"
       >
         <div className="flex flex-col gap-l">
-          <CompileStepper label="Draft checks" steps={draftSteps(report, draft)} />
+          <CompileStepper
+            label="Draft checks"
+            steps={draftSteps(report, draft, {
+              generated: system ? generatedValues(report, system, (token) => colourTokens.has(token)) : [],
+              nextVersion: bumps[0]?.version,
+              currentVersion,
+            })}
+          />
           <ValueOriginSummary draft={draft} />
           <p className="text-300" data-testid="gate-status">
             {report.passed ? 'The draft passes the publish gate.' : 'The draft does not pass the publish gate yet.'}
@@ -673,10 +683,10 @@ function DesignTab({ tenant, systemId, colors, admin }: Readonly<{ tenant: Tenan
         <Card headingLevel={2} title="Start a draft" subtitle="Each start replaces the current draft's source; an uploaded font is kept.">
           <SourcePicker
             sources={[
+              { id: 'zip', label: 'Design tool zip', heading: 'Import a design tool export (Material 3, Fluent 2 .zip)', form: <ExportZipForm presets={presetOptions} /> },
               { id: 'template', label: 'Template', heading: 'From a template', form: <TemplateForm presets={presetOptions} colors={colors} /> },
               { id: 'seed', label: 'Brand basics', heading: 'From brand basics', form: <SeedWizard colors={colors} /> },
               { id: 'dtcg', label: 'DTCG tokens', heading: 'Import DTCG tokens (Figma, Tokens Studio)', form: <DtcgImportForm presets={presetOptions} /> },
-              { id: 'zip', label: 'Design tool zip', heading: 'Import a design tool export (Material 3, Fluent 2 .zip)', form: <ExportZipForm presets={presetOptions} /> },
               { id: 'shadcn', label: 'shadcn theme', heading: 'Import a shadcn theme', form: <ShadcnImportForm presets={presetOptions} /> },
             ]}
           />

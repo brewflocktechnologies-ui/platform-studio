@@ -2,6 +2,7 @@
  * The zip-to-publish checks as a list of steps, read from what the upload and the compile already return. Pure, so the
  * upload form (in the browser) and the draft card (on the server) use it alike.
  */
+import type { ColorMode, DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
 import type { CompileReport } from '@brewflocktechnologies-ui/design-tokens/compile';
 import type { ExportInspection } from '../../server/studio/export-zip';
 import type { ActionState } from '../../server/studio/validation';
@@ -17,6 +18,22 @@ export interface Step {
   summary: string;
   /** The id of the section with this step's details. */
   target?: string;
+  detail?: StepDetail;
+}
+
+/** What ran in a step and what it reported. */
+export interface StepDetail {
+  /** The functions that ran, in order. */
+  functions: string[];
+  facts: [label: string, value: string][];
+  tables?: { caption: string; head: string[]; rows: string[][] }[];
+}
+
+/** What the report does not carry, for the detail panels. */
+export interface DraftContext {
+  generated?: GeneratedValue[];
+  nextVersion?: string;
+  currentVersion?: string;
 }
 
 /** Ids of the sections a step links to (page.tsx). */
@@ -32,10 +49,11 @@ export interface DraftOrigins {
 /** The compiler's own prefix for a token no layer can fill (matched on text: it carries no error code). */
 const MISSING = 'missing:';
 const MIXED_MODE = '(mixed mode)';
+const MODE_NAMES = { light: 'Light', dark: 'Dark' } as const;
 
 const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`;
 
-export function draftSteps(report: CompileReport, draft: DraftOrigins): Step[] {
+export function draftSteps(report: CompileReport, draft: DraftOrigins, context: DraftContext = {}): Step[] {
   const missing = report.errors.filter((e) => e.reason.startsWith(MISSING));
   const invalid = report.errors.filter((e) => !e.reason.startsWith(MISSING));
   const mixed = report.warnings.filter((w) => w.reason.endsWith(MIXED_MODE));
@@ -54,6 +72,14 @@ export function draftSteps(report: CompileReport, draft: DraftOrigins): Step[] {
       state: imported.length || unmapped ? 'warning' : 'passed',
       summary: unmapped ? `${unmapped} unmapped` : imported.length ? count(imported.length, 'warning') : 'Passed',
       ...(imported.length ? { target: STEP_TARGETS.warnings } : {}),
+      detail: {
+        functions: ['importSource'],
+        facts: [
+          ['Unmapped source paths', String(unmapped)],
+          ['Import warnings', String(imported.length)],
+        ],
+        ...(unmapped ? { tables: [{ caption: 'Unmapped source paths', head: ['Path'], rows: report.unmapped.map((path) => [path]) }] } : {}),
+      },
     });
   }
 
@@ -63,6 +89,16 @@ export function draftSteps(report: CompileReport, draft: DraftOrigins): Step[] {
     state: invalid.length ? 'failed' : 'passed',
     summary: invalid.length ? count(invalid.length, 'error') : 'Passed',
     ...(invalid.length ? { target: STEP_TARGETS.errors } : {}),
+    detail: {
+      functions: ['validateMeta', 'checkDocuments', 'sanitizeMode', 'sanitizeValue', 'applyPins'],
+      facts: [
+        ['Settings', 'id, version, label, fonts (at most 8), base preset'],
+        ['Source limits', '512 KB, 2,000 tokens, depth 32'],
+        ['Values', 'px lengths and opaque colours; no url(), var(), @import, comments or hidden characters'],
+        ['Errors', String(invalid.length)],
+      ],
+      ...(invalid.length ? { tables: [{ caption: 'Invalid values', head: ['Token', 'Reason'], rows: invalid.map((e) => [e.token, e.reason]) }] } : {}),
+    },
   });
 
   let gaps: Pick<Step, 'state' | 'summary' | 'target'>;
@@ -70,13 +106,62 @@ export function draftSteps(report: CompileReport, draft: DraftOrigins): Step[] {
   else if (stopped) gaps = { state: 'not-run', summary: 'Not run' };
   else if (mixed.length) gaps = { state: 'warning', summary: count(mixed.length, 'warning'), target: STEP_TARGETS.warnings };
   else gaps = { state: 'passed', summary: 'Passed' };
-  steps.push({ id: 'gaps', label: 'Fill gaps', ...gaps });
+  const generated = context.generated ?? [];
+  const gapTables: NonNullable<StepDetail['tables']> = [];
+  // The counts are all zero when the compile stopped early.
+  if (!stopped && report.provenance) {
+    gapTables.push({
+      caption: 'Where each value came from',
+      head: ['Mode', 'Authored', 'Generated', 'Base preset', 'Derived'],
+      rows: (['light', 'dark'] as const).map((mode) => {
+        const c = report.provenance[mode];
+        return [MODE_NAMES[mode], String(c.authored), String(c.generated), String(c.base), String(c.derived)];
+      }),
+    });
+  }
+  if (generated.length) {
+    gapTables.push({ caption: 'Generated for the missing mode', head: ['Token', 'Mode', 'Value'], rows: generated.map((v) => [v.token, MODE_NAMES[v.mode], v.value]) });
+  }
+  if (missing.length) gapTables.push({ caption: 'Missing tokens', head: ['Token', 'Mode'], rows: missing.map((e) => [e.token, e.mode ? MODE_NAMES[e.mode] : 'Both']) });
+  steps.push({
+    id: 'gaps',
+    label: 'Fill gaps',
+    ...gaps,
+    detail: {
+      functions: ['generate', 'baseLayer', 'missingTokens', 'deriveMissing'],
+      facts: [['Order', 'authored, then generated, then base preset, then derived']],
+      tables: gapTables,
+    },
+  });
 
   let contrast: Pick<Step, 'state' | 'summary' | 'target'>;
   if (stopped) contrast = { state: 'not-run', summary: 'Not run' };
   else if (failing) contrast = { state: 'failed', summary: `${count(failing, 'pair')} ${failing === 1 ? 'fails' : 'fail'}`, target: STEP_TARGETS.contrast };
   else contrast = { state: 'passed', summary: 'Passed', target: STEP_TARGETS.contrast };
-  steps.push({ id: 'contrast', label: 'Contrast', ...contrast });
+  const modes = stopped ? [] : (['light', 'dark'] as const).map((mode) => ({ mode, results: report.contrast.filter((r) => r.mode === mode) })).filter((m) => m.results.length);
+  steps.push({
+    id: 'contrast',
+    label: 'Contrast',
+    ...contrast,
+    detail: {
+      functions: ['contrastGate', 'suggestFix', 'planFixes'],
+      facts: [['Required ratio', '4.5:1 for text; 3:1 for borders, focus rings and presence']],
+      ...(modes.length
+        ? {
+            tables: [
+              {
+                caption: 'Contrast by mode',
+                head: ['Mode', 'Pairs passed', 'Lowest ratio', 'Lowest pair'],
+                rows: modes.map(({ mode, results }) => {
+                  const lowest = results.reduce((a, b) => (b.ratio < a.ratio ? b : a));
+                  return [MODE_NAMES[mode], `${results.filter((r) => r.pass).length} of ${results.length}`, `${lowest.ratio?.toFixed(2)}:1`, `${lowest.fg} on ${lowest.bg}`];
+                }),
+              },
+            ],
+          }
+        : {}),
+    },
+  });
 
   steps.push({
     id: 'publish',
@@ -84,6 +169,14 @@ export function draftSteps(report: CompileReport, draft: DraftOrigins): Step[] {
     state: report.passed ? 'ready' : 'blocked',
     summary: report.passed ? 'Ready' : 'Blocked',
     target: STEP_TARGETS.publish,
+    detail: {
+      functions: ['publish', 'compileDesignSystem', 'artifactsFor', 'store.publishVersion', 'store.setCurrent'],
+      facts: [
+        ['Current version', context.currentVersion ?? 'None yet'],
+        ['Next version', context.nextVersion ?? 'Set on publish'],
+        ['Files written', 'tokens.css (Style Dictionary), tokens.json, manifest.json'],
+      ],
+    },
   });
   return steps;
 }
@@ -105,6 +198,17 @@ export function uploadSteps({ inspection, result }: Upload): Step[] {
     ? { id: 'file', label: 'File', state: 'not-run', summary: 'Checking' }
     : { id: 'file', label: 'File', state: fileFailed ? 'failed' : 'passed', summary: fileFailed ? 'Failed' : 'Passed' };
 
+  const size = inspection?.file;
+  file.detail = {
+    functions: ['exportZipUpload', 'readZip'],
+    facts: size
+      ? [
+          ['Zip size', `${(size.bytes / 1024).toFixed(1)} KB (limit ${size.maxBytes / 1024 / 1024} MB)`],
+          ['Files in the zip', `${size.files} (limit ${size.maxFiles})`],
+        ]
+      : [['Result', fileFailed ? 'Rejected: see the message on the field' : 'Checking']],
+  };
+
   let read: Pick<Step, 'state' | 'summary'>;
   if (!inspection || fileFailed) read = { state: 'not-run', summary: 'Not run' };
   else if (readFailed) read = { state: 'failed', summary: 'Failed' };
@@ -116,7 +220,41 @@ export function uploadSteps({ inspection, result }: Upload): Step[] {
   if (!error && (fields.zip || fields.light || fields.dark)) convert = { state: 'failed', summary: 'Failed' };
   else if (!error && result.status === 'success') convert = { state: 'passed', summary: 'Imported' };
 
-  return [file, { id: 'read', label: 'Read export', ...read }, { id: 'convert', label: 'Convert', ...convert }];
+  const readDetail: StepDetail = {
+    functions: ['detectConverter', 'listSchemes', 'defaultPair', 'pairAdvice'],
+    facts: [
+      ['Vendor', inspection?.vendor?.label ?? (readFailed ? 'Not recognised: see the message on the field' : 'Not read')],
+      ...(inspection?.light ? [['Light scheme', inspection.light] as [string, string]] : []),
+      ...(inspection?.dark ? [['Dark scheme', inspection.dark] as [string, string]] : []),
+    ],
+    ...(inspection?.schemes.length
+      ? { tables: [{ caption: 'Schemes in the export', head: ['Folder', 'Surface', 'Primary'], rows: inspection.schemes.map((s) => [s.folder, MODE_NAMES[s.mode], s.primary]) }] }
+      : {}),
+  };
+  const convertDetail: StepDetail = {
+    functions: ['convertExportZip', 'convert', 'runRules'],
+    facts: [['Output', 'A light and a dark DTCG document, one rule per token']],
+  };
+  return [file, { id: 'read', label: 'Read export', ...read, detail: readDetail }, { id: 'convert', label: 'Convert', ...convert, detail: convertDetail }];
+}
+
+export interface GeneratedValue {
+  mode: ColorMode;
+  token: string;
+  value: string;
+}
+
+/**
+ * What the compiler made up for the modes its mixed-mode warnings name (the warning gives only a count): the colours
+ * and shadows of that mode whose origin is `generated`, which includes brand hover and pressed states.
+ */
+export function generatedValues(report: CompileReport, system: DesignSystem, isModeDependent: (token: string) => boolean): GeneratedValue[] {
+  const modes = report.warnings.filter((w) => w.reason.endsWith(MIXED_MODE)).map((w) => w.token as ColorMode);
+  return modes.flatMap((mode) =>
+    Object.entries(system.manifest.origins[mode])
+      .filter(([token, origin]) => origin === 'generated' && isModeDependent(token))
+      .map(([token]) => ({ mode, token, value: system.tokens[mode][token as keyof DesignSystem['tokens'][ColorMode]] })),
+  );
 }
 
 export interface ValueOrigins {

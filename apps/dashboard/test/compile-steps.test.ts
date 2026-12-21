@@ -1,6 +1,6 @@
 import type { CompileReport } from '@brewflocktechnologies-ui/design-tokens/compile';
 import { describe, expect, it } from 'vitest';
-import { draftSteps, uploadSteps, valueOrigins } from '../src/app/tenant-ds/compile-steps';
+import { draftSteps, generatedValues, uploadSteps, valueOrigins } from '../src/app/tenant-ds/compile-steps';
 
 const pair = (pass: boolean) => ({ pass }) as CompileReport['contrast'][number];
 const report = (over: Partial<CompileReport> = {}): CompileReport => ({ passed: true, errors: [], warnings: [], unmapped: [], contrast: [pair(true)], ...over }) as CompileReport;
@@ -39,6 +39,23 @@ describe('draftSteps', () => {
       ],
     });
     expect(states(r)).toMatchObject({ convert: 'warning', gaps: 'warning', publish: 'ready' });
+  });
+});
+
+describe('generatedValues', () => {
+  const system = {
+    manifest: { origins: { light: { 'color.a': 'generated' }, dark: { 'color.a': 'generated', 'color.b': 'authored', 'radius.a': 'generated' } } },
+    tokens: { light: { 'color.a': '#000000' }, dark: { 'color.a': '#111111', 'color.b': '#222222', 'radius.a': '4px' } },
+  } as unknown as Parameters<typeof generatedValues>[1];
+  const isColour = (token: string) => token.startsWith('color.');
+
+  it('names the colours generated for the mode the warning is about', () => {
+    const r = report({ warnings: [{ token: 'dark', reason: '1 token(s) dark does not author were generated from light (mixed mode)' }] });
+    expect(generatedValues(r, system, isColour)).toEqual([{ mode: 'dark', token: 'color.a', value: '#111111' }]);
+  });
+
+  it('lists nothing without that warning', () => {
+    expect(generatedValues(report(), system, isColour)).toEqual([]);
   });
 });
 

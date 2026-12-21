@@ -15,6 +15,8 @@ export interface ExportInspection {
   error?: string;
   /** Where `error` arose: the upload itself (size, not a zip) or reading what is in it. */
   stage?: 'file' | 'read';
+  /** The opened zip, against its limits. */
+  file?: { bytes: number; files: number; maxBytes: number; maxFiles: number };
   vendor?: { id: string; label: string };
   /** The scheme folders of a Material export, each with its primary colour and whether its surface is light or dark (empty for vendors without a choice). */
   schemes: { folder: string; primary: string; mode: 'light' | 'dark' }[];
@@ -52,13 +54,14 @@ export function inspectExportZip(bytes: Uint8Array, choice: { light?: string; da
   if ('error' in opened) return { error: opened.error, stage: opened.stage, schemes: [], warnings: [] };
   const { read, vendor } = opened;
   const info = { id: vendor.id, label: vendor.label };
-  if (vendor.id !== 'm3') return { vendor: info, schemes: [], warnings: [] };
+  const file = { bytes: bytes.length, files: read.names?.().length ?? 0, maxBytes: EXPORT_ZIP_LIMITS.zipBytes, maxFiles: EXPORT_ZIP_LIMITS.entries };
+  if (vendor.id !== 'm3') return { file, vendor: info, schemes: [], warnings: [] };
   try {
     const found: SchemeSummary[] = listSchemes(read);
     const schemes = found.map(({ folder, primary, mode }) => ({ folder, primary, mode }));
     const { light, dark } = defaultPair(found, choice);
     const advice = light && dark ? pairAdvice(read, light, dark) : { warnings: [], suggestions: [] };
-    return { vendor: info, schemes, light, dark, warnings: advice.warnings, suggestions: advice.suggestions };
+    return { file, vendor: info, schemes, light, dark, warnings: advice.warnings, suggestions: advice.suggestions };
   } catch (err) {
     return { error: `The export cannot be read: ${errorText(err)}.`, schemes: [], warnings: [] };
   }
