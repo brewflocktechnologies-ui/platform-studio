@@ -1,6 +1,6 @@
 # Plan: zip-to-publish stepper and UI refresh in the Studio
 
-Status: proposed, not implemented.
+Status: implemented (pull request 6). The sections below are the original plan; what changed while building it is listed in "As built".
 
 Paths and routes are those of `main` at `6f4ee06`: the Studio page is `/tenant-ds` (formerly `/dashboard`). Implement on a branch cut from `main`.
 
@@ -110,3 +110,13 @@ On `main` the end-to-end suite already fails at `e2e/systems.spec.ts:149` (it ex
 
 - Should a zip import be recorded on the draft (file name, vendor, warnings), so that steps 1 to 3 remain visible after a reload? That changes the draft's stored shape and is not part of this plan.
 - The `missing:` prefix is matched on message text. A structured error code from `design-tokens` would be sturdier and belongs in `platform-designtokens`.
+
+## As built
+
+- The source picker lists the design tool zip first.
+- "Build files" is its own step, so the checks have 8 steps.
+- Tenant edit and delete are icons that open popups; Add tenant is a popup on the admin host.
+- The admin host shows the page as a horizontal stepper, one block at a time: Tenant, Design systems, Start, Draft, Mapping (only when needed), Contrast, Font, Preview, Publish (with versions), Embed. A tenant's Studio stays one page. This replaces the one-page layout assumed above for that host.
+- The admin host can edit any tenant's design system (see the ADR in `DECISIONS.md`), which is outside the scope this plan set.
+- A tenant's own design system has no "Rename or delete" box.
+

@@ -370,3 +370,13 @@ Decisions taken while building real embed auth (3b), the Studio (4), distributio
 
 **Consequences.** `pnpm studio:recompile` refreshes published tenants to 1.3.0 with derived values; nothing is authored for them. The embedded launcher picks the tokens up, but its props still cannot be set from a host page.
 
+## ADR: The admin host edits any tenant's design system
+
+**Date:** 2026-12-21. **Status:** accepted and implemented. Narrows the tenant rule of the Studio access decision: the `Host` alone no longer says which tenant a Studio change is for.
+
+**Context.** A platform administrator had to open each tenant's own host to build or fix its design system. The admin host could only add, rename and delete tenants.
+
+**Decision.** On `STUDIO_ADMIN_HOST`, a request may name another registered tenant (`?tenant=<id>` on the page and the Studio font route, a hidden `tenant` field in the Studio's forms). `editedTenant` honours it there and nowhere else: another host asking gets a 404 on the page and an error from a Server Action. It covers design systems only (draft, mapping, fixes, font, publish, rollback, variants). Embed origins and secrets and chat widget settings stay with the tenant's own host. The `Host` still decides who may ask.
+
+**Consequences.** The admin host is now more powerful, and the Studio still has no sign-in: anyone who can reach that host can change and publish any tenant's design system. Production still refuses to start with the Studio enabled, and admin authentication has to come before it does. No audit log records who changed what.
+
