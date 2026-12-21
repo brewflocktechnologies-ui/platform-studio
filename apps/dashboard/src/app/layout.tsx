@@ -6,13 +6,15 @@ import { publishedFontFaces } from '../server/published-font';
 import { requestModePreference, requestSystemId, requestTenant } from '../server/request';
 import { findStudioTenant } from '../server/studio-access';
 import { ColorModeProvider } from './color-mode';
+import { displayName } from './display-name';
+import { ModeToggle } from './mode-toggle';
 import { NavLink } from './nav-link';
 import { TenantSwitcher } from './tenant-switcher';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Canonical DS Dashboard',
-  description: 'Workspace overview: monthly recurring revenue, active users, churn and open tickets, themed by the tenant design system.',
+  description: 'Design System Studio and chat widget customisation, themed by the tenant design system.',
 };
 
 /**
@@ -42,21 +44,18 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <header className="sticky top-0 z-10 flex items-center gap-xxl border-b-thin border-stroke-2 bg-surface-raised px-xxl py-s shadow-2">
             <div className="flex flex-col">
               <span className="text-400 font-semibold" data-testid="tenant-name">
-                {tenant.name}
+                {displayName(tenant.name)}
               </span>
-              <span className="text-200 text-foreground-3">Dashboard</span>
+              <span className="text-200 text-foreground-3">Studio</span>
             </div>
             <nav aria-label="Main" className="flex items-center gap-xs">
-              <NavLink href="/">Overview</NavLink>
-              <NavLink href="/settings">Settings</NavLink>
-              {studioTenant ? <NavLink href="/dashboard">Dashboard</NavLink> : null}
-              {studioTenant ? <NavLink href="/dashboard/chat-widget">Chat Widget</NavLink> : null}
+              {studioTenant ? <NavLink href="/tenant-ds">Tenant DS</NavLink> : null}
+              {studioTenant ? <NavLink href="/chat-widget-customisation">Chat Widget Customisation</NavLink> : null}
             </nav>
-            {studioTenant && switchable.length > 1 ? (
-              <div className="ms-auto">
-                <TenantSwitcher tenants={switchable} currentId={studioTenant.id} />
-              </div>
-            ) : null}
+            <div className="ms-auto flex items-center gap-l">
+              {studioTenant && switchable.length > 1 ? <TenantSwitcher tenants={switchable} currentId={studioTenant.id} /> : null}
+              <ModeToggle />
+            </div>
           </header>
           <main className="mx-auto flex max-w-300 flex-col gap-xxl px-xxl py-xxxl">{children}</main>
         </ColorModeProvider>

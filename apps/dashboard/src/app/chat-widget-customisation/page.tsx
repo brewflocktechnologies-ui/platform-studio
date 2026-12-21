@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { variantName, type Tenant } from '../../../tenants';
-import { embedSettings, publishedSystem, repository } from '../../../server/design-systems';
-import { platformOrigin } from '../../../server/embed/config';
-import { studioTenant } from '../../../server/studio-access';
-import { systemWidget } from '../../../server/studio/embed-settings';
-import { defaultWidget, emptyFieldValues, readStoredWidget, storedWidget, widgetSnippet, widgetValues } from '../../../server/studio/widget';
-import { ChatWidgetEditor } from '../chat-widget-form';
-import { SystemProvider } from '../system-context';
+import { variantName, type Tenant } from '../../tenants';
+import { embedSettings, publishedSystem, repository } from '../../server/design-systems';
+import { platformOrigin } from '../../server/embed/config';
+import { studioTenant } from '../../server/studio-access';
+import { systemWidget } from '../../server/studio/embed-settings';
+import { defaultWidget, emptyFieldValues, readStoredWidget, storedWidget, widgetSnippet, widgetValues } from '../../server/studio/widget';
+import { ChatWidgetEditor } from '../tenant-ds/chat-widget-form';
+import { SystemProvider } from '../tenant-ds/system-context';
 
 export const metadata: Metadata = {
   title: 'Chat widget Customisation · Canonical DS Dashboard',
@@ -78,7 +78,7 @@ export default async function CustomisationPage({ searchParams }: Readonly<{ sea
               {choices.map((c) => (
                 <a
                   key={c.id}
-                  href={c.id === tenant.systemId ? '/dashboard/chat-widget' : `/dashboard/chat-widget?system=${encodeURIComponent(c.id)}`}
+                  href={c.id === tenant.systemId ? '/chat-widget-customisation' : `/chat-widget-customisation?system=${encodeURIComponent(c.id)}`}
                   aria-current={c.id === systemId ? 'page' : undefined}
                   className={
                     c.id === systemId

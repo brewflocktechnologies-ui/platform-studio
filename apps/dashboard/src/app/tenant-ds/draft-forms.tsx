@@ -323,7 +323,7 @@ export function NewSystemForm({ tenantId }: Readonly<{ tenantId: string }>) {
   const { state, pending, action, onSubmit, formRef, errors } = useFormAction(createSystemAction);
   const router = useRouter();
   useEffect(() => {
-    if (state.status === 'success' && state.system) router.push(`/dashboard?system=${encodeURIComponent(state.system)}`);
+    if (state.status === 'success' && state.system) router.push(`/tenant-ds?system=${encodeURIComponent(state.system)}`);
   }, [state, router]);
   return (
     <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-m" aria-label="New design system" data-testid="new-system-form">

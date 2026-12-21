@@ -61,7 +61,7 @@ const panelFrame = (p: Page) => p.frameLocator('ds-chat-widget-v1 iframe');
 
 test('a Studio admin allows the site and issues a secret; the site embeds the chat, authenticated, in the tenant brand', async ({ page: studio, browser }) => {
   await onboard(studio, TENANT, 'Wonka');
-  await studio.goto(`${host(TENANT)}/dashboard`);
+  await studio.goto(`${host(TENANT)}/tenant-ds`);
   await expect(studio.getByTestId('embed-not-ready')).toBeVisible();
   await submit(studio, 'Brand basics', 'Use these basics', 'Draft generated from your brand basics.');
   await publish(studio, '1.0.0');
@@ -80,7 +80,7 @@ test('a Studio admin allows the site and issues a secret; the site embeds the ch
   // Every Studio response from here on, to check where the secret appears.
   const responses: Promise<string>[] = [];
   studio.on('response', (r) => {
-    if (new URL(r.url()).pathname === '/dashboard') responses.push(r.text().catch(() => ''));
+    if (new URL(r.url()).pathname === '/tenant-ds') responses.push(r.text().catch(() => ''));
   });
   await studio.getByTestId('embed-issue-key').click();
   const secret = await studio.getByTestId('embed-secret').inputValue();
@@ -94,7 +94,7 @@ test('a Studio admin allows the site and issues a secret; the site embeds the ch
   const bodies = await Promise.all(responses);
   expect(bodies.filter((body) => body.includes(secret))).toHaveLength(1);
   // Studio responses are never stored by caches.
-  expect((await studio.request.get('/dashboard')).headers()['cache-control']).toContain('no-store');
+  expect((await studio.request.get('/tenant-ds')).headers()['cache-control']).toContain('no-store');
   await expect(studio.getByTestId('embed-keys')).toContainText('key-');
   await expect(studio.getByTestId('embed-snippet')).toContainText(`${E2E_PLATFORM_ORIGIN}/embed/v1/loader.js" data-system="${TENANT}"`);
 
@@ -119,7 +119,7 @@ test('a Studio admin allows the site and issues a secret; the site embeds the ch
 });
 
 test('the Studio’s Chat widget snippet drives the real widget: the hint, the greeting and the chat window', async ({ page: studio, browser }) => {
-  await studio.goto(`${host(TENANT)}/dashboard/chat-widget`);
+  await studio.goto(`${host(TENANT)}/chat-widget-customisation`);
   const fill = async (key: string, value: string) => {
     const field = await widgetField(studio, key);
     if ((await field.evaluate((el) => el.tagName)) === 'SELECT') await field.selectOption(value);
@@ -168,7 +168,7 @@ test('the Studio’s Chat widget snippet drives the real widget: the hint, the g
   // The site pastes the snippet exactly as the Studio shows it (the Embed card shows the same one).
   await studio.reload();
   const snippet = (await studio.getByTestId('chat-widget-snippet').textContent())!;
-  await studio.goto(`${host(TENANT)}/dashboard`);
+  await studio.goto(`${host(TENANT)}/tenant-ds`);
   expect(await studio.getByTestId('embed-snippet').textContent()).toBe(snippet);
   expect(await servedSettings(studio, snippet)).toContain('data-greet-input="true"');
   expect(await servedSettings(studio, snippet)).toContain('data-launcher-hide-on-open="true"');
@@ -239,7 +239,7 @@ test('the Studio’s Chat widget snippet drives the real widget: the hint, the g
 });
 
 test('the Studio’s chat card drives the real widget: the card in the start corner, no greeting, the chat opened from its call to action, then the bar', async ({ page: studio, browser }) => {
-  await studio.goto(`${host(TENANT)}/dashboard/chat-widget`);
+  await studio.goto(`${host(TENANT)}/chat-widget-customisation`);
   await studio.getByTestId('chat-widget-reset-confirm').check();
   await submit(studio, 'Reset to defaults', 'Reset to defaults', /back to the defaults/);
   const settings: Record<string, string> = {
@@ -310,7 +310,7 @@ const GREETING_KEYS = ['heading', 'text', 'open', 'textAlign', 'input', 'placeho
 const WELCOME_KEYS = ['heading', 'description', 'startHeading', 'startLabel', 'layout', 'fill'] as const;
 
 test('the Studio preview draws what the real widget draws for the same saved settings: launcher, hint, greeting and welcome card', async ({ page: studio, browser }) => {
-  await studio.goto(`${host(TENANT)}/dashboard/chat-widget`);
+  await studio.goto(`${host(TENANT)}/chat-widget-customisation`);
   await studio.getByTestId('chat-widget-reset-confirm').check();
   await submit(studio, 'Reset to defaults', 'Reset to defaults', /back to the defaults/);
   const settings: Record<string, string> = {
@@ -402,7 +402,7 @@ function painted(el: Element) {
 const rgb = (hex: string) => `rgb(${[1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
 
 test('in dark mode too, the Studio preview paints what the real widget paints: launcher, hint, greeting and the welcome card in its custom dark colours', async ({ page: studio, browser }) => {
-  await studio.goto(`${host(TENANT)}/dashboard/chat-widget`);
+  await studio.goto(`${host(TENANT)}/chat-widget-customisation`);
   await studio.getByTestId('chat-widget-reset-confirm').check();
   await submit(studio, 'Reset to defaults', 'Reset to defaults', /back to the defaults/);
   const settings: Record<string, string> = {
@@ -530,7 +530,7 @@ test('panel.html carries the tenant’s frame-ancestors and no-store; a non-allo
 
 test('revoking a key: it mints nothing more, and a token it minted before is refused; the JWKS is public keys only', async ({ page: studio, request }) => {
   const mintedBefore = await mintedToken();
-  await studio.goto(`${host(TENANT)}/dashboard`);
+  await studio.goto(`${host(TENANT)}/tenant-ds`);
   const keyId = ((await studio.getByTestId('embed-keys').textContent()) ?? '').match(/key-\d{8}-[0-9a-f]{8}/)![0];
   await studio.getByTestId(`embed-revoke-${keyId}`).click();
   await expect(studio.getByTestId('embed-keys')).toHaveCount(0);

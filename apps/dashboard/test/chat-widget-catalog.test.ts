@@ -5,8 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { canonicalTokenNames } from '@brewflocktechnologies-ui/design-tokens';
-import { widgetFieldSpecs } from '../src/app/dashboard/chat-widget-fields';
-import { chatWidgetCatalog, type CatalogRow } from '../src/app/dashboard/chat-widget-catalog';
+import { widgetFieldSpecs } from '../src/app/tenant-ds/chat-widget-fields';
+import { chatWidgetCatalog, type CatalogRow } from '../src/app/tenant-ds/chat-widget-catalog';
 import { WIDGET_FIELDS } from '../src/server/studio/widget';
 
 const rows: CatalogRow[] = chatWidgetCatalog.flatMap((tab) => tab.accordions.flatMap((accordion) => accordion.sections.flatMap((section) => [...section.rows])));

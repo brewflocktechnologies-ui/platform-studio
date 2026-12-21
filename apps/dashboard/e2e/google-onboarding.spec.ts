@@ -5,6 +5,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { brandFill } from './studio-helpers';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { E2E_EMBED_HOST_PORT, E2E_PLATFORM_ORIGIN } from '../playwright.config';
@@ -25,7 +26,7 @@ test.describe('Google tenant: the golden flow', () => {
 
   test('(phases 2-4) register, import the committed Material 3 files, pass the gate with nothing to map, publish 1.0.0', async ({ page }) => {
     await onboard(page, TENANT, 'Google');
-    await page.goto(`${host(TENANT)}/dashboard`);
+    await page.goto(`${host(TENANT)}/tenant-ds`);
     await expect(page.getByTestId('no-draft')).toBeVisible();
 
     const form = page.getByRole('form', { name: 'Import DTCG tokens' });
@@ -62,20 +63,20 @@ test.describe('Google tenant: the golden flow', () => {
     await expect(page.locator('html')).toHaveAttribute('data-ds-mode', 'light');
     await expect(page.locator(`link[rel=stylesheet][href="/ds/${TENANT}/1.0.0/tokens.css"]`)).toHaveCount(1);
     await expect(page.getByTestId('tenant-name')).toHaveText('Google');
-    expect(await background(page, 'primary-action')).toBe(rgb(tokens.light['color.brand.background']));
+    expect(await brandFill(page)).toBe(rgb(tokens.light['color.brand.background']));
     expect(await bodyBackground(page)).toBe(rgb(tokens.light['color.surface.canvas']));
-    for (const path of ['/', '/settings']) await scan(path);
+    await scan('/');
 
     await context.addCookies([{ name: 'ds-mode', value: 'dark', url: host(TENANT) }]);
     await page.goto(`${host(TENANT)}/`);
     await expect(page.locator('html')).toHaveAttribute('data-ds-mode', 'dark');
-    expect(await background(page, 'primary-action')).toBe(rgb(tokens.dark['color.brand.background']));
+    expect(await brandFill(page)).toBe(rgb(tokens.dark['color.brand.background']));
     expect(await bodyBackground(page)).toBe(rgb(tokens.dark['color.surface.canvas']));
-    for (const path of ['/', '/settings']) await scan(path);
+    await scan('/');
   });
 
   test('(phase 7) the admin themes gallery lists the Google tenant with its published system and colours', async ({ page }) => {
-    await page.goto('/dashboard/themes');
+    await page.goto('/tenant-ds/themes');
     await expect(page.getByRole('heading', { name: 'Tenant themes' })).toBeVisible();
     const card = page.getByTestId(`theme-card-${TENANT}`);
     await expect(card).toBeVisible();
@@ -94,7 +95,7 @@ test.describe('Google tenant: the golden flow', () => {
     const panel = () => request.get(`${E2E_PLATFORM_ORIGIN}/embed/v1/panel.html?system=${TENANT}`);
     expect((await panel()).headers()['content-security-policy']).toContain("frame-ancestors 'none'");
 
-    await page.goto(`${host(TENANT)}/dashboard`);
+    await page.goto(`${host(TENANT)}/tenant-ds`);
     const allow = page.getByRole('form', { name: 'Allow an origin' });
     await allow.getByLabel('Origin').fill(ALLOWED_ORIGIN);
     await allow.getByRole('button', { name: 'Allow origin' }).click();

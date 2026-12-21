@@ -5,6 +5,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { brandFill } from './studio-helpers';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -28,7 +29,7 @@ test.describe('GitHub tenant: the golden flow', () => {
 
   test('(phases 2-4) register, import the committed Primer files, pass the gate with nothing to map, publish 1.0.0', async ({ page }) => {
     await onboard(page, TENANT, 'GitHub');
-    await page.goto(`${host(TENANT)}/dashboard`);
+    await page.goto(`${host(TENANT)}/tenant-ds`);
     await expect(page.getByTestId('no-draft')).toBeVisible();
 
     const form = page.getByRole('form', { name: 'Import DTCG tokens' });
@@ -64,16 +65,16 @@ test.describe('GitHub tenant: the golden flow', () => {
     await expect(page.locator('html')).toHaveAttribute('data-ds-mode', 'light');
     await expect(page.locator(`link[rel=stylesheet][href="/ds/${TENANT}/1.0.0/tokens.css"]`)).toHaveCount(1);
     await expect(page.getByTestId('tenant-name')).toHaveText('GitHub');
-    expect(await background(page, 'primary-action')).toBe(rgb(tokens.light['color.brand.background']));
+    expect(await brandFill(page)).toBe(rgb(tokens.light['color.brand.background']));
     expect(await bodyBackground(page)).toBe(rgb(tokens.light['color.surface.canvas']));
-    for (const path of ['/', '/settings']) await scan(path);
+    await scan('/');
 
     await context.addCookies([{ name: 'ds-mode', value: 'dark', url: host(TENANT) }]);
     await page.goto(`${host(TENANT)}/`);
     await expect(page.locator('html')).toHaveAttribute('data-ds-mode', 'dark');
-    expect(await background(page, 'primary-action')).toBe(rgb(tokens.dark['color.brand.background']));
+    expect(await brandFill(page)).toBe(rgb(tokens.dark['color.brand.background']));
     expect(await bodyBackground(page)).toBe(rgb(tokens.dark['color.surface.canvas']));
-    for (const path of ['/', '/settings']) await scan(path);
+    await scan('/');
   });
 
   test('(phase 5) the chat panel is framed only by the origins the tenant allows, and the snippet names the tenant system', async ({ page, request }) => {
@@ -81,7 +82,7 @@ test.describe('GitHub tenant: the golden flow', () => {
     // No origin allowed yet: nobody may frame the panel.
     expect((await panel()).headers()['content-security-policy']).toContain("frame-ancestors 'none'");
 
-    await page.goto(`${host(TENANT)}/dashboard`);
+    await page.goto(`${host(TENANT)}/tenant-ds`);
     const allow = page.getByRole('form', { name: 'Allow an origin' });
     await allow.getByLabel('Origin').fill(ALLOWED_ORIGIN);
     await allow.getByRole('button', { name: 'Allow origin' }).click();

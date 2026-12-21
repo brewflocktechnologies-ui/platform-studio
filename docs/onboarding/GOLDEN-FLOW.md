@@ -138,7 +138,7 @@ Run the checks; checks 1 to 5 are automated for the GitHub inputs by `apps/dashb
 | 4 | Dark renders the dark tokens | the same request with `Cookie: ds-mode=dark` contains `data-ds-mode="dark"` |
 | 5 | The panel is framed only by allowed origins | `curl.exe -s -D - -o NUL "http://127.0.0.1:3000/embed/v1/panel.html?system=<id>"` shows `frame-ancestors <origin>` and `Cache-Control: private, no-store` |
 | 6 | The widget works on the tenant's page | Launcher visible, panel opens, signed-in state shown |
-| 7 | The tenant is visible across the platform | Run `pnpm dashboard`. `http://localhost:3000/dashboard/themes` lists the tenant in light and dark; after a browser refresh it is in the lab's **Tenant** picker (`:5173`) and in the **Tenant** menu of both Storybooks (`:6006`, `:6007`). Details: [platform-catalog.md](../integration/platform-catalog.md) |
+| 7 | The tenant is visible across the platform | Run `pnpm dashboard`. `http://localhost:3000/tenant-ds/themes` lists the tenant in light and dark; after a browser refresh it is in the lab's **Tenant** picker (`:5173`) and in the **Tenant** menu of both Storybooks (`:6006`, `:6007`). Details: [platform-catalog.md](../integration/platform-catalog.md) |
 | 8 | No regression | `pnpm test` and `pnpm dashboard:e2e` |
 
 **Hand-over record** (put it in the tenant's folder under `docs/onboarding/<tenant>/`): version published, date, who ran it, the sign-off list and its status, allowed origins, key id (never the secret), and the commit of the inputs.
