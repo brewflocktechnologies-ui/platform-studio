@@ -9,7 +9,7 @@ import type { ActionState } from '../../server/studio/validation';
 
 export type StepState = 'passed' | 'warning' | 'failed' | 'not-run' | 'ready' | 'blocked';
 
-export type StepId = 'file' | 'read' | 'convert' | 'values' | 'gaps' | 'contrast' | 'publish';
+export type StepId = 'file' | 'read' | 'convert' | 'values' | 'gaps' | 'contrast' | 'build' | 'publish';
 
 export interface Step {
   id: StepId;
@@ -23,8 +23,10 @@ export interface Step {
 
 /** What ran in a step and what it reported. */
 export interface StepDetail {
-  /** The functions that ran, in order. */
+  /** The functions that ran, in order (for a `pending` step, the ones that will). */
   functions: string[];
+  /** The step has not happened yet. */
+  pending?: boolean;
   facts: [label: string, value: string][];
   tables?: { caption: string; head: string[]; rows: string[][] }[];
 }
@@ -44,6 +46,7 @@ export interface DraftOrigins {
   flow: string;
   source?: unknown;
   pins?: unknown;
+  extends?: string;
 }
 
 /** The compiler's own prefix for a token no layer can fill (matched on text: it carries no error code). */
@@ -90,7 +93,7 @@ export function draftSteps(report: CompileReport, draft: DraftOrigins, context: 
     summary: invalid.length ? count(invalid.length, 'error') : 'Passed',
     ...(invalid.length ? { target: STEP_TARGETS.errors } : {}),
     detail: {
-      functions: ['validateMeta', 'checkDocuments', 'sanitizeMode', 'sanitizeValue', 'applyPins'],
+      functions: ['validateMeta', 'checkDocuments', 'sanitizeMode', 'sanitizeValue', ...(draft.pins ? ['applyPins'] : [])],
       facts: [
         ['Settings', 'id, version, label, fonts (at most 8), base preset'],
         ['Source limits', '512 KB, 2,000 tokens, depth 32'],
@@ -128,7 +131,7 @@ export function draftSteps(report: CompileReport, draft: DraftOrigins, context: 
     label: 'Fill gaps',
     ...gaps,
     detail: {
-      functions: ['generate', 'baseLayer', 'missingTokens', 'deriveMissing'],
+      functions: ['generate', ...(draft.extends ? ['baseLayer'] : []), 'missingTokens', 'deriveMissing'],
       facts: [['Order', 'authored, then generated, then base preset, then derived']],
       tables: gapTables,
     },
@@ -144,7 +147,7 @@ export function draftSteps(report: CompileReport, draft: DraftOrigins, context: 
     label: 'Contrast',
     ...contrast,
     detail: {
-      functions: ['contrastGate', 'suggestFix', 'planFixes'],
+      functions: stopped ? [] : ['contrastGate', ...(failing ? ['suggestFix', 'planFixes'] : [])],
       facts: [['Required ratio', '4.5:1 for text; 3:1 for borders, focus rings and presence']],
       ...(modes.length
         ? {
@@ -163,6 +166,23 @@ export function draftSteps(report: CompileReport, draft: DraftOrigins, context: 
     },
   });
 
+  // The files are built whenever the system could be assembled, passing contrast or not; publish saves them.
+  steps.push({
+    id: 'build',
+    label: 'Build files',
+    state: stopped ? 'not-run' : 'passed',
+    summary: stopped ? 'Not run' : '3 files',
+    detail: {
+      functions: stopped ? [] : ['artifactsFor', 'canonicalToDtcg', 'StyleDictionary.formatPlatform', 'JSON.stringify'],
+      facts: [
+        ['tokens.css', 'CSS variables, written by Style Dictionary'],
+        ['tokens.json', 'the resolved values of light and dark'],
+        ['manifest.json', 'id, version, origins and contrast results'],
+        ['Kept', 'in memory until you publish'],
+      ],
+    },
+  });
+
   steps.push({
     id: 'publish',
     label: 'Publish',
@@ -170,11 +190,12 @@ export function draftSteps(report: CompileReport, draft: DraftOrigins, context: 
     summary: report.passed ? 'Ready' : 'Blocked',
     target: STEP_TARGETS.publish,
     detail: {
+      pending: true,
       functions: ['publish', 'compileDesignSystem', 'artifactsFor', 'store.publishVersion', 'store.setCurrent'],
       facts: [
         ['Current version', context.currentVersion ?? 'None yet'],
         ['Next version', context.nextVersion ?? 'Set on publish'],
-        ['Files written', 'tokens.css (Style Dictionary), tokens.json, manifest.json'],
+        ['Saves', 'the three files, built again from the draft'],
       ],
     },
   });
@@ -191,7 +212,7 @@ export interface Upload {
 /** Steps 1 to 3, for the file chosen in the zip form. */
 export function uploadSteps({ inspection, result }: Upload): Step[] {
   const error = inspection?.error;
-  const fileFailed = Boolean(error) && inspection?.stage === 'file';
+  const fileFailed = Boolean(error) && inspection?.stage !== 'read';
   const readFailed = Boolean(error) && !fileFailed;
 
   const file: Step = !inspection
@@ -200,7 +221,7 @@ export function uploadSteps({ inspection, result }: Upload): Step[] {
 
   const size = inspection?.file;
   file.detail = {
-    functions: ['exportZipUpload', 'readZip'],
+    functions: !inspection ? [] : ['exportZipUpload', ...(inspection.stage === 'upload' ? [] : ['readZip'])],
     facts: size
       ? [
           ['Zip size', `${(size.bytes / 1024).toFixed(1)} KB (limit ${size.maxBytes / 1024 / 1024} MB)`],
@@ -221,7 +242,11 @@ export function uploadSteps({ inspection, result }: Upload): Step[] {
   else if (!error && result.status === 'success') convert = { state: 'passed', summary: 'Imported' };
 
   const readDetail: StepDetail = {
-    functions: ['detectConverter', 'listSchemes', 'defaultPair', 'pairAdvice'],
+    // Schemes are listed and paired for a Material export only.
+    functions:
+      !inspection || fileFailed
+        ? []
+        : ['detectConverter', ...(inspection.schemes.length ? ['listSchemes', 'defaultPair'] : []), ...(inspection.light && inspection.dark ? ['pairAdvice'] : [])],
     facts: [
       ['Vendor', inspection?.vendor?.label ?? (readFailed ? 'Not recognised: see the message on the field' : 'Not read')],
       ...(inspection?.light ? [['Light scheme', inspection.light] as [string, string]] : []),
@@ -232,7 +257,7 @@ export function uploadSteps({ inspection, result }: Upload): Step[] {
       : {}),
   };
   const convertDetail: StepDetail = {
-    functions: ['convertExportZip', 'convert', 'runRules'],
+    functions: convert.state === 'not-run' ? [] : ['convertExportZip', 'convert', 'runRules'],
     facts: [['Output', 'A light and a dark DTCG document, one rule per token']],
   };
   return [file, { id: 'read', label: 'Read export', ...read, detail: readDetail }, { id: 'convert', label: 'Convert', ...convert, detail: convertDetail }];

@@ -21,8 +21,8 @@ function Detail({ step, detail }: Readonly<{ step: Step; detail: StepDetail }>) 
       </summary>
       <div className="flex flex-col gap-s pt-s text-300">
         <p>
-          <span className="text-foreground-2">Functions: </span>
-          <span className="font-monospace text-200">{detail.functions.join(' → ')}</span>
+          <span className="text-foreground-2">{detail.pending ? 'Will run: ' : 'Ran: '}</span>
+          {detail.functions.length ? <span className="font-monospace text-200">{detail.functions.join(' → ')}</span> : 'nothing yet'}
         </p>
         <dl className="flex flex-col gap-xxs">
           {detail.facts.map(([name, value]) => (

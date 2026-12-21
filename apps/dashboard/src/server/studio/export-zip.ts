@@ -13,8 +13,8 @@ export const EXPORT_ZIP_LIMITS: ArchiveLimits = { ...archiveLimits, zipBytes: 2 
 export interface ExportInspection {
   /** Why the zip cannot be used (the other fields are then empty). */
   error?: string;
-  /** Where `error` arose: the upload itself (size, not a zip) or reading what is in it. */
-  stage?: 'file' | 'read';
+  /** Where `error` arose: the upload's own checks, opening it as a zip, or reading what is in it. */
+  stage?: 'upload' | 'file' | 'read';
   /** The opened zip, against its limits. */
   file?: { bytes: number; files: number; maxBytes: number; maxFiles: number };
   vendor?: { id: string; label: string };

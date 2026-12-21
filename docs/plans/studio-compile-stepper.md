@@ -28,7 +28,8 @@ Two steps, each its own change so it can be reviewed alone:
 | 4 | Check values and settings | `report.errors` whose reason does not start with `missing:` | passed, failed |
 | 5 | Fill gaps | `report.errors` starting with `missing:`, `report.provenance` | passed, failed |
 | 6 | Contrast | `report.contrast` | passed, failed, not run |
-| 7 | Publish | `report.passed` and the publish action | ready, blocked |
+| 7 | Build files | runs whenever contrast ran | passed, not run |
+| 8 | Publish | `report.passed` and the publish action | ready, blocked |
 
 A step is `warning` when it passed and has warnings.
 
@@ -46,7 +47,9 @@ All reading, converting, checking and file building is in `@brewflocktechnologie
 | 6 | Contrast | `contrastGate`, `suggestFix`, `planFixes` | Fixed pairs in both modes, 4.5:1 for text and 3:1 for borders, focus rings and presence. Suggests the nearest passing tone, combined over at most 10 rounds. |
 | 7 | Publish | `publish` and the Studio's publish action | No errors and every pair passing, else `PublishBlockedError`. The Studio locks the tenant, numbers the version and handles fonts; the package compiles again, saves the version and moves the current pointer. |
 
-`artifactsFor` runs after step 6, also when contrast fails: `tokens.css` through Style Dictionary, `tokens.json` and `manifest.json` through `JSON.stringify`. It is not a step of its own.
+Step 7, Build files: `artifactsFor` runs after contrast, also when it fails: `tokens.css` through Style Dictionary, `tokens.json` and `manifest.json` through `JSON.stringify`. Publish (row 7 above) is step 8.
+
+Each step has a panel naming the functions that ran; Publish says what will run.
 
 ## Rules that keep the stepper truthful
 

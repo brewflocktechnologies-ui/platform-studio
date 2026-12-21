@@ -8,11 +8,19 @@ const states = (r: CompileReport, flow = 'dtcg') => Object.fromEntries(draftStep
 
 describe('draftSteps', () => {
   it('passes every step of a passing draft', () => {
-    expect(states(report())).toEqual({ convert: 'passed', values: 'passed', gaps: 'passed', contrast: 'passed', publish: 'ready' });
+    expect(states(report())).toEqual({ convert: 'passed', values: 'passed', gaps: 'passed', contrast: 'passed', build: 'passed', publish: 'ready' });
   });
 
   it('has no import step for a draft that was not imported', () => {
-    expect(Object.keys(states(report(), 'seed'))).toEqual(['values', 'gaps', 'contrast', 'publish']);
+    expect(Object.keys(states(report(), 'seed'))).toEqual(['values', 'gaps', 'contrast', 'build', 'publish']);
+  });
+
+  it('names only the functions that ran', () => {
+    const ran = (r: CompileReport, id: string) => draftSteps(r, { flow: 'seed' }).find((s) => s.id === id)!.detail!.functions;
+    expect(ran(report(), 'contrast')).toEqual(['contrastGate']);
+    expect(ran(report({ passed: false, contrast: [pair(false)] }), 'contrast')).toEqual(['contrastGate', 'suggestFix', 'planFixes']);
+    expect(ran(report(), 'values')).not.toContain('applyPins');
+    expect(ran(report({ passed: false, contrast: [] }), 'build')).toEqual([]);
   });
 
   it('marks an invalid value', () => {
@@ -22,7 +30,7 @@ describe('draftSteps', () => {
 
   it('never shows contrast or the gaps as passed when the compile stopped early', () => {
     const missing = report({ passed: false, contrast: [], errors: [{ token: 'color.brand.background', reason: 'missing: not authored' }] });
-    expect(states(missing)).toMatchObject({ values: 'passed', gaps: 'failed', contrast: 'not-run', publish: 'blocked' });
+    expect(states(missing)).toMatchObject({ values: 'passed', gaps: 'failed', contrast: 'not-run', build: 'not-run', publish: 'blocked' });
     const invalid = report({ passed: false, contrast: [], errors: [{ token: 'id', reason: 'id must be a string' }] });
     expect(states(invalid)).toMatchObject({ values: 'failed', gaps: 'not-run', contrast: 'not-run' });
   });
