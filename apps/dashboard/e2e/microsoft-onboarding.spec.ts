@@ -6,6 +6,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { brandFill } from './studio-helpers';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { E2E_EMBED_HOST_PORT, E2E_PLATFORM_ORIGIN } from '../playwright.config';
@@ -89,16 +90,16 @@ test.describe('Microsoft tenant: the golden flow', () => {
     await expect(page.locator('html')).toHaveAttribute('data-ds-mode', 'light');
     await expect(page.locator(`link[rel=stylesheet][href="/ds/${TENANT}/1.0.0/tokens.css"]`)).toHaveCount(1);
     await expect(page.getByTestId('tenant-name')).toHaveText('Microsoft');
-    expect(await background(page, 'primary-action')).toBe(rgb(tokens.light['color.brand.background']));
+    expect(await brandFill(page)).toBe(rgb(tokens.light['color.brand.background']));
     expect(await bodyBackground(page)).toBe(rgb(tokens.light['color.surface.canvas']));
-    for (const path of ['/', '/settings']) await scan(path);
+    await scan('/');
 
     await context.addCookies([{ name: 'ds-mode', value: 'dark', url: host(TENANT) }]);
     await page.goto(`${host(TENANT)}/`);
     await expect(page.locator('html')).toHaveAttribute('data-ds-mode', 'dark');
-    expect(await background(page, 'primary-action')).toBe(rgb(tokens.dark['color.brand.background']));
+    expect(await brandFill(page)).toBe(rgb(tokens.dark['color.brand.background']));
     expect(await bodyBackground(page)).toBe(rgb(tokens.dark['color.surface.canvas']));
-    for (const path of ['/', '/settings']) await scan(path);
+    await scan('/');
   });
 
   test('(phase 7) the admin themes gallery lists the Microsoft tenant with its published system and colours', async ({ page }) => {

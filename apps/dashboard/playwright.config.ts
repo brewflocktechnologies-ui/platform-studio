@@ -44,7 +44,7 @@ export default defineConfig({
   webServer: {
     // Production server on loopback only: the first-paint assertions are about what `next start` sends.
     command: `node scripts/seed-store.mjs "${E2E_STORE_ROOT}" --clean && pnpm exec tsx scripts/register-e2e-tenants.ts "${E2E_STORE_ROOT}" && pnpm run build && pnpm exec next start -H 127.0.0.1 -p ${E2E_PORT}`,
-    url: `http://127.0.0.1:${E2E_PORT}`,
+    url: `http://127.0.0.1:${E2E_PORT}/ds/default/current.json`,
     reuseExistingServer: false,
     timeout: 300_000,
     env: {

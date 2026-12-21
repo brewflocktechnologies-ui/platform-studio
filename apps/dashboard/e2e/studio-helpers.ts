@@ -77,3 +77,19 @@ export async function servedSettings(page: Page, snippetText: string): Promise<s
     .map(([name, value]) => `${name}="${value}"`)
     .join(' ');
 }
+
+/** What the page's design tokens paint: `token` applied to `property` on a throwaway element. */
+export function painted(page: import('@playwright/test').Page, property: string, token: string): Promise<string> {
+  return page.evaluate(
+    ([name, variable]) => {
+      const probe = document.body.appendChild(document.createElement('div'));
+      probe.style.setProperty(name, `var(${variable})`);
+      const value = getComputedStyle(probe).getPropertyValue(name);
+      probe.remove();
+      return value;
+    },
+    [property, token],
+  );
+}
+
+export const brandFill = (page: import('@playwright/test').Page) => painted(page, 'background-color', '--ds-color-brand-background');

@@ -5,6 +5,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { brandFill } from './studio-helpers';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -64,16 +65,16 @@ test.describe('GitHub tenant: the golden flow', () => {
     await expect(page.locator('html')).toHaveAttribute('data-ds-mode', 'light');
     await expect(page.locator(`link[rel=stylesheet][href="/ds/${TENANT}/1.0.0/tokens.css"]`)).toHaveCount(1);
     await expect(page.getByTestId('tenant-name')).toHaveText('GitHub');
-    expect(await background(page, 'primary-action')).toBe(rgb(tokens.light['color.brand.background']));
+    expect(await brandFill(page)).toBe(rgb(tokens.light['color.brand.background']));
     expect(await bodyBackground(page)).toBe(rgb(tokens.light['color.surface.canvas']));
-    for (const path of ['/', '/settings']) await scan(path);
+    await scan('/');
 
     await context.addCookies([{ name: 'ds-mode', value: 'dark', url: host(TENANT) }]);
     await page.goto(`${host(TENANT)}/`);
     await expect(page.locator('html')).toHaveAttribute('data-ds-mode', 'dark');
-    expect(await background(page, 'primary-action')).toBe(rgb(tokens.dark['color.brand.background']));
+    expect(await brandFill(page)).toBe(rgb(tokens.dark['color.brand.background']));
     expect(await bodyBackground(page)).toBe(rgb(tokens.dark['color.surface.canvas']));
-    for (const path of ['/', '/settings']) await scan(path);
+    await scan('/');
   });
 
   test('(phase 5) the chat panel is framed only by the origins the tenant allows, and the snippet names the tenant system', async ({ page, request }) => {

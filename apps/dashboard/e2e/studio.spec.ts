@@ -5,6 +5,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { brandFill, painted } from './studio-helpers';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,12 +27,12 @@ async function fillInvalidTenant(page: Page) {
   await form.getByLabel('Host').fill('not a host');
 }
 
-/** The tenant's overview renders `version`: its tokens.css link, and the brand fill on the primary action. */
+/** The tenant's pages render `version`: its tokens.css link, and the brand fill its tokens paint. */
 async function expectRendered(page: Page, id: string, version: string) {
   await page.goto(`${host(id)}/`);
   await expect(page.locator('html')).toHaveAttribute('data-ds-system', id);
   await expect(page.locator(`link[rel=stylesheet][href="/ds/${id}/${version}/tokens.css"]`)).toHaveCount(1);
-  expect(await background(page, 'primary-action')).toBe(rgb(tokensOf(id, version).light['color.brand.background']));
+  expect(await brandFill(page)).toBe(rgb(tokensOf(id, version).light['color.brand.background']));
 }
 
 test('(1) onboard a tenant from brand basics: live preview, publish, the host renders the new brand', async ({ page }) => {
@@ -64,7 +65,7 @@ test('(1) onboard a tenant from brand basics: live preview, publish, the host re
 
   await expectRendered(page, 'initech', '1.0.0');
   // The draft preview showed exactly what is now published.
-  expect(await background(page, 'primary-action')).toBe(fill);
+  expect(await brandFill(page)).toBe(fill);
   await expect(page.getByTestId('tenant-name')).toHaveText('Initech');
 });
 
@@ -91,7 +92,7 @@ test('(2) onboard from a Figma-style DTCG export: light + dark with aliases; map
   const tokens = tokensOf('hooli', '1.0.0');
   expect(tokens.light['color.brand.background']).toBe('#4F46E5');
   expect(tokens.dark['color.foreground.on-brand']).toBe('#1E1B4B');
-  expect(await page.getByTestId('primary-action').evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe('6px');
+  expect(await painted(page, 'border-top-left-radius', '--ds-radius-control')).toBe('6px');
 });
 
 test('(3) a shadcn import that fails the gate: publish is blocked, apply all fixes, then publish succeeds', async ({ page }) => {
@@ -131,7 +132,7 @@ test('(4) rollback moves the pointer and the pages render the previous version',
     await publish(page, version);
   }
   await expectRendered(page, 'stark', '1.1.0');
-  expect(await background(page, 'primary-action')).toBe(rgb('#1D4ED8'));
+  expect(await brandFill(page)).toBe(rgb('#1D4ED8'));
 
   await page.goto(studio);
   await page.getByTestId('make-current-1.0.0').click();
@@ -139,7 +140,7 @@ test('(4) rollback moves the pointer and the pages render the previous version',
   await expect(page.locator('#versions-table')).toBeFocused();
   await expect(page.getByTestId('version-1.1.0')).toContainText('Make 1.1.0 current');
   await expectRendered(page, 'stark', '1.0.0');
-  expect(await background(page, 'primary-action')).toBe(rgb('#B91C1C'));
+  expect(await brandFill(page)).toBe(rgb('#B91C1C'));
   // The CDN pointer is not per host (Node's resolver has no *.localhost, so ask the default host).
   expect(await (await page.request.get('/ds/stark/current.json')).json()).toEqual({ version: '1.0.0' });
 });
@@ -272,10 +273,11 @@ test.describe('access (no fallback to the platform tenant)', () => {
       const res = await request.get('/dashboard', { headers: { host: spoof, 'x-forwarded-host': `localhost:${E2E_PORT}` } });
       expect(res.status(), spoof).toBe(404);
     }
-    // Public pages still render the default system for unknown hosts.
+    // An unknown host has no Studio: a 404 at the root, still rendered with the default system.
     const page404 = await request.get('/', { headers: { host: 'attacker.example' } });
-    expect(page404.status()).toBe(200);
-    expect(await page404.text()).toMatch(/<html[^>]*data-ds-system="default"/);
+    expect(page404.status()).toBe(404);
+    const missing = await request.get('/no-such-page', { headers: { host: 'attacker.example' } });
+    expect(await missing.text()).toMatch(/<html[^>]*data-ds-system="default"/);
   });
 
   test('Server Action POSTs from an unregistered host are a 404, even with a real action id', async ({ page, request }) => {
@@ -287,7 +289,7 @@ test.describe('access (no fallback to the platform tenant)', () => {
     await form.getByRole('button', { name: 'Add tenant' }).click();
     const actionId = (await posted).headers()['next-action'];
     expect(actionId).toBeTruthy();
-    for (const path of ['/dashboard', '/', '/settings']) {
+    for (const path of ['/dashboard', '/']) {
       for (const spoof of ['squat.localhost', `127.0.0.1:${E2E_PORT}`]) {
         const res = await request.post(path, {
           headers: { host: spoof, origin: `http://${spoof}`, 'next-action': actionId, 'content-type': 'text/plain;charset=UTF-8' },

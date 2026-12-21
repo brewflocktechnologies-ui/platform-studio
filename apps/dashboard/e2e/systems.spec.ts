@@ -5,6 +5,7 @@
  * Serial: the steps build on one tenant (`zenith`), which this file onboards itself.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { brandFill } from './studio-helpers';
 import { createServer, type Server } from 'node:http';
 import { E2E_CATALOG_TOKEN, E2E_EMBED_HOST_PORT, E2E_PLATFORM_ORIGIN, E2E_PORT } from '../playwright.config';
 import { host, onboard, publish, rgb, submit, tokensOf, widgetField } from './studio-helpers';
@@ -99,46 +100,25 @@ test('a system the tenant does not own is a 404 in the Studio, and its font rout
   }
 });
 
-test('the dashboard offers a system picker only to a tenant with several, and the choice is rendered and remembered', async ({ page }) => {
-  // acme has one system: no picker.
-  await page.goto(`http://acme.localhost:${E2E_PORT}/settings`);
-  await expect(page.getByTestId('mode-option-light')).toBeVisible();
-  await expect(page.locator('[data-testid^="system-option-"]')).toHaveCount(0);
-
-  await page.goto(`${host(TENANT)}/settings`);
-  await expect(page.getByTestId(`system-option-${TENANT}`)).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId(`system-option-${VARIANT}`)).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('html')).toHaveAttribute('data-ds-system', TENANT);
-
-  await page.getByTestId(`system-option-${VARIANT}`).click();
+test('the ds-system cookie picks among the tenant\'s own systems and is ignored otherwise', async ({ page, context }) => {
+  await context.addCookies([{ name: 'ds-system', value: VARIANT, url: host(TENANT) }]);
+  await page.goto(`${host(TENANT)}/dashboard`);
   await expect(page.locator('html')).toHaveAttribute('data-ds-system', VARIANT);
   await expect(page.locator(`link[rel=stylesheet][href="/ds/${VARIANT}/1.1.0/tokens.css"]`)).toHaveCount(1);
-  await expect(page.getByTestId(`system-option-${VARIANT}`)).toHaveAttribute('aria-pressed', 'true');
+  expect(await brandFill(page)).toBe(rgb(tokensOf(VARIANT, '1.1.0').light['color.brand.background']));
 
-  // Remembered across pages and reloads, and what the page paints is the variant's brand.
-  await page.goto(`${host(TENANT)}/`);
-  await expect(page.locator('html')).toHaveAttribute('data-ds-system', VARIANT);
-  expect(await background(page, 'primary-action')).toBe(rgb(tokensOf(VARIANT, '1.1.0').light['color.brand.background']));
   // Dark mode works within the variant too.
-  await page.goto(`${host(TENANT)}/settings`);
-  await page.getByTestId('mode-option-dark').click();
+  await page.getByTestId('mode-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('data-ds-mode', 'dark');
   await expect(page.locator('html')).toHaveAttribute('data-ds-system', VARIANT);
-  await page.getByTestId('mode-option-light').click();
+  await page.getByTestId('mode-toggle').click();
 
   // The cookie is visitor-controlled: a system the tenant does not list is ignored.
-  const context = page.context();
   for (const value of ['globex--dark', 'acme', 'default', `${TENANT}--nope`]) {
     await context.addCookies([{ name: 'ds-system', value, url: host(TENANT) }]);
-    await page.goto(`${host(TENANT)}/`);
+    await page.goto(`${host(TENANT)}/dashboard`);
     await expect(page.locator('html'), value).toHaveAttribute('data-ds-system', TENANT);
   }
-
-  // Back to the default through the picker.
-  await context.addCookies([{ name: 'ds-system', value: VARIANT, url: host(TENANT) }]);
-  await page.goto(`${host(TENANT)}/settings`);
-  await page.getByTestId(`system-option-${TENANT}`).click();
-  await expect(page.locator('html')).toHaveAttribute('data-ds-system', TENANT);
 });
 
 test('Customisation: each system has its own widget settings, its own look and snippet; a draft or another tenant\'s system is a 404', async ({ page }) => {

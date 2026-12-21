@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { cn } from '@ds/react';
+import { displayName } from './display-name';
 
 export interface TenantOption {
   id: string;
@@ -34,7 +35,7 @@ export function TenantSwitcher({ tenants, currentId }: Readonly<{ tenants: Tenan
     >
       {tenants.map((t) => (
         <option key={t.id} value={t.id}>
-          {t.name} ({t.host})
+          {displayName(t.name)} ({t.host})
         </option>
       ))}
     </select>

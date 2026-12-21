@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { brandFill, painted } from './studio-helpers';
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { E2E_PORT } from '../playwright.config';
+import { join } from 'node:path';
+import { E2E_PORT, E2E_STORE_ROOT } from '../playwright.config';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const STORE = join(HERE, '..', '..', '..', 'packages', 'tokens', 'dist', 'ds');
+// The store the webServer seeds for this run (the built-in systems).
+const STORE = E2E_STORE_ROOT;
 const BASE_URL = `http://localhost:${E2E_PORT}`;
 
 declare global {
@@ -43,7 +43,7 @@ test.describe('first HTML response (no JavaScript)', () => {
   ]) {
     test(`${host} is server-rendered with ${systemId} and its tokens.css`, async ({ request }) => {
       const { version } = published(systemId);
-      const res = await request.get('/', { headers: { host } });
+      const res = await request.get('/dashboard', { headers: { host } });
       expect(res.status()).toBe(200);
       const html = await res.text();
       expect(html).toMatch(new RegExp(`<html[^>]*data-ds-system="${systemId}"`));
@@ -55,7 +55,7 @@ test.describe('first HTML response (no JavaScript)', () => {
   }
 
   test('an explicit mode cookie is rendered on <html> by the server', async ({ request }) => {
-    const html = await (await request.get('/', { headers: { cookie: 'ds-mode=dark' } })).text();
+    const html = await (await request.get('/dashboard', { headers: { cookie: 'ds-mode=dark' } })).text();
     expect(html).toMatch(/<html[^>]*data-ds-mode="dark"/);
     expect(html).toMatch(/<html[^>]*style="color-scheme:dark"/);
   });
@@ -67,7 +67,7 @@ test.describe('first HTML response (no JavaScript)', () => {
       'x-forwarded-host': `globex.localhost:${E2E_PORT}`,
     };
     // Pages, the not-found page, and paths a middleware matcher would typically skip.
-    for (const path of ['/', '/settings', '/favicon.ico', '/no-such-page']) {
+    for (const path of ['/', '/dashboard', '/favicon.ico', '/no-such-page']) {
       const html = await (await request.get(path, { headers: spoofed })).text();
       expect(html, path).toMatch(/<html[^>]*data-ds-system="default"/);
     }
@@ -110,11 +110,8 @@ test('a seed tenant host renders Default (its tokens) in the browser until it pu
   // Chromium resolves *.localhost to loopback, so this is a real tenant host.
   await page.goto(`http://acme.localhost:${E2E_PORT}/`);
   await expect(page.getByTestId('tenant-name')).toHaveText('Acme Corp');
-  const action = page.getByTestId('primary-action');
-  expect(await action.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
-    hexToRgb(tokens.light['color.brand.background']),
-  );
-  expect(await action.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe(tokens.light['radius.control']);
+  expect(await brandFill(page)).toBe(hexToRgb(tokens.light['color.brand.background']));
+  expect(await painted(page, 'border-top-left-radius', '--ds-radius-control')).toBe(tokens.light['radius.control']);
 });
 
 test('system mode resolves to dark before the first animation frame', async ({ page }) => {
@@ -129,59 +126,53 @@ test('system mode resolves to dark before the first animation frame', async ({ p
   expect(await page.evaluate(() => window.__modeAtFirstFrame)).toBe('dark');
 });
 
-test('the mode picker switches mode without a reload and remembers it', async ({ page, context }) => {
+test('the mode toggle switches between light and dark without a reload and remembers it', async ({ page, context }) => {
   const { tokens } = published('default');
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/settings');
+  await page.goto('/dashboard');
   await page.evaluate(() => {
     window.__noReload = true;
   });
   const html = page.locator('html');
+  const toggle = page.getByTestId('mode-toggle');
 
-  await page.getByTestId('mode-option-dark').click();
-  await expect(page.getByTestId('mode-option-dark')).toHaveAttribute('aria-pressed', 'true');
+  // Until it is used, the page follows the OS.
+  await page.emulateMedia({ colorScheme: 'dark' });
   await expect(html).toHaveAttribute('data-ds-mode', 'dark');
+  await expect(toggle).toHaveAccessibleName('Switch to light mode');
+  await page.emulateMedia({ colorScheme: 'light' });
+
+  await expect(toggle).toHaveAccessibleName('Switch to dark mode');
+  await toggle.click();
+  await expect(html).toHaveAttribute('data-ds-mode', 'dark');
+  await expect(toggle).toHaveAccessibleName('Switch to light mode');
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('dark');
   expect(await canvas(page)).toBe(hexToRgb(tokens.dark['color.surface.canvas']));
 
-  await page.getByTestId('mode-option-light').click();
+  await toggle.click();
   await expect(html).toHaveAttribute('data-ds-mode', 'light');
   expect(await canvas(page)).toBe(hexToRgb(tokens.light['color.surface.canvas']));
-
-  // System follows the OS live.
-  await page.getByTestId('mode-option-system').click();
-  await expect(html).toHaveAttribute('data-ds-mode', 'light');
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await expect(html).toHaveAttribute('data-ds-mode', 'dark');
-
   expect(await page.evaluate(() => window.__noReload)).toBe(true);
-  expect((await context.cookies()).find((c) => c.name === 'ds-mode')?.value).toBe('system');
+  expect((await context.cookies()).find((c) => c.name === 'ds-mode')?.value).toBe('light');
 
   // The cookie carries the choice to the server.
-  await page.getByTestId('mode-option-dark').click();
+  await toggle.click();
   await page.reload();
   await expect(html).toHaveAttribute('data-ds-mode', 'dark');
-  await expect(page.getByTestId('mode-option-dark')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('overview renders the tenant with a token-styled primary action, without console errors', async ({ page }) => {
+test('the root opens the Studio, with its renamed navigation and the mode toggle, without console errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
     if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text());
   });
-  const { tokens } = published('default');
-  await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
-  await page.emulateMedia({ colorScheme: 'light' });
-  const action = page.getByTestId('primary-action');
-  await expect(action).toBeVisible();
-  expect(await action.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
-    hexToRgb(tokens.light['color.brand.background']),
-  );
+  await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByTestId('tenant-name')).toHaveText('Platform');
-  await page.getByRole('link', { name: 'Settings' }).click();
-  await expect(page.getByTestId('mode-option-system')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('header').getByTestId('mode-toggle')).toBeVisible();
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  await expect(nav.getByRole('link')).toHaveText(['Tenant DS', 'Chat Widget Customisation']);
   expect(errors).toEqual([]);
 });
 
