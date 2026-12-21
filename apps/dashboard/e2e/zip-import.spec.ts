@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zipOfFolder } from '../test/zip-fixture';
-import { host, onboard, publish, submit, tokensOf } from './studio-helpers';
+import { host, onboard, publish, submit, tokensOf, startForm } from './studio-helpers';
 
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'docs', 'onboarding', 'google', 'fixture');
 const FORM = 'Import a design tool export';
@@ -25,9 +25,11 @@ test.describe('Studio: import a design tool export as one zip', () => {
     await page.goto(`${host('zipco')}/tenant-ds`);
     await expect(page.getByTestId('no-draft')).toBeVisible();
 
-    const form = page.getByRole('form', { name: FORM });
+    const form = (await startForm(page, FORM));
     await form.getByLabel('Export (.zip)').setInputFiles(upload(zipOfFolder(FIXTURE)));
     await expect(page.getByTestId('zip-vendor')).toContainText('Material Theme Builder');
+    await expect(form.getByTestId('step-file')).toHaveAttribute('data-state', 'passed');
+    await expect(form.getByTestId('step-read')).toHaveAttribute('data-state', 'passed');
     await expect(form.getByLabel('Light scheme')).toHaveValue('light');
     await expect(form.getByLabel('Dark scheme')).toHaveValue('dark');
     // Each list holds the schemes whose surface really is of its mode.
@@ -41,6 +43,10 @@ test.describe('Studio: import a design tool export as one zip', () => {
     await expect(page.getByTestId('gate-status')).toHaveText('The draft passes the publish gate.');
     await expect(page.getByTestId('diagnostics-danger')).toHaveCount(0);
     await expect(page.locator('[data-testid^="map-"]')).toHaveCount(0);
+    const draft = page.getByTestId('draft');
+    for (const step of ['values', 'gaps', 'contrast']) await expect(draft.getByTestId(`step-${step}`)).toHaveAttribute('data-state', 'passed');
+    await expect(draft.getByTestId('step-publish')).toHaveAttribute('data-state', 'ready');
+    await expect(draft.getByTestId('value-origins')).toContainText('From your export');
 
     await publish(page, '1.0.0');
     const tokens = tokensOf('zipco', '1.0.0');
@@ -52,7 +58,7 @@ test.describe('Studio: import a design tool export as one zip', () => {
     await page.goto(`${host('zipco')}/tenant-ds`);
     const dark = JSON.parse(readFileSync(join(FIXTURE, 'dark', 'm3.json'), 'utf8'));
     dark.Schemes.Primary.$value.components = [0.92, 0, 0.1];
-    const form = page.getByRole('form', { name: FORM });
+    const form = (await startForm(page, FORM));
     await form.getByLabel('Export (.zip)').setInputFiles(upload(zipOfFolder(FIXTURE, { 'dark/m3.json': JSON.stringify(dark) })));
     await expect(page.getByTestId('zip-warnings')).toContainText('their hues differ by');
 
@@ -68,7 +74,7 @@ test.describe('Studio: import a design tool export as one zip', () => {
     const red = JSON.parse(original);
     red.Schemes.Primary.$value.components = [0.92, 0, 0.1];
     // `dark` is the odd one out; `purple-dt` is a real dark scheme in the light scheme's hue.
-    const form = page.getByRole('form', { name: FORM });
+    const form = (await startForm(page, FORM));
     await form.getByLabel('Export (.zip)').setInputFiles(upload(zipOfFolder(FIXTURE, { 'dark/m3.json': JSON.stringify(red), 'purple-dt/m3.json': original })));
     await expect(page.getByTestId('zip-warnings')).toContainText('Dark schemes in this export closest to #6750A4: purple-dt (#D0BCFF)');
     await expect(page.getByTestId('zip-warnings')).not.toContainText('own dark schemes');
@@ -89,7 +95,7 @@ test.describe('Studio: import a design tool export as one zip', () => {
 
   test('a file that is not an export is explained on the field, and nothing is imported', async ({ page }) => {
     await page.goto(`${host('zipco')}/tenant-ds`);
-    const form = page.getByRole('form', { name: FORM });
+    const form = (await startForm(page, FORM));
     await form.getByLabel('Export (.zip)').setInputFiles({ name: 'notes.zip', mimeType: 'application/zip', buffer: Buffer.from('this is not a zip') });
     await expect(form.getByText('cannot be read as a zip')).toBeVisible();
   });

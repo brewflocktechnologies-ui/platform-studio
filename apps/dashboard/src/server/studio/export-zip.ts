@@ -13,6 +13,8 @@ export const EXPORT_ZIP_LIMITS: ArchiveLimits = { ...archiveLimits, zipBytes: 2 
 export interface ExportInspection {
   /** Why the zip cannot be used (the other fields are then empty). */
   error?: string;
+  /** Where `error` arose: the upload itself (size, not a zip) or reading what is in it. */
+  stage?: 'file' | 'read';
   vendor?: { id: string; label: string };
   /** The scheme folders of a Material export, each with its primary colour and whether its surface is light or dark (empty for vendors without a choice). */
   schemes: { folder: string; primary: string; mode: 'light' | 'dark' }[];
@@ -31,23 +33,23 @@ export interface ExportInspection {
 const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
 /** Opens the zip and finds its vendor; the reason on failure is safe to show (it names files of the upload, nothing else). */
-function open(bytes: Uint8Array): { read: ExportReader; vendor: NonNullable<ReturnType<typeof detectConverter>> } | { error: string } {
+function open(bytes: Uint8Array): { read: ExportReader; vendor: NonNullable<ReturnType<typeof detectConverter>> } | { error: string; stage: 'file' | 'read' } {
   let read: ExportReader;
   try {
     read = exportReader({ bytes }, EXPORT_ZIP_LIMITS);
     read.names?.();
   } catch (err) {
-    return { error: `The file cannot be read as a zip: ${errorText(err)}.` };
+    return { error: `The file cannot be read as a zip: ${errorText(err)}.`, stage: 'file' };
   }
   const vendor = detectConverter(read);
-  if (!vendor) return { error: 'This zip is not a Material Theme Builder or Fluent 2 export (its files do not match either layout).' };
+  if (!vendor) return { error: 'This zip is not a Material Theme Builder or Fluent 2 export (its files do not match either layout).', stage: 'read' };
   return { read, vendor };
 }
 
 /** What the form shows after a zip is chosen (and after each scheme change): the vendor, the schemes, the warnings. */
 export function inspectExportZip(bytes: Uint8Array, choice: { light?: string; dark?: string } = {}): ExportInspection {
   const opened = open(bytes);
-  if ('error' in opened) return { error: opened.error, schemes: [], warnings: [] };
+  if ('error' in opened) return { error: opened.error, stage: opened.stage, schemes: [], warnings: [] };
   const { read, vendor } = opened;
   const info = { id: vendor.id, label: vendor.label };
   if (vendor.id !== 'm3') return { vendor: info, schemes: [], warnings: [] };

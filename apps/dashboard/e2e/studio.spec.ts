@@ -5,7 +5,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { brandFill, painted } from './studio-helpers';
+import { brandFill, painted, startForm } from './studio-helpers';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,7 +41,7 @@ test('(1) onboard a tenant from brand basics: live preview, publish, the host re
   await expect(page.getByTestId('no-draft')).toBeVisible();
 
   // Live preview: every change recompiles without saving.
-  const wizard = page.getByRole('form', { name: 'Brand basics' });
+  const wizard = (await startForm(page, 'Brand basics'));
   const preview = page.getByTestId('seed-preview').getByTestId('preview-light');
   await expect(preview.getByTestId('preview-react-primary')).toBeVisible();
   const before = await background(page, 'preview-react-primary');
@@ -72,7 +72,7 @@ test('(1) onboard a tenant from brand basics: live preview, publish, the host re
 test('(2) onboard from a Figma-style DTCG export: light + dark with aliases; map the unmapped tokens, publish', async ({ page }) => {
   await onboard(page, 'hooli', 'Hooli');
   await page.goto(`${host('hooli')}/tenant-ds`);
-  const form = page.getByRole('form', { name: 'Import DTCG tokens' });
+  const form = (await startForm(page, 'Import DTCG tokens'));
   await form.getByLabel('Light tokens (.json)').setInputFiles(join(FIXTURES, 'figma-light.tokens.json'));
   await form.getByLabel('Dark tokens (.json)').setInputFiles(join(FIXTURES, 'figma-dark.tokens.json'));
   await submit(page, 'Import DTCG tokens', 'Import tokens', /^DTCG tokens imported/);
@@ -98,7 +98,7 @@ test('(2) onboard from a Figma-style DTCG export: light + dark with aliases; map
 test('(3) a shadcn import that fails the gate: publish is blocked, apply all fixes, then publish succeeds', async ({ page }) => {
   await onboard(page, 'umbrella', 'Umbrella');
   await page.goto(`${host('umbrella')}/tenant-ds`);
-  const form = page.getByRole('form', { name: 'Import a shadcn theme' });
+  const form = (await startForm(page, 'Import a shadcn theme'));
   await form.getByLabel('Theme CSS').fill(readFileSync(join(FIXTURES, 'shadcn-low-contrast.css'), 'utf8'));
   await submit(page, 'Import a shadcn theme', 'Import theme', /^shadcn theme imported/);
 
@@ -106,6 +106,9 @@ test('(3) a shadcn import that fails the gate: publish is blocked, apply all fix
   await expect(page.getByTestId('contrast-failure').first()).toContainText(':1 (needs');
   await expect(page.getByTestId('publish')).toBeDisabled();
   await expect(page.locator('#publish-blocked')).toContainText('Publishing is blocked');
+  await expect(page.getByTestId('draft').getByTestId('step-contrast')).toHaveAttribute('data-state', 'failed');
+  await expect(page.getByTestId('draft').getByTestId('step-publish')).toHaveAttribute('data-state', 'blocked');
+  await expect(page.getByTestId('publish-blockers').getByRole('link', { name: /failing contrast/ })).toHaveAttribute('href', '#contrast-results');
 
   await page.getByRole('button', { name: 'Apply all fixes' }).click();
   await expect(page.getByTestId('gate-status')).toHaveText('The draft passes the publish gate.');
@@ -125,7 +128,7 @@ test('(4) rollback moves the pointer and the pages render the previous version',
     ['#1d4ed8', '1.1.0'],
   ] as const) {
     await page.goto(studio);
-    const form = page.getByRole('form', { name: 'Start from a template' });
+    const form = (await startForm(page, 'Start from a template'));
     await form.getByLabel('Replace the brand colour').check();
     await form.locator('input[name=brand]').fill(brand);
     await submit(page, 'Start from a template', 'Use template', 'Draft created from the template.');
@@ -221,6 +224,7 @@ test.describe('(6) accessibility (axe, WCAG 2.1 A/AA)', () => {
 
   test('the platform Studio (tenants, start forms, live preview)', async ({ page }) => {
     await page.goto('/tenant-ds');
+    await startForm(page, 'Brand basics');
     await expect(page.getByTestId('seed-preview')).toBeVisible();
     await scan(page);
   });
@@ -228,7 +232,7 @@ test.describe('(6) accessibility (axe, WCAG 2.1 A/AA)', () => {
   test('a tenant Studio with a failing draft, the mapping table and versions', async ({ page }) => {
     await onboard(page, 'oscorp', 'Oscorp');
     await page.goto(`${host('oscorp')}/tenant-ds`);
-    const form = page.getByRole('form', { name: 'Import a shadcn theme' });
+    const form = (await startForm(page, 'Import a shadcn theme'));
     await form.getByLabel('Theme CSS').fill(readFileSync(join(FIXTURES, 'shadcn-low-contrast.css'), 'utf8'));
     await submit(page, 'Import a shadcn theme', 'Import theme', /^shadcn theme imported/);
     await expect(page.getByTestId('contrast-failure').first()).toBeVisible();
@@ -237,7 +241,7 @@ test.describe('(6) accessibility (axe, WCAG 2.1 A/AA)', () => {
     await page.getByRole('button', { name: 'Apply all fixes' }).click();
     await expect(page.getByTestId('publish')).toBeEnabled();
     await publish(page, '1.0.0');
-    const dtcg = page.getByRole('form', { name: 'Import DTCG tokens' });
+    const dtcg = (await startForm(page, 'Import DTCG tokens'));
     await dtcg.getByLabel('Light tokens (.json)').setInputFiles(join(FIXTURES, 'figma-light.tokens.json'));
     await submit(page, 'Import DTCG tokens', 'Import tokens', /^DTCG tokens imported/);
     await expect(page.getByRole('form', { name: 'Map source tokens' })).toBeVisible();
@@ -316,6 +320,11 @@ test('forms work without JavaScript, by POST, and never put input in the URL', a
   const requests: { method: string; url: string }[] = [];
   noJs.on('request', (r) => requests.push({ method: r.method(), url: r.url() }));
   await noJs.goto(`${host('nojs')}/tenant-ds`);
+  // No picker without script: every way to start is on the page.
+  await expect(noJs.getByTestId('source-picker')).toHaveCount(0);
+  for (const name of ['Start from a template', 'Brand basics', 'Import DTCG tokens', 'Import a design tool export', 'Import a shadcn theme']) {
+    await expect(noJs.getByRole('form', { name })).toBeVisible();
+  }
   const form = noJs.getByRole('form', { name: 'Start from a template' });
   // One preset: no select, `default` is submitted as a hidden field.
   await expect(form.getByLabel('Template')).toHaveCount(0);

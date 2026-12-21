@@ -29,12 +29,15 @@ import {
   UpdateTenantForm,
   type CanonicalGroup,
 } from './draft-forms';
+import { CompileStepper } from './compile-stepper';
+import { TenantRowActions, WithoutScript } from './tenant-actions';
+import { draftSteps, STEP_TARGETS, valueOrigins, type DraftOrigins } from './compile-steps';
 import { AddOriginForm, IssueKeyForm, RemoveOriginForm, RevokeKeyForm } from './embed-forms';
 import { DesignSystemPreview } from './preview';
-import { DtcgImportForm, ExportZipForm, SeedWizard, ShadcnImportForm, TemplateForm, type ColorDefaults } from './start-forms';
+import { DtcgImportForm, ExportZipForm, SeedWizard, ShadcnImportForm, SourcePicker, TemplateForm, type ColorDefaults } from './start-forms';
 import { SystemProvider } from './system-context';
 import { CodeBlock } from './code-block';
-import { Swatch } from './ui';
+import { Badge, cellClass, headCellClass, headRowClass, Panel, rowClass, Swatch, tableClass, TableScroll } from './ui';
 
 const presetOptions = presetList.map((p) => ({ value: p.id, label: p.label }));
 const flowLabels: Record<StudioDraft['flow'], string> = {
@@ -61,21 +64,36 @@ async function colorDefaults(tenant: Tenant, systemId: string): Promise<ColorDef
 }
 
 
-function IssueList({ title, issues, tone }: Readonly<{ title: string; issues: Issue[]; tone: 'danger' | 'warning' }>) {
+function IssueList({ id, title, issues, tone }: Readonly<{ id: string; title: string; issues: Issue[]; tone: 'danger' | 'warning' }>) {
   if (issues.length === 0) return null;
   return (
-    <div className="flex flex-col gap-xs" data-testid={`diagnostics-${tone}`}>
-      <h4 className="text-300 font-semibold">
-        {title} ({issues.length})
+    <div id={id} className="flex flex-col gap-xs" data-testid={`diagnostics-${tone}`}>
+      <h4 className="flex items-center gap-s text-300 font-semibold">
+        {title} <Badge tone={tone}>{issues.length}</Badge>
       </h4>
-      <ul className={tone === 'danger' ? 'flex flex-col gap-xxs text-300 text-danger-foreground' : 'flex flex-col gap-xxs text-300 text-warning-foreground'}>
-        {issues.map((issue) => (
-          <li key={`${issue.token}|${issue.mode ?? ''}|${issue.reason}`}>
-            <span className="font-monospace">{issue.token}</span>
-            {issue.mode ? ` (${issue.mode})` : ''}: {issue.reason}
-          </li>
-        ))}
-      </ul>
+      <TableScroll>
+        <table className={tableClass}>
+          <caption className="sr-only">{title} of the draft</caption>
+          <thead>
+            <tr className={headRowClass}>
+              <th scope="col" className={`w-1/3 ${headCellClass}`}>Token</th>
+              <th scope="col" className={`w-24 ${headCellClass}`}>Mode</th>
+              <th scope="col" className={headCellClass}>Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            {issues.map((issue) => (
+              <tr key={`${issue.token}|${issue.mode ?? ''}|${issue.reason}`} className={rowClass}>
+                <th scope="row" className={`${cellClass} text-start font-monospace font-regular break-all`}>
+                  {issue.token}
+                </th>
+                <td className={cellClass}>{issue.mode ? modeLabels[issue.mode] : 'Both'}</td>
+                <td className={cellClass}>{issue.reason}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableScroll>
     </div>
   );
 }
@@ -86,14 +104,11 @@ function ContrastReport({ report }: Readonly<{ report: CompileReport }>) {
     // Focus returns here after a fix is applied (its row disappears).
     <div id="contrast-results" tabIndex={-1} className="flex flex-col gap-l focus:outline-hidden">
       {report.fix ? (
-        <div className="flex flex-col gap-s">
-          <p className="text-300">
-            {report.fix.passed
-              ? 'Applying every suggestion together passes the gate. The values are pinned to your draft, so regeneration keeps them.'
-              : 'The joint fix plan does not pass on its own; apply it, then review the remaining pairs.'}
-          </p>
-          <ApplyAllFixesForm />
-        </div>
+        <p className="text-300">
+          {report.fix.passed
+            ? 'Applying every suggestion together passes the gate. The values are pinned to your draft, so regeneration keeps them.'
+            : 'The joint fix plan does not pass on its own; apply it, then review the remaining pairs.'}
+        </p>
       ) : null}
       {colorModes.map((mode) => {
         const results = report.contrast.filter((r) => r.mode === mode);
@@ -104,53 +119,49 @@ function ContrastReport({ report }: Readonly<{ report: CompileReport }>) {
               {modeLabels[mode]}: {results.length - failing.length} of {results.length} pairs pass
             </h4>
             {failing.length ? (
-              <table className="w-full text-300">
-                <caption className="sr-only">Failing contrast pairs in {mode} mode</caption>
-                <thead>
-                  <tr className="text-200 text-foreground-2">
-                    <th scope="col" className="py-xs pe-m text-start font-semibold">
-                      Pair
-                    </th>
-                    <th scope="col" className="py-xs pe-m text-start font-semibold">
-                      Ratio
-                    </th>
-                    <th scope="col" className="py-xs pe-m text-start font-semibold">
-                      Suggested fix
-                    </th>
-                    <th scope="col" className="py-xs text-start font-semibold">
-                      Action
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {failing.map((r) => {
-                    const s = suggestions.get(`${mode}|${r.fg}|${r.bg}`);
-                    return (
-                      <tr key={`${r.fg}|${r.bg}`} className="border-t-thin border-stroke-2 align-top" data-testid="contrast-failure">
-                        <th scope="row" className="py-xs pe-m text-start font-regular">
-                          <span className="font-monospace">{r.fg}</span> on <span className="font-monospace">{r.bg}</span>
-                        </th>
-                        <td className="py-xs pe-m">
-                          {r.ratio.toFixed(2)}:1 (needs {r.min}:1)
-                        </td>
-                        <td className="py-xs pe-m">
-                          {s ? (
-                            <span className="flex flex-col gap-xxs">
-                              <span className="font-monospace">{s.token}</span>
-                              <span className="flex flex-wrap items-center gap-xs">
-                                <Swatch value={s.current} /> → <Swatch value={s.suggested} /> ({s.suggestedRatio.toFixed(2)}:1)
+              <TableScroll>
+                <table className={tableClass}>
+                  <caption className="sr-only">Failing contrast pairs in {mode} mode</caption>
+                  <thead>
+                    <tr className={headRowClass}>
+                      <th scope="col" className={`w-2/5 ${headCellClass}`}>Pair</th>
+                      <th scope="col" className={headCellClass}>Ratio</th>
+                      <th scope="col" className={headCellClass}>Suggested fix</th>
+                      <th scope="col" className={`w-32 ${headCellClass}`}>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {failing.map((r) => {
+                      const s = suggestions.get(`${mode}|${r.fg}|${r.bg}`);
+                      return (
+                        <tr key={`${r.fg}|${r.bg}`} className={rowClass} data-testid="contrast-failure">
+                          <th scope="row" className={`${cellClass} text-start font-regular`}>
+                            <span className="font-monospace">{r.fg}</span> on <span className="font-monospace">{r.bg}</span>
+                          </th>
+                          <td className={cellClass}>
+                            <Badge tone="danger">
+                              {r.ratio.toFixed(2)}:1 (needs {r.min}:1)
+                            </Badge>
+                          </td>
+                          <td className={cellClass}>
+                            {s ? (
+                              <span className="flex flex-col gap-xxs">
+                                <span className="font-monospace">{s.token}</span>
+                                <span className="flex flex-wrap items-center gap-xs">
+                                  <Swatch value={s.current} /> → <Swatch value={s.suggested} /> ({s.suggestedRatio.toFixed(2)}:1)
+                                </span>
                               </span>
-                            </span>
-                          ) : (
-                            'No suggestion'
-                          )}
-                        </td>
-                        <td className="py-xs">{s ? <ApplyFixForm mode={mode} fg={r.fg} bg={r.bg} /> : null}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                            ) : (
+                              'No suggestion'
+                            )}
+                          </td>
+                          <td className={cellClass}>{s ? <ApplyFixForm mode={mode} fg={r.fg} bg={r.bg} /> : null}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </TableScroll>
             ) : null}
           </div>
         );
@@ -165,65 +176,101 @@ function blockedMessage(report: CompileReport): string | undefined {
   return `Publishing is blocked: the draft has ${report.errors.length} error(s) and ${failures} failing contrast pair(s). Fix them above, then publish.`;
 }
 
+/** The failing sections the Publish card links to. */
+function publishBlockers(report: CompileReport, hasSystem: boolean): { href: string; label: string }[] {
+  const failures = report.contrast.filter((r) => !r.pass).length;
+  return [
+    ...(report.errors.length ? [{ href: `#${STEP_TARGETS.errors}`, label: `See the ${report.errors.length} error(s)` }] : []),
+    ...(failures && hasSystem ? [{ href: `#${STEP_TARGETS.contrast}`, label: `See the ${failures} failing contrast pair(s)` }] : []),
+  ];
+}
+
+/** For a converted export: how much is the export's own, and how much the converter or a pin set. */
+function ValueOriginSummary({ draft }: Readonly<{ draft: DraftOrigins }>) {
+  const origins = valueOrigins(draft);
+  if (!origins) return null;
+  return (
+    <div className="flex flex-col gap-xxs" data-testid="value-origins">
+    <dl className="flex flex-wrap gap-x-l gap-y-xs text-300">
+      {(
+        [
+          ['From your export', origins.fromExport],
+          ['Set by the converter', origins.converter],
+          ['Your pins', origins.pins],
+        ] as const
+      ).map(([label, value]) => (
+        <div key={label} className="flex gap-xs">
+          <dt className="text-foreground-2">{label}</dt>
+          <dd className="font-semibold">{value}</dd>
+        </div>
+      ))}
+    </dl>
+      <p className="text-200 text-foreground-2">Counted over light and dark.</p>
+    </div>
+  );
+}
+
 async function TenantsSection({ hostTenantId }: Readonly<{ hostTenantId: string }>) {
   const tenants = await tenantRegistry.all();
+  const refusal = (t: Tenant) => {
+    if (seedTenants.some((s) => s.id === t.id)) return `${t.name} is part of the platform and cannot be deleted.`;
+    if (t.id === hostTenantId) return `${t.name} serves this admin page: delete it from another admin host.`;
+    return undefined;
+  };
   return (
     <Card headingLevel={2} title="Tenants" subtitle="Hosts and the design system each one renders. Tenants are data: add one here, then open its Studio on its host.">
       <div className="flex flex-col gap-l">
-        <table className="w-full text-300" data-testid="tenant-list">
-          <caption className="sr-only">Registered tenants</caption>
-          <thead>
-            <tr className="text-200 text-foreground-2">
-              {['Name', 'Host', 'Id', 'Design system'].map((h) => (
-                <th key={h} scope="col" className="py-xs pe-m text-start font-semibold">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {tenants.map((t) => (
-              <tr key={t.id} className="border-t-thin border-stroke-2">
-                <th scope="row" className="py-xs pe-m text-start font-regular">
-                  {t.name}
-                </th>
-                <td className="py-xs pe-m font-monospace">{t.host}</td>
-                <td className="py-xs pe-m font-monospace">{t.id}</td>
-                <td className="py-xs pe-m font-monospace">{t.systems.join(', ')}</td>
+        <TableScroll>
+          <table id="tenants-table" tabIndex={-1} className={`${tableClass} focus:outline-hidden`} data-testid="tenant-list">
+            <caption className="sr-only">Registered tenants</caption>
+            <thead>
+              <tr className={headRowClass}>
+                {['Name', 'Host', 'Id', 'Design system', 'Actions'].map((h) => (
+                  <th key={h} scope="col" className={headCellClass}>
+                    {h}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {tenants.map((t) => (
+                <tr key={t.id} className={rowClass}>
+                  <th scope="row" className={`${cellClass} text-start font-semibold`}>
+                    {t.name}
+                  </th>
+                  <td className={`${cellClass} font-monospace`}>{t.host}</td>
+                  <td className={`${cellClass} font-monospace`}>{t.id}</td>
+                  <td className={`${cellClass} font-monospace`}>{t.systems.join(', ')}</td>
+                  <td className={cellClass}>
+                    <TenantRowActions id={t.id} name={t.name} host={t.host} refusal={refusal(t)} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
         <p className="text-300">
           <a href="/tenant-ds/themes" className="text-brand-foreground underline" data-testid="themes-link">
             View every tenant&apos;s theme, light and dark
           </a>
         </p>
         <TenantForm />
-        <section aria-labelledby="manage-tenants-heading" className="flex flex-col gap-s border-t-thin border-stroke-2 pt-l">
-          <h3 id="manage-tenants-heading">Edit or delete a tenant</h3>
-          {tenants.map((t) => {
-            const seeded = seedTenants.some((s) => s.id === t.id);
-            const serving = t.id === hostTenantId;
-            return (
-              <details key={t.id} className="rounded-control border-thin border-stroke-2 px-m py-s" data-testid={`tenant-manage-${t.id}`}>
+        <WithoutScript>
+          <section aria-labelledby="manage-tenants-heading" className="flex flex-col gap-s border-t-thin border-stroke-2 pt-l">
+            <h3 id="manage-tenants-heading">Edit or delete a tenant</h3>
+            {tenants.map((t) => (
+              <details key={t.id} className="rounded-surface border-thin border-stroke-2 px-m py-s" data-testid={`tenant-manage-${t.id}`}>
                 <summary className="cursor-pointer text-300 font-semibold">
                   {t.name} <span className="font-monospace font-regular">({t.id})</span>
                 </summary>
                 <div className="flex flex-col gap-l pt-m">
                   <UpdateTenantForm id={t.id} name={t.name} host={t.host} />
-                  {seeded || serving ? (
-                    <p className="text-300 text-foreground-2" data-testid={`tenant-delete-refused-${t.id}`}>
-                      {seeded ? `${t.name} is part of the platform and cannot be deleted.` : `${t.name} serves this admin page: delete it from another admin host.`}
-                    </p>
-                  ) : (
-                    <DeleteTenantForm id={t.id} name={t.name} />
-                  )}
+                  {refusal(t) ? <p className="text-300 text-foreground-2">{refusal(t)}</p> : <DeleteTenantForm id={t.id} name={t.name} />}
                 </div>
               </details>
-            );
-          })}
-        </section>
+            ))}
+          </section>
+        </WithoutScript>
       </div>
     </Card>
   );
@@ -274,12 +321,14 @@ async function DraftSections({ tenant, systemId }: Readonly<{ tenant: Tenant; sy
         subtitle={`${flowLabels[draft.flow]}${filledFrom}. Saved ${new Date(draft.updatedAt).toUTCString()}.`}
         data-testid="draft"
       >
-        <div className="flex flex-col gap-m">
+        <div className="flex flex-col gap-l">
+          <CompileStepper label="Draft checks" steps={draftSteps(report, draft)} />
+          <ValueOriginSummary draft={draft} />
           <p className="text-300" data-testid="gate-status">
             {report.passed ? 'The draft passes the publish gate.' : 'The draft does not pass the publish gate yet.'}
           </p>
-          <IssueList title="Errors" issues={report.errors} tone="danger" />
-          <IssueList title="Warnings" issues={report.warnings} tone="warning" />
+          <IssueList id={STEP_TARGETS.errors} title="Errors" issues={report.errors} tone="danger" />
+          <IssueList id={STEP_TARGETS.warnings} title="Warnings" issues={report.warnings} tone="warning" />
           {report.unmapped.length ? (
             <p className="text-300 text-foreground-2">{report.unmapped.length} source token(s) are not mapped to a canonical slot.</p>
           ) : null}
@@ -295,7 +344,13 @@ async function DraftSections({ tenant, systemId }: Readonly<{ tenant: Tenant; sy
       {draft.font ? <style>{draftFontFaceCss(systemId, draft.font)}</style> : null}
       {system ? (
         <>
-          <Card headingLevel={2} title="Contrast" subtitle="WCAG AA for every pair the components render, per mode." data-testid="contrast-report">
+          <Card
+            headingLevel={2}
+            title="Contrast"
+            subtitle="WCAG AA for every pair the components render, per mode."
+            actions={report.fix ? <ApplyAllFixesForm /> : undefined}
+            data-testid="contrast-report"
+          >
             <ContrastReport report={report} />
           </Card>
           <Card headingLevel={2} title="Preview" subtitle="React and Lit components rendered with the draft's tokens, scoped to this preview.">
@@ -318,12 +373,12 @@ async function DraftSections({ tenant, systemId }: Readonly<{ tenant: Tenant; sy
         </div>
       </Card>
 
-      <Card headingLevel={2} title="Publish" subtitle={
+      <Card id={STEP_TARGETS.publish} headingLevel={2} title="Publish" subtitle={
           systemId === tenant.id
             ? `Publishing makes the draft the design system of ${tenant.host}.`
             : `Publishing makes ${systemId} available on ${tenant.host}: visitors choose it in Settings, and it can be embedded with data-system.`
         }>
-        <PublishForm bumps={bumps} blocked={blockedMessage(report)} />
+        <PublishForm bumps={bumps} blocked={blockedMessage(report)} blockers={publishBlockers(report, Boolean(system))} />
       </Card>
     </>
   );
@@ -341,30 +396,34 @@ async function VersionsSection({ tenant, systemId }: Readonly<{ tenant: Tenant; 
     <Card headingLevel={2} title="Versions" subtitle="Published versions are immutable. Making an older one current is a rollback.">
       {versions.length ? (
         // Focus returns here after a rollback (the row that was clicked changes).
-        <table id="versions-table" tabIndex={-1} className="w-full text-300 focus:outline-hidden" data-testid="versions">
-          <caption className="sr-only">Published versions of {systemId}</caption>
-          <thead>
-            <tr className="text-200 text-foreground-2">
-              {['Version', 'Published', 'Canonical', 'Status'].map((h) => (
-                <th key={h} scope="col" className="py-xs pe-m text-start font-semibold">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {versions.map((v) => (
-              <tr key={v.version} className="border-t-thin border-stroke-2" data-testid={`version-${v.version}`}>
-                <th scope="row" className="py-xs pe-m text-start font-monospace font-regular">
-                  {v.version}
-                </th>
-                <td className="py-xs pe-m">{publishedLabel(v.record)}</td>
-                <td className="py-xs pe-m">{v.record?.canonicalVersion ?? ''}</td>
-                <td className="py-xs">{v.current ? <span className="font-semibold text-success-foreground">Current</span> : <RollbackForm version={v.version} />}</td>
+        <TableScroll>
+          <table id="versions-table" tabIndex={-1} className={`${tableClass} focus:outline-hidden`} data-testid="versions">
+            <caption className="sr-only">Published versions of {systemId}</caption>
+            <thead>
+              <tr className={headRowClass}>
+                <th scope="col" className={`w-32 ${headCellClass}`}>Version</th>
+                <th scope="col" className={headCellClass}>Published</th>
+                <th scope="col" className={`w-32 ${headCellClass}`}>Status</th>
+                <th scope="col" className={`w-48 ${headCellClass}`}>Action</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {versions.map((v) => (
+                <tr key={v.version} className={rowClass} data-testid={`version-${v.version}`}>
+                  <th scope="row" className={`${cellClass} text-start font-monospace font-regular`}>
+                    {v.version}
+                  </th>
+                  <td className={cellClass}>
+                    {publishedLabel(v.record)}
+                    {v.record ? <span className="block text-200 text-foreground-3">Canonical {v.record.canonicalVersion}</span> : null}
+                  </td>
+                  <td className={cellClass}>{v.current ? <Badge tone="success">Current</Badge> : <Badge tone="neutral">Not current</Badge>}</td>
+                  <td className={cellClass}>{v.current ? null : <RollbackForm version={v.version} />}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
       ) : (
         <p className="text-300 text-foreground-2">Nothing published from the Studio yet.</p>
       )}
@@ -414,8 +473,7 @@ async function EmbedSection({ tenant, systemId }: Readonly<{ tenant: Tenant; sys
           </p>
         )}
 
-        <section aria-labelledby="embed-snippet-heading" className="flex flex-col gap-s">
-          <h3 id="embed-snippet-heading">Snippet</h3>
+        <Panel id="embed-snippet-heading" title="Snippet">
           <CodeBlock code={snippet} label="the snippet" testid="embed-snippet" />
           <p className="text-300 text-foreground-2">
             The launcher hint, the greeting and the chat window&apos;s copy and features are its data-* attributes:{' '}
@@ -450,10 +508,9 @@ async function EmbedSection({ tenant, systemId }: Readonly<{ tenant: Tenant; sys
               </ul>
             </div>
           ) : null}
-        </section>
+        </Panel>
 
-        <section aria-labelledby="embed-origins-heading" className="flex flex-col gap-s">
-          <h3 id="embed-origins-heading">Allowed origins</h3>
+        <Panel id="embed-origins-heading" title="Allowed origins">
           <p className="text-300 text-foreground-2">Only these sites can show the chat panel (its frame-ancestors) and get tokens for it.</p>
           {settings.allowedOrigins.length ? (
             <ul className="flex flex-col gap-xs" data-testid="embed-origins">
@@ -468,10 +525,9 @@ async function EmbedSection({ tenant, systemId }: Readonly<{ tenant: Tenant; sys
             <p className="text-300 text-foreground-2">No origins yet: the chat cannot be embedded anywhere.</p>
           )}
           <AddOriginForm />
-        </section>
+        </Panel>
 
-        <section aria-labelledby="embed-keys-heading" className="flex flex-col gap-s">
-          <h3 id="embed-keys-heading">Backend secrets</h3>
+        <Panel id="embed-keys-heading" title="Backend secrets">
           <p className="text-300 text-foreground-2">
             Your backend exchanges a secret for a short-lived token for each signed-in user. Rotate by issuing a new secret, deploying it, then
             revoking the old key.
@@ -491,15 +547,14 @@ async function EmbedSection({ tenant, systemId }: Readonly<{ tenant: Tenant; sys
             <p className="text-300 text-foreground-2">No active secrets.</p>
           )}
           <IssueKeyForm />
-        </section>
+        </Panel>
 
-        <section aria-labelledby="embed-backend-heading" className="flex flex-col gap-s">
-          <h3 id="embed-backend-heading">Your backend and page</h3>
+        <Panel id="embed-backend-heading" title="Your backend and page">
           <p className="text-300 text-foreground-2">From your server (never the browser), for the signed-in user, bound to the page&apos;s origin:</p>
           <CodeBlock code={tokenExample} label="the token request" testid="embed-backend-example" />
           <p className="text-300 text-foreground-2">On your page, return that token from getToken (tokens are single use: fetch a new one on every call):</p>
           <CodeBlock code={pageExample} label="the page code" />
-        </section>
+        </Panel>
       </div>
     </Card>
   );
@@ -551,12 +606,10 @@ async function SystemsSection({ tenant, systemId }: Readonly<{ tenant: Tenant; s
             ))}
           </nav>
         ) : null}
-        <section aria-labelledby="new-system-heading" className="flex flex-col gap-m">
-          <h3 id="new-system-heading">New design system</h3>
+        <Panel id="new-system-heading" title="New design system">
           <NewSystemForm tenantId={tenant.id} />
-        </section>
-        <section aria-labelledby="manage-system-heading" className="flex flex-col gap-m border-t-thin border-stroke-2 pt-l" data-testid="manage-system">
-          <h3 id="manage-system-heading">Rename or delete {systemId}</h3>
+        </Panel>
+        <Panel id="manage-system-heading" title={<>Rename or delete {systemId}</>} data-testid="manage-system">
           {systemId === tenant.id ? (
             <p className="text-300 text-foreground-2" data-testid="manage-system-default">
               This is {tenant.name}&apos;s own design system. It is named after the tenant and removed with it: edit or delete the tenant on the admin host.
@@ -567,7 +620,7 @@ async function SystemsSection({ tenant, systemId }: Readonly<{ tenant: Tenant; s
               <DeleteSystemForm systemId={systemId} />
             </SystemProvider>
           )}
-        </section>
+        </Panel>
       </div>
     </Card>
   );
@@ -618,28 +671,15 @@ function DesignTab({ tenant, systemId, colors, admin }: Readonly<{ tenant: Tenan
 
       <SystemProvider systemId={systemId}>
         <Card headingLevel={2} title="Start a draft" subtitle="Each start replaces the current draft's source; an uploaded font is kept.">
-          <div className="flex flex-col gap-xl">
-            <section aria-labelledby="start-template" className="flex flex-col gap-m">
-              <h3 id="start-template">From a template</h3>
-              <TemplateForm presets={presetOptions} colors={colors} />
-            </section>
-            <section aria-labelledby="start-seed" className="flex flex-col gap-m border-t-thin border-stroke-2 pt-l">
-              <h3 id="start-seed">From brand basics</h3>
-              <SeedWizard colors={colors} />
-            </section>
-            <section aria-labelledby="start-dtcg" className="flex flex-col gap-m border-t-thin border-stroke-2 pt-l">
-              <h3 id="start-dtcg">Import DTCG tokens (Figma, Tokens Studio)</h3>
-              <DtcgImportForm presets={presetOptions} />
-            </section>
-            <section aria-labelledby="start-zip" className="flex flex-col gap-m border-t-thin border-stroke-2 pt-l">
-              <h3 id="start-zip">Import a design tool export (Material 3, Fluent 2 .zip)</h3>
-              <ExportZipForm presets={presetOptions} />
-            </section>
-            <section aria-labelledby="start-shadcn" className="flex flex-col gap-m border-t-thin border-stroke-2 pt-l">
-              <h3 id="start-shadcn">Import a shadcn theme</h3>
-              <ShadcnImportForm presets={presetOptions} />
-            </section>
-          </div>
+          <SourcePicker
+            sources={[
+              { id: 'template', label: 'Template', heading: 'From a template', form: <TemplateForm presets={presetOptions} colors={colors} /> },
+              { id: 'seed', label: 'Brand basics', heading: 'From brand basics', form: <SeedWizard colors={colors} /> },
+              { id: 'dtcg', label: 'DTCG tokens', heading: 'Import DTCG tokens (Figma, Tokens Studio)', form: <DtcgImportForm presets={presetOptions} /> },
+              { id: 'zip', label: 'Design tool zip', heading: 'Import a design tool export (Material 3, Fluent 2 .zip)', form: <ExportZipForm presets={presetOptions} /> },
+              { id: 'shadcn', label: 'shadcn theme', heading: 'Import a shadcn theme', form: <ShadcnImportForm presets={presetOptions} /> },
+            ]}
+          />
         </Card>
 
         <DraftSections tenant={tenant} systemId={systemId} />

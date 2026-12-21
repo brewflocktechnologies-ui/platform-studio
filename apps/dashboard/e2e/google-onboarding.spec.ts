@@ -5,7 +5,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { brandFill } from './studio-helpers';
+import { brandFill, startForm } from './studio-helpers';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { E2E_EMBED_HOST_PORT, E2E_PLATFORM_ORIGIN } from '../playwright.config';
@@ -29,7 +29,7 @@ test.describe('Google tenant: the golden flow', () => {
     await page.goto(`${host(TENANT)}/tenant-ds`);
     await expect(page.getByTestId('no-draft')).toBeVisible();
 
-    const form = page.getByRole('form', { name: 'Import DTCG tokens' });
+    const form = (await startForm(page, 'Import DTCG tokens'));
     await form.getByLabel('Light tokens (.json)').setInputFiles(join(INPUTS, 'light.tokens.json'));
     await form.getByLabel('Dark tokens (.json)').setInputFiles(join(INPUTS, 'dark.tokens.json'));
     await submit(page, 'Import DTCG tokens', 'Import tokens', /^DTCG tokens imported/);

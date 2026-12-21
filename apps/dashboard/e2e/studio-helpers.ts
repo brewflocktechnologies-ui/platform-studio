@@ -29,8 +29,23 @@ export async function onboard(page: Page, id: string, name: string) {
   await expect(page.getByTestId('tenant-list')).toContainText(`${id}.localhost`);
 }
 
+/** The start form each source of the picker shows. */
+const sourceOf: Record<string, string> = {
+  'Start from a template': 'Template',
+  'Brand basics': 'Brand basics',
+  'Import DTCG tokens': 'DTCG tokens',
+  'Import a design tool export': 'Design tool zip',
+  'Import a shadcn theme': 'shadcn theme',
+};
+
+/** A start form, shown first through the source picker (which appears once the page hydrates). */
+export async function startForm(page: Page, formName: string): Promise<Locator> {
+  await page.getByTestId('source-picker').getByText(sourceOf[formName], { exact: true }).click();
+  return page.getByRole('form', { name: formName });
+}
+
 export async function submit(page: Page, formName: string, button: string, status: string | RegExp) {
-  const form = page.getByRole('form', { name: formName });
+  const form = formName in sourceOf ? await startForm(page, formName) : page.getByRole('form', { name: formName });
   await form.getByRole('button', { name: button }).click();
   await expect(form.getByRole('status')).toHaveText(status);
 }

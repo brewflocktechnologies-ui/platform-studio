@@ -172,7 +172,7 @@ export async function inspectExportZipAction(form: FormData): Promise<ExportInsp
   const tenant = await studioTenant();
   if (!inspectLimit(tenant.id)) return { error: 'Too many requests. Wait a moment, then choose the file again.', schemes: [], warnings: [] };
   const checked = exportZipUpload(form);
-  if ('error' in checked) return { error: checked.error, schemes: [], warnings: [] };
+  if ('error' in checked) return { error: checked.error, stage: 'file', schemes: [], warnings: [] };
   return inspectExportZip(new Uint8Array(await checked.upload.arrayBuffer()), exportChoice(form));
 }
 

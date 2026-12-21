@@ -115,6 +115,40 @@ export function CheckboxField({ label, hint, error, ...props }: Omit<ComponentPr
   );
 }
 
+/** The one table style of the Studio page: shaded header, hairline rows. Wide tables scroll inside their card. */
+export const tableClass = 'w-full text-300';
+export const headRowClass = 'bg-background-2 text-200 text-foreground-1';
+export const headCellClass = 'px-m py-xs text-start font-semibold';
+export const rowClass = 'border-t-thin border-stroke-2 align-top';
+export const cellClass = 'px-m py-s';
+
+export function TableScroll({ children }: Readonly<{ children: ReactNode }>) {
+  return <div className="overflow-x-auto rounded-surface border-thin border-stroke-2">{children}</div>;
+}
+
+const badgeTones = {
+  success: 'bg-success-background text-success-foreground border-success-border',
+  neutral: 'bg-background-2 text-foreground-1 border-stroke-2',
+  danger: 'bg-danger-background text-danger-foreground border-danger-border',
+  warning: 'bg-warning-background text-warning-foreground border-warning-border',
+};
+
+export function Badge({ tone, children }: Readonly<{ tone: keyof typeof badgeTones; children: ReactNode }>) {
+  return <span className={cn('inline-block whitespace-nowrap rounded-control border-thin px-s text-200 font-semibold', badgeTones[tone])}>{children}</span>;
+}
+
+/** A titled group within a card. */
+export function Panel({ id, title, children, ...props }: Readonly<Omit<ComponentProps<'section'>, 'title'> & { id: string; title: ReactNode }>) {
+  return (
+    <section {...props} aria-labelledby={id} className="flex flex-col gap-m rounded-surface border-thin border-stroke-2 p-l">
+      <h3 id={id} className="text-300 font-semibold">
+        {title}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
 /** A small colour sample beside a value; decorative (the value is always shown as text). */
 export function Swatch({ value }: Readonly<{ value: string }>) {
   return (

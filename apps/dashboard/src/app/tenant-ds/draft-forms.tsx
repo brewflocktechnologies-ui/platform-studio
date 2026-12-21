@@ -26,6 +26,7 @@ import { useFormAction } from './use-form-action';
 /** Focus targets (ids in page.tsx) for forms whose own controls disappear on success. */
 const CONTRAST_RESULTS = 'contrast-results';
 const VERSIONS_TABLE = 'versions-table';
+const TENANTS_TABLE = 'tenants-table';
 
 const fontOptions = Object.entries(fontStacks).map(([value, { label }]) => ({ value, label }));
 
@@ -70,7 +71,7 @@ export function UpdateTenantForm({ id, name, host }: Readonly<{ id: string; name
 
 /** Deletes a tenant and everything it owns; the id must be typed back. */
 export function DeleteTenantForm({ id, name }: Readonly<{ id: string; name: string }>) {
-  const { state, pending, action, onSubmit, formRef, errors } = useFormAction(deleteTenantAction);
+  const { state, pending, action, onSubmit, formRef, errors } = useFormAction(deleteTenantAction, { focusOnSuccess: TENANTS_TABLE });
   return (
     <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-m" aria-label={`Delete ${name}`} data-testid={`tenant-delete-${id}`}>
       <input type="hidden" name="id" value={id} />
@@ -269,7 +270,7 @@ export interface BumpOption {
   version: string;
 }
 
-export function PublishForm({ bumps, blocked }: Readonly<{ bumps: BumpOption[]; blocked?: string }>) {
+export function PublishForm({ bumps, blocked, blockers = [] }: Readonly<{ bumps: BumpOption[]; blocked?: string; blockers?: { href: string; label: string }[] }>) {
   const { state, pending, action, onSubmit, formRef } = useFormAction(publishAction);
   return (
     <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-m" aria-label="Publish">
@@ -284,9 +285,20 @@ export function PublishForm({ bumps, blocked }: Readonly<{ bumps: BumpOption[]; 
         ))}
       </fieldset>
       {blocked ? (
-        <p id="publish-blocked" className="rounded-control border-thin border-danger-border bg-danger-background px-m py-s text-300 text-danger-foreground">
-          {blocked}
-        </p>
+        <div className="flex flex-col gap-xs rounded-control border-thin border-danger-border bg-danger-background px-m py-s text-300 text-danger-foreground">
+          <p id="publish-blocked">{blocked}</p>
+          {blockers.length ? (
+            <ul className="flex flex-wrap gap-m" data-testid="publish-blockers">
+              {blockers.map((b) => (
+                <li key={b.href}>
+                  <a href={b.href} className="font-semibold underline">
+                    {b.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       ) : null}
       <div>
         <Button
