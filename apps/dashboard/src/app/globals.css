@@ -21,7 +21,7 @@
   background-color: var(--ds-color-surface-canvas);
   overflow: hidden;
   /* The frame draws the border, radius and shadow, not the chat window shell inside it. */
-  & > ds-chat-panel::part(panel) {
+  > ds-chat-panel::part(panel) {
     border-style: none;
     box-shadow: none;
   }
@@ -35,7 +35,7 @@
   box-shadow: none;
   background-color: var(--ds-color-surface-canvas);
   overflow: hidden;
-  & > ds-chat-panel::part(panel) {
+  > ds-chat-panel::part(panel) {
     border-style: none;
     box-shadow: none;
   }
