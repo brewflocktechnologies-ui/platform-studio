@@ -92,7 +92,7 @@ describe('tenant registry', () => {
       expect(tenantProblems({ ...initech, host }).host, host).toBeDefined();
     }
     expect(tenantProblems({ ...initech, name: '' }).name).toBeDefined();
-    expect(tenantProblems({ ...initech, name: 'A‮b' }).name).toBeDefined();
+    expect(tenantProblems({ ...initech, name: 'A\u202Eb' }).name).toBeDefined();
     expect(tenantProblems({ ...initech, systemId: '../x' }).systemId).toBeDefined();
   });
 });
