@@ -8,7 +8,7 @@ import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEmbedSettingsService } from '../src/server/studio/embed-settings';
 import { importInput, seedInput } from '../src/server/studio/inputs';
-import { fixture, initech, tempStudio } from './helpers';
+import { fixture, initech, tempStudio, woff2Bytes } from './helpers';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -156,6 +156,40 @@ describe('what the page shows of a tenant that is further on', () => {
     expect(markup).toContain(`data-testid="embed-revoke-${id}"`);
     expect(markup).toContain('data-testid="embed-variants"');
     expect(markup).toContain('data-testid="embed-variant-initech--night"');
+  });
+
+  it('says which system the embed id belongs to when a variant is being edited', async () => {
+    const tenant = (await ctx.tenants.find(initech.host))!;
+    const seed = seedInput({ primary: '#1D4ED8', corner: 'rounded', density: 'compact' });
+    await ctx.studio.startDraft(tenant, tenant.id, seed);
+    await ctx.studio.publish(tenant, tenant.id, 'minor');
+    await ctx.studio.createSystem(tenant, 'night', 'Night');
+    await ctx.studio.startDraft(tenant, 'initech--night', seed);
+    await ctx.studio.publish((await ctx.tenants.find(initech.host))!, 'initech--night', 'minor');
+    const markup = await page({ system: 'initech--night', step: 'embed' });
+    expect(markup).toContain('is the design system you are editing');
+  });
+
+  it('shows the font of a draft that has one', async () => {
+    const tenant = (await ctx.tenants.find(initech.host))!;
+    await ctx.studio.startDraft(tenant, tenant.id, seedInput({ primary: '#1D4ED8', corner: 'rounded', density: 'compact' }));
+    await ctx.studio.setFont(tenant, tenant.id, { name: 'Inter Test', fallback: 'humanist', bytes: woff2Bytes() });
+    const markup = await page({ step: 'font' });
+    expect(markup).toContain('data-testid="draft-font"');
+    expect(markup).toContain('Inter Test');
+  });
+
+  it('lists earlier versions with a way back, and sends the old chat tab to its own page', async () => {
+    const tenant = (await ctx.tenants.find(initech.host))!;
+    await ctx.studio.startDraft(tenant, tenant.id, seedInput({ primary: '#1D4ED8', corner: 'rounded', density: 'compact' }));
+    await ctx.studio.publish(tenant, tenant.id, 'minor');
+    await ctx.studio.startDraft(tenant, tenant.id, seedInput({ primary: '#0F766E', corner: 'rounded', density: 'compact' }));
+    await ctx.studio.publish(tenant, tenant.id, 'minor');
+    const markup = await page({ step: 'publish' });
+    expect([...markup.matchAll(/data-testid="version-\d/g)].length).toBe(2);
+    expect(markup).toContain('Not current');
+    expect(markup).toContain('data-testid="make-current-1.0.0"');
+    await expect(page({ tab: 'chat' })).rejects.toThrow('NEXT_REDIRECT:/chat-widget-customisation');
   });
 
   it('offers the mapping of a draft whose tokens are not canonical, and says how many are unmapped', async () => {

@@ -126,3 +126,36 @@ describe('saving and resetting', () => {
     if (heading) await waitFor(() => expect(heading.value).toBe(defaults().greetHeading ?? ''));
   });
 });
+
+describe('the welcome card’s colours', () => {
+  it('shows the contrast of custom colours, and the presets switch between them and the design system’s', async () => {
+    editor({ saved: { ...defaults(), welcomeColors: 'custom', welcomeTop: '#0f766e', welcomeBottom: '#115e59' } });
+    expect(screen.getByTestId('chat-widget-contrast').textContent).toMatch(/:1/);
+    const presets = [...document.querySelectorAll<HTMLElement>('[data-testid^="chat-widget-preset-"]')].filter((b) => b.dataset.testid !== 'chat-widget-preset-system');
+    expect(presets.length).toBeGreaterThan(0);
+    for (const preset of presets) fireEvent.click(preset);
+    expect(screen.getByTestId('chat-widget-presets').querySelectorAll('[aria-pressed="true"]').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByTestId('chat-widget-preset-system'));
+    expect(screen.queryByTestId('chat-widget-contrast')).toBeNull();
+  });
+  it('asks for a top colour while custom colours have none', () => {
+    editor({ saved: { ...defaults(), welcomeColors: 'custom', welcomeTop: '' } });
+    expect(screen.getByTestId('chat-widget-contrast').textContent).toContain('Choose a top colour');
+  });
+});
+
+describe('an invalid field', () => {
+  it('keeps the preview on the last valid settings and says so, then recovers', async () => {
+    editor();
+    const field = document.querySelector<HTMLInputElement>('input[name="welcomeLogo"]');
+    expect(field).toBeTruthy();
+    fireEvent.change(field!, { target: { value: 'javascript:alert(1)' } });
+    await waitFor(() => expect(screen.getByTestId('chat-preview-stale')).toBeTruthy());
+    fireEvent.change(field!, { target: { value: 'https://img.example/logo.png' } });
+    await waitFor(() => expect(screen.queryByTestId('chat-preview-stale')).toBeNull());
+  });
+  it('starts from the last valid settings when the saved ones are not valid', () => {
+    editor({ saved: { ...defaults(), welcomeLogo: 'javascript:alert(1)' } });
+    expect(screen.getByTestId('chat-preview-stale')).toBeTruthy();
+  });
+});

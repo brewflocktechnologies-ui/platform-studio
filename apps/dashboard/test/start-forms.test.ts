@@ -139,6 +139,38 @@ describe('ExportZipForm', () => {
   });
 });
 
+describe('DtcgImportForm', () => {
+  it('asks for a resolver and its files instead of one file per mode when that is chosen', () => {
+    render(h(DtcgImportForm, { presets }));
+    expect(screen.getByLabelText('Light tokens (.json)')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('A Resolver document and the files it references'));
+    expect(screen.getByLabelText('Resolver document (.json)')).toBeTruthy();
+    expect(screen.queryByLabelText('Light tokens (.json)')).toBeNull();
+  });
+});
+
+describe('the zip form’s checks', () => {
+  it('lists the size of a zip it could open, and a rejected one with its reason', async () => {
+    const choose = async () => {
+      const input = screen.getByTestId('zip-file') as HTMLInputElement;
+      const Real = FormData;
+      vi.stubGlobal('FormData', class extends Real { constructor(form?: HTMLFormElement) { super(form); this.set('zip', new File([new Uint8Array([80, 75, 3, 4])], 'export.zip')); } });
+      await act(async () => {
+        fireEvent.change(input);
+      });
+    };
+    stubs.inspectExportZipAction.mockResolvedValue({ vendor: { id: 'fluent', label: 'Fluent 2' }, file: { bytes: 2048, files: 3, maxBytes: 2 * 1024 * 1024, maxFiles: 500 }, schemes: [], warnings: [] });
+    render(h(ExportZipForm, { presets }));
+    await choose();
+    await waitFor(() => expect(screen.getByTestId('zip-steps').textContent).toContain('Read export'));
+    cleanup();
+    stubs.inspectExportZipAction.mockResolvedValue({ error: 'Too large.', stage: 'upload', schemes: [], warnings: [] });
+    render(h(ExportZipForm, { presets }));
+    await choose();
+    await waitFor(() => expect(screen.getByRole('form', { name: 'Import a design tool export' }).textContent).toContain('Too large.'));
+  });
+});
+
 describe('the plain start forms', () => {
   it('offer a preset to fill gaps from and their own inputs', () => {
     render(h(TemplateForm, { presets, colors }));
