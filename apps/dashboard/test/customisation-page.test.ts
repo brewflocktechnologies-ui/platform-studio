@@ -98,6 +98,22 @@ describe('Chat Widget Customisation', () => {
     expect(await page()).toContain('Initech Help');
   });
 
+  it('offers a picker once the tenant has a second published system, and a variant follows the default until saved', async () => {
+    const tenant = (await ctx.tenants.find(initech.host))!;
+    const seed = seedInput({ primary: '#1D4ED8', corner: 'rounded', density: 'compact' });
+    await ctx.studio.startDraft(tenant, tenant.id, seed);
+    await ctx.studio.publish(tenant, tenant.id, 'minor');
+    await ctx.studio.createSystem(tenant, 'night', 'Night');
+    await ctx.studio.startDraft(tenant, 'initech--night', seed);
+    await ctx.studio.publish((await ctx.tenants.find(initech.host))!, 'initech--night', 'minor');
+    const own = await page();
+    expect(own).toContain('data-testid="system-selector"');
+    expect(own).toContain('data-testid="system-option-initech--night"');
+    const variant = await page({ system: 'initech--night' });
+    expect(variant).toContain('name="system" value="initech--night"');
+    expect(variant).toContain('data-testid="chat-widget-follows"');
+  });
+
   it('is a 404 on a host that is not a tenant, and for a system the tenant does not own', async () => {
     await expect(page({ system: 'acme--dark' })).rejects.toThrow('NEXT_NOT_FOUND');
     state.host = 'unknown.localhost:3100';

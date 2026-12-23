@@ -9,6 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEmbedSettingsService } from '../src/server/studio/embed-settings';
 import { importInput, seedInput } from '../src/server/studio/inputs';
 import { fixture, initech, tempStudio } from './helpers';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const state = vi.hoisted(() => ({ studio: undefined as unknown, embedSettings: undefined as unknown, tenants: undefined as unknown, repository: undefined as unknown, store: undefined as unknown, host: 'initech.localhost:3100' }));
 vi.mock('server-only', () => ({}));
@@ -131,6 +133,49 @@ describe('a tenant host', () => {
   it('is a 404 for a system the tenant does not own, and for a tenant named from a tenant host', async () => {
     await expect(page({ system: 'acme--dark' })).rejects.toThrow('NEXT_NOT_FOUND');
     await expect(page({ tenant: 'acme' })).rejects.toThrow('NEXT_NOT_FOUND');
+  });
+});
+
+describe('what the page shows of a tenant that is further on', () => {
+  it('lists the allowed origins, the secrets and the other systems on the Embed card', async () => {
+    const tenant = (await ctx.tenants.find(initech.host))!;
+    await ctx.studio.startDraft(tenant, tenant.id, seedInput({ primary: '#1D4ED8', corner: 'rounded', density: 'compact' }));
+    await ctx.studio.publish(tenant, tenant.id, 'minor');
+    await ctx.studio.createSystem(tenant, 'night', 'Night');
+    await ctx.studio.startDraft(tenant, 'initech--night', seedInput({ primary: '#0F766E', corner: 'rounded', density: 'compact' }));
+    await ctx.studio.publish((await ctx.tenants.find(initech.host))!, 'initech--night', 'minor');
+    const embed = state.embedSettings as ReturnType<typeof createEmbedSettingsService>;
+    const empty = await page({ step: 'embed' });
+    expect(empty).toContain('No origins yet');
+    expect(empty).toContain('No active secrets.');
+    await embed.addOrigin(tenant, 'https://shop.example.com');
+    const { id } = await embed.issueKey(tenant);
+    const markup = await page({ step: 'embed' });
+    expect(markup).toContain('data-testid="embed-origins"');
+    expect(markup).toContain('https://shop.example.com');
+    expect(markup).toContain(`data-testid="embed-revoke-${id}"`);
+    expect(markup).toContain('data-testid="embed-variants"');
+    expect(markup).toContain('data-testid="embed-variant-initech--night"');
+  });
+
+  it('offers the mapping of a draft whose tokens are not canonical, and says how many are unmapped', async () => {
+    const tenant = (await ctx.tenants.find(initech.host))!;
+    const light = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'figma-light.tokens.json'), 'utf8'));
+    await ctx.studio.startDraft(tenant, tenant.id, importInput('dtcg', { format: 'dtcg', modes: { light } }, 'default'));
+    const markup = await page({ step: 'mapping' });
+    expect(markup).toContain('Choose a canonical slot');
+    expect(markup).toContain('not mapped to a canonical slot');
+  });
+
+  it('keeps the Studio up when the draft no longer compiles', async () => {
+    const tenant = (await ctx.tenants.find(initech.host))!;
+    await ctx.studio.startDraft(tenant, tenant.id, seedInput({ primary: '#1D4ED8', corner: 'rounded', density: 'compact' }));
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const compile = vi.spyOn(ctx.studio, 'compileDraft').mockRejectedValue(new Error('store unreadable'));
+    const markup = await page({ step: 'draft' });
+    compile.mockRestore();
+    log.mockRestore();
+    expect(markup).toContain('data-testid="draft-broken"');
   });
 });
 
