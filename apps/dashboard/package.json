@@ -18,6 +18,7 @@
     "recompile": "tsx --env-file-if-exists=.env.development scripts/recompile.ts"
   },
   "dependencies": {
+    "@brewflocktechnologies-ui/design-tokens": "0.1.0",
     "@ds/embed": "workspace:*",
     "@ds/embed-auth": "workspace:*",
     "@ds/engine": "workspace:*",
@@ -26,22 +27,25 @@
     "next": "16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "server-only": "^0.0.1",
-    "@brewflocktechnologies-ui/design-tokens": "0.1.0"
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
+    "@brewflocktechnologies-ui/lit-components": "0.2.0",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
     "@types/node": "^22.10.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "esbuild": "0.25.12",
+    "jsdom": "^25.0.1",
     "lit": "3.3.3",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
-    "vitest": "^3.2.7",
-    "@brewflocktechnologies-ui/lit-components": "0.2.0"
+    "vitest": "^3.2.7"
   }
 }
