@@ -10,3 +10,4 @@ playwright-report/
 .next
 packages/tokens/.build.lock
 coverage/
+coverage-sonar/

@@ -4,7 +4,7 @@
  * The admin host's layout of the Studio: one step at a time, starting with the tenant to design.
  * Every step stays in the page (`hidden`), so forms keep what was entered; without JavaScript all of it shows.
  */
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button, cn } from '@ds/react';
 
 export interface WizardStep {
@@ -107,19 +107,27 @@ export function StudioWizard({
   });
 
   // A link to a section (#…) may point into another step: show that step first.
-  const follow = (event: MouseEvent) => {
-    const link = (event.target as HTMLElement).closest('a[href^="#"]');
-    const target = link && document.getElementById(link.getAttribute('href')!.slice(1));
-    const step = target?.closest<HTMLElement>('[data-step]')?.dataset.step;
-    if (!target || !step || step === current) return;
-    event.preventDefault();
-    go(step);
-    requestAnimationFrame(() => target.scrollIntoView());
-  };
+  // A listener on the wrapper, not an `onClick` on it: the wrapper is no control, it only watches the links inside.
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = root.current;
+    if (!element) return;
+    const follow = (event: MouseEvent) => {
+      const link = (event.target as HTMLElement).closest('a[href^="#"]');
+      const target = link && document.getElementById(link.getAttribute('href')!.slice(1));
+      const step = target?.closest<HTMLElement>('[data-step]')?.dataset.step;
+      if (!target || !step || step === current) return;
+      event.preventDefault();
+      go(step);
+      requestAnimationFrame(() => target.scrollIntoView());
+    };
+    element.addEventListener('click', follow);
+    return () => element.removeEventListener('click', follow);
+  });
 
   const index = steps.findIndex((s) => s.id === current);
   return (
-    <div className="flex flex-col gap-l" onClick={follow}>
+    <div ref={root} className="flex flex-col gap-l">
       {/* Only the current step is in the first paint, so nothing shows all at once while the page loads; without JavaScript the `html:not([data-js])` rule in globals.css shows every step. */}
       <div data-wizard-nav="">
         <Stepper steps={steps} current={current} onSelect={go} />

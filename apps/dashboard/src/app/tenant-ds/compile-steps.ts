@@ -156,7 +156,7 @@ export function draftSteps(report: CompileReport, draft: DraftOrigins, context: 
                 caption: 'Contrast by mode',
                 head: ['Mode', 'Pairs passed', 'Lowest ratio', 'Lowest pair'],
                 rows: modes.map(({ mode, results }) => {
-                  const lowest = results.reduce((a, b) => (b.ratio < a.ratio ? b : a));
+                  const lowest = results.reduce((a, b) => (b.ratio < a.ratio ? b : a), results[0]);
                   return [MODE_NAMES[mode], `${results.filter((r) => r.pass).length} of ${results.length}`, `${lowest.ratio?.toFixed(2)}:1`, `${lowest.fg} on ${lowest.bg}`];
                 }),
               },

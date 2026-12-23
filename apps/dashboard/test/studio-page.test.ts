@@ -1,0 +1,160 @@
+/**
+ * The Studio page rendered to HTML with Next's request APIs mocked (the actions test's way): the admin host's
+ * stepper with the tenants step, a tenant's stepper that starts at its design systems, another tenant named by
+ * `?tenant=`, a published and a failing draft. Rendered on the server, so what is checked is the first paint.
+ */
+import { renderToReadableStream } from 'react-dom/server';
+import type { ReactElement } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createEmbedSettingsService } from '../src/server/studio/embed-settings';
+import { importInput, seedInput } from '../src/server/studio/inputs';
+import { fixture, initech, tempStudio } from './helpers';
+
+const state = vi.hoisted(() => ({ studio: undefined as unknown, embedSettings: undefined as unknown, tenants: undefined as unknown, repository: undefined as unknown, store: undefined as unknown, host: 'initech.localhost:3100' }));
+vi.mock('server-only', () => ({}));
+vi.mock('next/headers', () => ({ headers: async () => new Headers({ host: state.host }) }));
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+vi.mock('next/navigation', () => ({
+  notFound: () => {
+    throw new Error('NEXT_NOT_FOUND');
+  },
+  redirect: (to: string) => {
+    throw new Error(`NEXT_REDIRECT:${to}`);
+  },
+  // The client components render on the server here: no router, no address.
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => '/tenant-ds',
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock('../src/server/design-systems', () => ({
+  get studio() {
+    return state.studio;
+  },
+  get tenantRegistry() {
+    return state.tenants;
+  },
+  get embedSettings() {
+    return state.embedSettings;
+  },
+  get repository() {
+    return state.repository;
+  },
+  get store() {
+    return state.store;
+  },
+  embedRegistry: { byId: async () => undefined },
+  resolvePublished: async (id: string) => ({ systemId: id, version: '1.0.0' }),
+}));
+vi.mock('../src/server/storage', () => ({
+  get tenantRegistry() {
+    return state.tenants;
+  },
+}));
+
+const ADMIN_HOST = 'localhost:3100';
+const { default: StudioPage } = await import('../src/app/tenant-ds/page');
+
+async function html(element: ReactElement | Promise<ReactElement>): Promise<string> {
+  const stream = await renderToReadableStream(await element);
+  await stream.allReady;
+  return new Response(stream).text();
+}
+const page = (searchParams: Record<string, string> = {}) => html(StudioPage({ searchParams: Promise.resolve(searchParams) }));
+
+let ctx: ReturnType<typeof tempStudio>;
+beforeEach(async () => {
+  vi.stubEnv('STUDIO_ENABLED', '1');
+  vi.stubEnv('STUDIO_ADMIN_HOST', ADMIN_HOST);
+  vi.stubEnv('PLATFORM_ORIGIN', 'http://127.0.0.1:3100');
+  ctx = tempStudio();
+  state.studio = ctx.studio;
+  state.tenants = ctx.tenants;
+  state.repository = ctx.repository;
+  state.store = ctx.store;
+  state.embedSettings = createEmbedSettingsService({ repository: ctx.repository, allowLocalhost: true });
+  state.host = 'initech.localhost:3100';
+  await ctx.studio.createTenant({ id: initech.id, name: initech.name, host: initech.host });
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  ctx.cleanup();
+});
+
+const stepIds = (markup: string) => [...markup.matchAll(/data-testid="wizard-([a-z]+)"/g)].map((m) => m[1]).filter((id) => !['steps', 'back', 'next'].includes(id));
+const hiddenSteps = (markup: string) => [...markup.matchAll(/data-step="([a-z]+)" hidden/g)].map((m) => m[1]);
+
+describe('a tenant host', () => {
+  it('starts at its design systems, with no Tenant step and no draft yet', async () => {
+    const markup = await page();
+    expect(stepIds(markup)).toEqual(['systems', 'start', 'draft', 'contrast', 'font', 'preview', 'publish', 'embed']);
+    expect(hiddenSteps(markup)).not.toContain('systems');
+    expect(hiddenSteps(markup)).toContain('start');
+    expect(markup).toContain('No draft yet');
+    expect(markup).not.toContain('Editing the design system');
+  });
+
+  it('opens the step named in the address, and sends the others hidden', async () => {
+    const markup = await page({ step: 'publish' });
+    expect(hiddenSteps(markup)).toContain('systems');
+    expect(hiddenSteps(markup)).not.toContain('publish');
+  });
+
+  it('shows the checks of a draft, the way to publish, and a version once published', async () => {
+    const tenant = (await ctx.tenants.find(initech.host))!;
+    await ctx.studio.startDraft(tenant, tenant.id, seedInput({ primary: '#1D4ED8', corner: 'rounded', density: 'compact' }));
+    const drafted = await page();
+    expect(drafted).toContain('The draft passes the publish gate.');
+    expect(drafted).toContain('data-testid="publish"');
+    await ctx.studio.publish(tenant, tenant.id, 'minor');
+    const published = await page();
+    expect(published).toContain('data-testid="version-1.0.0"');
+  });
+
+  it('blocks publishing for a draft that fails the contrast gate, and says which step', async () => {
+    const tenant = (await ctx.tenants.find(initech.host))!;
+    await ctx.studio.startDraft(tenant, tenant.id, importInput('shadcn', { format: 'shadcn-css', css: fixture('shadcn-low-contrast.css') }, 'default'));
+    const markup = await page();
+    expect(markup).toContain('The draft does not pass the publish gate yet.');
+    expect(markup).toContain('data-testid="publish-blockers"');
+    expect(markup).toContain('Publishing is blocked');
+  });
+
+  it('lists a second design system once there is one, and edits it from ?system=', async () => {
+    const tenant = (await ctx.tenants.find(initech.host))!;
+    await ctx.studio.createSystem(tenant, 'night', 'Night');
+    const markup = await page({ system: 'initech--night' });
+    expect(markup).toContain('data-testid="system-selector"');
+    expect(markup).toContain('data-testid="editing-system"');
+    expect(markup).toContain('data-testid="manage-system"');
+  });
+
+  it('is a 404 for a system the tenant does not own, and for a tenant named from a tenant host', async () => {
+    await expect(page({ system: 'acme--dark' })).rejects.toThrow('NEXT_NOT_FOUND');
+    await expect(page({ tenant: 'acme' })).rejects.toThrow('NEXT_NOT_FOUND');
+  });
+});
+
+describe('the admin host', () => {
+  beforeEach(() => {
+    state.host = ADMIN_HOST;
+  });
+
+  it('starts at the tenants, each with a link to its own Studio on its own host', async () => {
+    const markup = await page();
+    expect(stepIds(markup)[0]).toBe('tenant');
+    expect(markup).toContain('data-testid="tenant-list"');
+    expect(markup).toContain('href="http://initech.localhost:3100/tenant-ds"');
+    expect(markup).toContain('data-testid="tenant-selected-platform"');
+  });
+
+  it('can still be pointed at a tenant by ?tenant=, with a warning and the embed left to its own host', async () => {
+    const markup = await page({ tenant: 'initech' });
+    expect(markup).toContain('data-testid="editing-tenant"');
+    expect(markup).toContain('data-testid="embed-own-host"');
+    expect(hiddenSteps(markup)).not.toContain('systems');
+  });
+
+  it('leads a tenant that is gone back to the admin page', async () => {
+    await expect(page({ tenant: 'nobody' })).rejects.toThrow('NEXT_REDIRECT:/tenant-ds');
+  });
+});
