@@ -65,12 +65,20 @@ export async function startForm(page: Page, formName: string): Promise<Locator> 
 }
 
 export async function submit(page: Page, formName: string, button: string, status: string | RegExp) {
-  const form = formName in sourceOf ? await startForm(page, formName) : page.getByRole('form', { name: formName });
+  if (formName in sourceOf) {
+    // A new draft moves the stepper on to the Draft step, away from the start form and its message.
+    const start = await startForm(page, formName);
+    await start.getByRole('button', { name: button }).click();
+    await expect(page.getByTestId('wizard-draft')).toHaveAttribute('aria-current', 'step');
+    return;
+  }
+  const form = page.getByRole('form', { name: formName });
   await form.getByRole('button', { name: button }).click();
   await expect(form.getByRole('status')).toHaveText(status);
 }
 
 export async function publish(page: Page, version: string) {
+  await showStep(page, 'publish');
   await page.getByTestId('publish').click();
   await expect(page.getByRole('form', { name: 'Publish' }).getByRole('status')).toHaveText(new RegExp(`^Published ${version.replace(/\./g, '\\.')}\\.`));
 }

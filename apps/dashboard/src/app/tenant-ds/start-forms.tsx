@@ -397,7 +397,7 @@ export function SourcePicker({ sources }: Readonly<{ sources: Source[] }>) {
       ) : null}
       {sources.map((source, i) => (
         // `hidden`, not unmounted: a form keeps what was entered while another source is looked at.
-        <div key={source.id} hidden={hydrated && selected !== source.id}>
+        <div key={source.id} data-source="" hidden={selected !== source.id}>
           <section aria-labelledby={`start-${source.id}`} className={cn('flex flex-col gap-m', !hydrated && i > 0 && 'border-t-thin border-stroke-2 pt-l')}>
             <h3 id={`start-${source.id}`}>{source.heading}</h3>
             {source.form}

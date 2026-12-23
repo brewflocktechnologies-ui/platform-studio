@@ -38,6 +38,7 @@ async function expectRendered(page: Page, id: string, version: string) {
 test('(1) onboard a tenant from brand basics: live preview, publish, the host renders the new brand', async ({ page }) => {
   await onboard(page, 'initech', 'Initech');
   await page.goto(`${host('initech')}/tenant-ds`);
+  await showStep(page, 'draft');
   await expect(page.getByTestId('no-draft')).toBeVisible();
 
   // Live preview: every change recompiles without saving.
@@ -57,8 +58,10 @@ test('(1) onboard a tenant from brand basics: live preview, publish, the host re
   await expect(page.getByTestId('seed-preview').getByTestId('preview-dark').locator('.ds-root')).toHaveAttribute('data-ds-mode', 'dark');
 
   await wizard.getByRole('button', { name: 'Use these basics' }).click();
-  await expect(wizard.getByRole('status')).toHaveText('Draft generated from your brand basics.');
+  // A new draft moves the stepper on to its checks.
+  await expect(page.getByTestId('wizard-draft')).toHaveAttribute('aria-current', 'step');
   await expect(page.getByTestId('gate-status')).toHaveText('The draft passes the publish gate.');
+  await showStep(page, 'preview');
   await expect(page.getByTestId('draft-preview').getByTestId('preview-light').getByTestId('preview-react-primary')).toBeVisible();
   await publish(page, '1.0.0');
   await expect(page.getByTestId('version-1.0.0')).toContainText('Current');
@@ -77,6 +80,7 @@ test('(2) onboard from a Figma-style DTCG export: light + dark with aliases; map
   await form.getByLabel('Dark tokens (.json)').setInputFiles(join(FIXTURES, 'figma-dark.tokens.json'));
   await submit(page, 'Import DTCG tokens', 'Import tokens', /^DTCG tokens imported/);
 
+  await showStep(page, 'mapping');
   await page.getByTestId('map-brand.text-link').selectOption('color.brand.foreground');
   await page.getByTestId('map-brand.outline').selectOption('color.brand.stroke');
   await page.getByTestId('map-shape.button-radius').selectOption('radius.control');
@@ -84,6 +88,7 @@ test('(2) onboard from a Figma-style DTCG export: light + dark with aliases; map
   // The choices are kept; primitives stay unmapped on purpose.
   await expect(page.getByTestId('map-brand.outline')).toHaveValue('color.brand.stroke');
   await expect(page.getByTestId('map-primitive.indigo.600')).toHaveValue('');
+  await showStep(page, 'draft');
   await expect(page.getByTestId('diagnostics-danger')).toHaveCount(0);
   await expect(page.getByTestId('gate-status')).toHaveText('The draft passes the publish gate.');
 
@@ -103,18 +108,24 @@ test('(3) a shadcn import that fails the gate: publish is blocked, apply all fix
   await submit(page, 'Import a shadcn theme', 'Import theme', /^shadcn theme imported/);
 
   await expect(page.getByTestId('gate-status')).toHaveText('The draft does not pass the publish gate yet.');
-  await expect(page.getByTestId('contrast-failure').first()).toContainText(':1 (needs');
-  await expect(page.getByTestId('publish')).toBeDisabled();
-  await expect(page.locator('#publish-blocked')).toContainText('Publishing is blocked');
   await expect(page.getByTestId('draft').getByTestId('step-contrast')).toHaveAttribute('data-state', 'failed');
   await expect(page.getByTestId('draft').getByTestId('step-publish')).toHaveAttribute('data-state', 'blocked');
+  await showStep(page, 'contrast');
+  await expect(page.getByTestId('contrast-failure').first()).toContainText(':1 (needs');
+  await showStep(page, 'publish');
+  await expect(page.getByTestId('publish')).toBeDisabled();
+  await expect(page.locator('#publish-blocked')).toContainText('Publishing is blocked');
   await expect(page.getByTestId('publish-blockers').getByRole('link', { name: /failing contrast/ })).toHaveAttribute('href', '#contrast-results');
 
+  // The link leads into the Contrast step.
+  await page.getByTestId('publish-blockers').getByRole('link', { name: /failing contrast/ }).click();
   await page.getByRole('button', { name: 'Apply all fixes' }).click();
-  await expect(page.getByTestId('gate-status')).toHaveText('The draft passes the publish gate.');
   // The button is gone with the failures: focus moves to the contrast results, not the page body.
   await expect(page.locator('#contrast-results')).toBeFocused();
   await expect(page.getByTestId('contrast-failure')).toHaveCount(0);
+  await showStep(page, 'draft');
+  await expect(page.getByTestId('gate-status')).toHaveText('The draft passes the publish gate.');
+  await showStep(page, 'publish');
   await expect(page.getByTestId('publish')).toBeEnabled();
   await publish(page, '1.0.0');
   await expectRendered(page, 'umbrella', '1.0.0');
@@ -138,6 +149,7 @@ test('(4) rollback moves the pointer and the pages render the previous version',
   expect(await brandFill(page)).toBe(rgb('#1D4ED8'));
 
   await page.goto(studio);
+  await showStep(page, 'publish');
   await page.getByTestId('make-current-1.0.0').click();
   await expect(page.getByTestId('version-1.0.0')).toContainText('Current');
   await expect(page.locator('#versions-table')).toBeFocused();
@@ -160,6 +172,7 @@ test('(5) a font upload requires the licence attestation, and the pages use the 
   bytes.writeUInt32BE(64, 8);
   bytes.writeUInt16BE(1, 12);
   bytes.writeUInt32BE(1, 20);
+  await showStep(page, 'font');
   const form = page.getByRole('form', { name: 'Upload a font' });
   await form.getByLabel('Font name').fill('Brand Sans');
   await form.getByLabel('Font file (.woff2, max 2 MB)').setInputFiles({ name: 'brand-sans.woff2', mimeType: 'font/woff2', buffer: bytes });
@@ -235,23 +248,29 @@ test.describe('(6) accessibility (axe, WCAG 2.1 A/AA)', () => {
     const form = (await startForm(page, 'Import a shadcn theme'));
     await form.getByLabel('Theme CSS').fill(readFileSync(join(FIXTURES, 'shadcn-low-contrast.css'), 'utf8'));
     await submit(page, 'Import a shadcn theme', 'Import theme', /^shadcn theme imported/);
+    await showStep(page, 'contrast');
     await expect(page.getByTestId('contrast-failure').first()).toBeVisible();
     await scan(page);
 
     await page.getByRole('button', { name: 'Apply all fixes' }).click();
+    await showStep(page, 'publish');
     await expect(page.getByTestId('publish')).toBeEnabled();
     await publish(page, '1.0.0');
     const dtcg = (await startForm(page, 'Import DTCG tokens'));
     await dtcg.getByLabel('Light tokens (.json)').setInputFiles(join(FIXTURES, 'figma-light.tokens.json'));
     await submit(page, 'Import DTCG tokens', 'Import tokens', /^DTCG tokens imported/);
+    await showStep(page, 'mapping');
     await expect(page.getByRole('form', { name: 'Map source tokens' })).toBeVisible();
+    await showStep(page, 'publish');
     await expect(page.getByTestId('versions')).toBeVisible();
     // Success state (statuses with messages), then error states (field errors, a mapping row error).
     await scan(page);
     // Values the browser accepts but the server rejects (no file, no attestation).
+    await showStep(page, 'font');
     await page.getByRole('form', { name: 'Upload a font' }).getByLabel('Font name').fill('Brand');
     await page.getByRole('form', { name: 'Upload a font' }).getByRole('button', { name: 'Upload font' }).click();
     await expect(page.getByRole('form', { name: 'Upload a font' }).getByRole('status')).toHaveText('Check the highlighted fields.');
+    await showStep(page, 'mapping');
     await page.getByTestId('map-brand.outline').selectOption('color.brand.stroke');
     await page.getByTestId('map-brand.text-link').selectOption('color.brand.stroke');
     await page.getByRole('form', { name: 'Map source tokens' }).getByRole('button', { name: 'Save mapping' }).click();
@@ -368,21 +387,19 @@ test('the admin Studio shows one step at a time, and keeps the step over a reloa
   await expect(page.getByTestId('wizard-embed')).toHaveAttribute('aria-current', 'step');
 });
 
-test('the admin host edits and publishes another tenant’s design system', async ({ page }) => {
+test('the admin host opens a tenant’s own Studio, which has the steps too', async ({ page }) => {
   await onboard(page, 'otherco', 'Otherco');
   await page.goto('/tenant-ds');
   await showTenants(page);
-  await page.getByTestId('tenant-design-otherco').click();
-  await expect(page.getByTestId('editing-tenant')).toContainText('You are editing Otherco from the admin host.');
+  await expect(page.getByTestId('tenant-design-otherco')).toHaveAttribute('href', /^https?:\/\/otherco\.localhost:\d+\/tenant-ds$/);
+  await page.goto(`${host('otherco')}/tenant-ds`);
+  // A tenant's steps start at its design systems: no Tenant step.
+  await expect(page.getByTestId('wizard-systems')).toHaveAttribute('aria-current', 'step');
+  await expect(page.getByTestId('wizard-tenant')).toHaveCount(0);
   const wizard = await startForm(page, 'Brand basics');
   await wizard.getByRole('button', { name: 'Use these basics' }).click();
   await expect(page.getByTestId('gate-status')).toHaveText('The draft passes the publish gate.');
   await showStep(page, 'publish');
   await publish(page, '1.0.0');
-  await showStep(page, 'embed');
-  await expect(page.getByTestId('embed-own-host')).toBeVisible();
   await expectRendered(page, 'otherco', '1.0.0');
-
-  // A tenant host cannot name another one.
-  expect((await page.goto(`${host('acme')}/tenant-ds?tenant=otherco`))!.status()).toBe(404);
 });

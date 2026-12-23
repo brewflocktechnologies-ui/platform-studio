@@ -6,7 +6,6 @@
  */
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Button, cn } from '@ds/react';
-import { useHydrated } from './use-hydrated';
 
 export interface WizardStep {
   id: string;
@@ -70,7 +69,7 @@ function Stepper({ steps, current, onSelect }: Readonly<{ steps: WizardStep[]; c
                     active ? 'border-brand bg-brand text-on-brand' : cn('bg-surface-card', i < index ? 'border-brand' : 'border-stroke-2', mark?.className ?? 'text-foreground-1'),
                   )}
                 >
-                  {mark ? mark.sign : i + 1}
+                  {i + 1}
                 </span>
                 <span className={cn('text-200 whitespace-nowrap', active ? 'font-semibold text-brand-foreground' : 'text-foreground-1')}>{step.label}</span>
                 {mark ? <span className="sr-only">, {mark.text}</span> : null}
@@ -89,7 +88,6 @@ export function StudioWizard({
   initialStep,
   draftStamp,
 }: Readonly<{ steps: WizardStep[]; initialStep?: string; draftStamp?: string }>) {
-  const hydrated = useHydrated();
   const [current, setCurrent] = useState(() => (steps.some((s) => s.id === initialStep) ? initialStep! : steps[0].id));
   const stamp = useRef(draftStamp);
 
@@ -122,24 +120,25 @@ export function StudioWizard({
   const index = steps.findIndex((s) => s.id === current);
   return (
     <div className="flex flex-col gap-l" onClick={follow}>
-      {hydrated ? <Stepper steps={steps} current={current} onSelect={go} /> : null}
+      {/* Only the current step is in the first paint, so nothing shows all at once while the page loads; without JavaScript the `html:not([data-js])` rule in globals.css shows every step. */}
+      <div data-wizard-nav="">
+        <Stepper steps={steps} current={current} onSelect={go} />
+      </div>
 
       {steps.map((step) => (
-        <div key={step.id} data-step={step.id} hidden={hydrated && step.id !== current}>
+        <div key={step.id} data-step={step.id} hidden={step.id !== current}>
           <div className="flex flex-col gap-l">{step.content}</div>
         </div>
       ))}
 
-      {hydrated ? (
-        <div className="flex justify-between gap-m">
+      <div data-wizard-nav="" className="flex justify-between gap-m">
           <Button type="button" variant="secondary" disabled={index === 0} onClick={() => go(steps[index - 1].id)} data-testid="wizard-back">
             Back
           </Button>
           <Button type="button" variant="primary" disabled={index === steps.length - 1} onClick={() => go(steps[index + 1].id)} data-testid="wizard-next">
             Next
           </Button>
-        </div>
-      ) : null}
+      </div>
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { isVariantOf, seedTenants, variantName, type Tenant } from '../../tenant
 import { presets } from '../../server/catalog';
 import { embedRegistry, embedSettings, repository, resolvePublished, store, studio, tenantRegistry } from '../../server/design-systems';
 import { platformOrigin } from '../../server/embed/config';
-import { editedTenant, isStudioAdminRequest, studioTenant } from '../../server/studio-access';
+import { editedTenant, isStudioAdminRequest, studioTenant, tenantStudioUrl } from '../../server/studio-access';
 import { draftFontFaceCss, fontFamilyName } from '../../server/studio/fonts';
 import { mappingChoices, sourcePaths } from '../../server/studio/inputs';
 import type { StudioDraft, VersionRecord } from '../../server/studio/repository';
@@ -216,13 +216,15 @@ function ValueOriginSummary({ draft }: Readonly<{ draft: DraftOrigins }>) {
 
 async function TenantsSection({ hostTenantId, selectedId }: Readonly<{ hostTenantId: string; selectedId: string }>) {
   const tenants = await tenantRegistry.all();
+  // A tenant's design is edited in its own Studio, on its own host.
+  const studioUrls = new Map(await Promise.all(tenants.map(async (t) => [t.id, await tenantStudioUrl(t.host)] as const)));
   const refusal = (t: Tenant) => {
     if (seedTenants.some((s) => s.id === t.id)) return `${t.name} is part of the platform and cannot be deleted.`;
     if (t.id === hostTenantId) return `${t.name} serves this admin page: delete it from another admin host.`;
     return undefined;
   };
   return (
-    <Card headingLevel={2} title="Tenants" actions={<AddTenant />} subtitle="Choose whose design system the next steps edit. Each tenant also has a Studio on its own host.">
+    <Card headingLevel={2} title="Tenants" actions={<AddTenant />} subtitle="Each tenant edits its design system in its own Studio, on its own host. Open it from here.">
       <div className="flex flex-col gap-l">
         <TableScroll>
           <table id="tenants-table" tabIndex={-1} className={`${tableClass} focus:outline-hidden`} data-testid="tenant-list">
@@ -252,7 +254,7 @@ async function TenantsSection({ hostTenantId, selectedId }: Readonly<{ hostTenan
                           Selected
                         </span>
                       ) : (
-                        <a href={t.id === hostTenantId ? '/tenant-ds?step=systems' : studioPath(t.id)} className="text-brand-foreground underline whitespace-nowrap" data-testid={`tenant-design-${t.id}`}>
+                        <a href={studioUrls.get(t.id)} className="text-brand-foreground underline whitespace-nowrap" data-testid={`tenant-design-${t.id}`}>
                           Edit design<span className="sr-only"> of {t.name}</span>
                         </a>
                       )}
@@ -428,20 +430,6 @@ async function draftParts(tenant: Tenant, systemId: string, otherTenant?: string
       </>
     ),
   };
-}
-
-/** The tenant Studios' layout of the draft: every block, one under the other. */
-function DraftSections({ parts }: Readonly<{ parts: DraftParts }>) {
-  return (
-    <>
-      {parts.overview}
-      {parts.mapping}
-      {parts.contrast}
-      {parts.preview}
-      {parts.font}
-      {parts.publish}
-    </>
-  );
 }
 
 function publishedLabel(record: Pick<VersionRecord, 'publishedAt' | 'reason'> | undefined): string {
@@ -638,7 +626,7 @@ async function systemChoices(tenant: Tenant, current: string): Promise<{ id: str
   return choices.map(({ id, label, draft }) => ({ id, label: draft ? `${label} (draft)` : label }));
 }
 
-/** The admin layout's first step: the address's, or the design systems when it already names a tenant or system. */
+/** The first step: the address's, or the design systems when it already names a tenant or system. */
 function openingStep({ step, tenant, system }: Awaited<SearchParams>): string | undefined {
   if (typeof step === 'string') return step;
   return tenant || system ? 'systems' : undefined;
@@ -785,35 +773,19 @@ async function DesignTab({
     <EmbedSection tenant={tenant} systemId={systemId} />
   );
 
-  if (!admin) {
-    return (
-      <>
-        {systems}
-        <SystemProvider systemId={systemId}>
-          {startDraft}
-          <DraftSections parts={parts} />
-          {versions}
-        </SystemProvider>
-        {embed}
-      </>
-    );
-  }
-
+  // Every host shows the steps one at a time; only the admin host has the Tenant step first, a tenant's starts at its design systems.
+  const tenants = admin ? <TenantsSection hostTenantId={hostTenantId} selectedId={tenant.id} /> : undefined;
   return (
     <TenantProvider tenantId={otherTenant}>
       <SystemProvider systemId={systemId}>
-        <StudioWizard
-          initialStep={step}
-          draftStamp={parts.stamp}
-          steps={wizardSteps(parts, { tenants: <TenantsSection hostTenantId={hostTenantId} selectedId={tenant.id} />, systems, startDraft, versions, embed })}
-        />
+        <StudioWizard initialStep={step} draftStamp={parts.stamp} steps={wizardSteps(parts, { tenants, systems, startDraft, versions, embed })} />
       </SystemProvider>
     </TenantProvider>
   );
 }
 
-/** The admin host's steps, one per block, each draft step marked with how the draft stands on it. */
-function wizardSteps(parts: DraftParts, blocks: { tenants: ReactNode; systems: ReactNode; startDraft: ReactNode; versions: ReactNode; embed: ReactNode }): WizardStep[] {
+/** The Studio's steps, one per block, each draft step marked with how the draft stands on it. */
+function wizardSteps(parts: DraftParts, blocks: { tenants?: ReactNode; systems: ReactNode; startDraft: ReactNode; versions: ReactNode; embed: ReactNode }): WizardStep[] {
   const { report } = parts;
   const failures = report?.contrast.filter((r) => !r.pass).length ?? 0;
   let draft: WizardStep['mark'];
@@ -824,7 +796,7 @@ function wizardSteps(parts: DraftParts, blocks: { tenants: ReactNode; systems: R
   }
   const needsDraft = <p className="text-300 text-foreground-2">Nothing to show yet: start a draft first.</p>;
   return [
-    { id: 'tenant', label: 'Tenant', content: blocks.tenants },
+    ...(blocks.tenants ? [{ id: 'tenant', label: 'Tenant', content: blocks.tenants }] : []),
     { id: 'systems', label: 'Design systems', content: blocks.systems },
     { id: 'start', label: 'Start', content: blocks.startDraft },
     { id: 'draft', label: 'Draft', mark: draft, content: parts.overview },

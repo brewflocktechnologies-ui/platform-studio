@@ -6,9 +6,16 @@ import { Button } from '@ds/react';
 import { DeleteTenantForm, TenantForm, UpdateTenantForm } from './draft-forms';
 import { useHydrated } from './use-hydrated';
 
-/** For what stands in when script is off: the popups need it. */
+/**
+ * For what stands in when script is off: the popups need it. In the page as first sent it is hidden, so it never
+ * flashes while the page loads; the wizard's `<noscript>` style shows it when there is no script.
+ */
 export function WithoutScript({ children }: Readonly<{ children: ReactNode }>) {
-  return useHydrated() ? null : children;
+  return useHydrated() ? null : (
+    <div data-without-script="" hidden>
+      {children}
+    </div>
+  );
 }
 
 /** A native modal dialog: the browser traps focus, closes it on Escape and returns focus to what opened it. */

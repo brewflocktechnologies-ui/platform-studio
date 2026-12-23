@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { E2E_PORT, E2E_STORE_ROOT } from '../playwright.config';
-import { host, onboard, publish, submit, startForm, showTenants } from './studio-helpers';
+import { host, onboard, publish, submit, startForm, showStep, showTenants } from './studio-helpers';
 
 const TENANT = 'vertex';
 const VARIANT = `${TENANT}--night`;
@@ -29,6 +29,7 @@ test('a tenant renames a design system, then deletes it: the selector, the files
   await submit(page, 'Brand basics', 'Use these basics', 'Draft generated from your brand basics.');
   await publish(page, '1.0.0');
 
+  await showStep(page, 'systems');
   const create = page.getByRole('form', { name: 'New design system' });
   await create.getByTestId('new-system-name').fill('night');
   await create.getByTestId('new-system-label').fill('Night');
@@ -40,6 +41,7 @@ test('a tenant renames a design system, then deletes it: the selector, the files
   // Load the variant's page afresh: the client-side navigation keeps the default's form statuses ("Published 1.0.0").
   await page.goto(`${host(TENANT)}/tenant-ds?system=${VARIANT}`);
   await expect(page.getByTestId('editing-system')).toContainText(VARIANT);
+  await showStep(page, 'publish');
   await expect(page.getByText('Nothing published from the Studio yet.')).toBeVisible();
   await (await startForm(page, 'Brand basics')).locator('input[name=primary]').fill('#7c3aed');
   await submit(page, 'Brand basics', 'Use these basics', 'Draft generated from your brand basics.');
@@ -47,6 +49,7 @@ test('a tenant renames a design system, then deletes it: the selector, the files
   expect(published(VARIANT)).toBe(true);
 
   // Rename: the selector shows the new label, the id does not change.
+  await showStep(page, 'systems');
   const rename = page.getByTestId('system-rename-form');
   // (An empty label never reaches the server: the browser's own required check stops it.)
   await rename.getByTestId('system-rename-label').fill('x'.repeat(61));
@@ -76,6 +79,7 @@ test('a tenant renames a design system, then deletes it: the selector, the files
   // The default system is untouched, and the name can be used again.
   expect(published(TENANT)).toBe(true);
   await page.goto(`${host(TENANT)}/tenant-ds`);
+  await showStep(page, 'publish');
   await expect(page.getByTestId('version-1.0.0')).toContainText('Current');
 });
 

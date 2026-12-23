@@ -37,6 +37,17 @@ export async function isStudioAdminRequest(): Promise<boolean> {
 }
 
 /**
+ * The address of a tenant's own Studio, on its host: the request's scheme and port, the tenant's host name.
+ * Only the admin host links to it, so the port is the admin host's.
+ */
+export async function tenantStudioUrl(tenantHost: string): Promise<string> {
+  const h = await headers();
+  const port = /:(\d+)$/.exec(h.get('host') ?? '')?.[1];
+  const proto = h.get('x-forwarded-proto')?.split(',')[0]?.trim() === 'https' ? 'https' : 'http';
+  return `${proto}://${tenantHost}${port ? `:${port}` : ''}/tenant-ds`;
+}
+
+/**
  * The tenant this request edits: the host's own, or, on the admin host only, any registered tenant it names.
  * Undefined for a tenant the request may not edit, or that does not exist.
  */

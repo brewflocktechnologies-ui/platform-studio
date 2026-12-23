@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { zipOfFolder } from '../test/zip-fixture';
-import { host, onboard, publish, submit, tokensOf, startForm } from './studio-helpers';
+import { host, onboard, publish, showStep, submit, tokensOf, startForm } from './studio-helpers';
 
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'docs', 'onboarding', 'google', 'fixture');
 const FORM = 'Import a design tool export';
@@ -23,6 +23,7 @@ test.describe('Studio: import a design tool export as one zip', () => {
   test('choosing the zip shows its vendor and schemes; converting imports it, the gate passes, and 1.0.0 publishes', async ({ page }) => {
     await onboard(page, 'zipco', 'Zip Co');
     await page.goto(`${host('zipco')}/tenant-ds`);
+    await showStep(page, 'draft');
     await expect(page.getByTestId('no-draft')).toBeVisible();
 
     const form = (await startForm(page, FORM));

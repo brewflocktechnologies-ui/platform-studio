@@ -5,7 +5,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { brandFill, startForm } from './studio-helpers';
+import { brandFill, showStep, startForm } from './studio-helpers';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -30,6 +30,7 @@ test.describe('GitHub tenant: the golden flow', () => {
   test('(phases 2-4) register, import the committed Primer files, pass the gate with nothing to map, publish 1.0.0', async ({ page }) => {
     await onboard(page, TENANT, 'GitHub');
     await page.goto(`${host(TENANT)}/tenant-ds`);
+    await showStep(page, 'draft');
     await expect(page.getByTestId('no-draft')).toBeVisible();
 
     const form = (await startForm(page, 'Import DTCG tokens'));
@@ -42,6 +43,7 @@ test.describe('GitHub tenant: the golden flow', () => {
     await expect(page.getByTestId('diagnostics-danger')).toHaveCount(0);
     await expect(page.getByTestId('diagnostics-warning')).toHaveCount(0);
     await expect(page.locator('[data-testid^="map-"]')).toHaveCount(0);
+    await showStep(page, 'preview');
     await expect(page.getByTestId('draft-preview').getByTestId('preview-light').getByTestId('preview-react-primary')).toBeVisible();
 
     await publish(page, '1.0.0');
@@ -83,6 +85,7 @@ test.describe('GitHub tenant: the golden flow', () => {
     expect((await panel()).headers()['content-security-policy']).toContain("frame-ancestors 'none'");
 
     await page.goto(`${host(TENANT)}/tenant-ds`);
+    await showStep(page, 'embed');
     const allow = page.getByRole('form', { name: 'Allow an origin' });
     await allow.getByLabel('Origin').fill(ALLOWED_ORIGIN);
     await allow.getByRole('button', { name: 'Allow origin' }).click();
@@ -91,6 +94,7 @@ test.describe('GitHub tenant: the golden flow', () => {
     const allowed = await panel();
     expect(allowed.headers()['content-security-policy']).toContain(`frame-ancestors ${ALLOWED_ORIGIN}`);
     expect(allowed.headers()['cache-control']).toContain('no-store');
+    await showStep(page, 'embed');
     await expect(page.getByTestId('embed-snippet')).toContainText(`${E2E_PLATFORM_ORIGIN}/embed/v1/loader.js" data-system="${TENANT}"`);
   });
 });

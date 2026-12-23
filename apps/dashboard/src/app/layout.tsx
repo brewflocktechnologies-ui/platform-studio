@@ -38,6 +38,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <link rel="stylesheet" href={tokensStylesheetHref('/ds', systemId, version)} />
         {fontFaces ? <style data-testid="tenant-font-face">{fontFaces}</style> : null}
         <script dangerouslySetInnerHTML={{ __html: systemModeScript() }} />
+        {/* `data-js` tells the stylesheet that script runs: without it the Studio shows every step and fallback form (globals.css). */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.dataset.js='';" }} />
       </head>
       <body>
         <ColorModeProvider systemId={systemId} initialPreference={preference}>
