@@ -37,7 +37,7 @@ export function TenantForm() {
       <div className="grid gap-m">
         <Input label="Name" name="name" required error={errors.name} />
         <Input label="Id" name="id" required hint="Lowercase letters, digits and dashes." error={errors.id} />
-        <Input label="Host" name="host" required hint="For example initech.localhost" error={errors.host} />
+        <Input label="Host" name="host" hint="Leave empty for the id followed by .localhost (initech.localhost); a name without a dot gets .localhost added." error={errors.host} />
       </div>
       <div>
         <Button type="submit" variant="primary" disabled={pending}>

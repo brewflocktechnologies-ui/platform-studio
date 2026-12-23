@@ -86,7 +86,7 @@ Gate: the new row appears in the tenant list. Until the first publish the host r
 
 ## Phase 3: Studio import
 
-Open **the tenant's own host**, `http://<id>.localhost:3000/tenant-ds`, or, on the admin host, choose **Edit design** for the tenant on the **Tenant** step. A tenant's host always edits that tenant; the admin host shows which tenant you are editing. Embed settings (phase 5) are only on the tenant's own host.
+Open **the tenant's own host**, `http://<id>.localhost:3000/tenant-ds`, or, on the admin host, choose **Manage tenant** for the tenant in the tenant list (Platform's own opens on the admin host, any other tenant on its own host). A tenant's host always edits that tenant. Embed settings (phase 5) are only on the tenant's own host.
 
 1. **Import DTCG tokens**: choose **One file per mode**, upload the light and dark files, keep **Default** in **Fill gaps from** (the only choice: a tenant fills what it does not define from Default), and import.
 2. Read the draft: **Errors** (any error blocks publish), **Warnings**, the **unmapped** count, **Contrast** and **Preview** (the real React and Lit components in the draft's tokens).

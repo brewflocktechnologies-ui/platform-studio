@@ -172,7 +172,10 @@ test('the root opens the Studio, with its renamed navigation and the mode toggle
   await expect(page.getByTestId('tenant-name')).toHaveText('Platform');
   await expect(page.locator('header').getByTestId('mode-toggle')).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Main' });
-  await expect(nav.getByRole('link')).toHaveText(['Tenant DS', 'Chat Widget Customisation']);
+  // The admin host opens on the tenant list: the widget link appears once a tenant's design steps are open.
+  await expect(nav.getByRole('link')).toHaveText(['Tenant Design System']);
+  await page.getByTestId('tenant-design-platform').click();
+  await expect(nav.getByRole('link')).toHaveText(['Tenant Design System', 'Chatwidget Customisation']);
   expect(errors).toEqual([]);
 });
 

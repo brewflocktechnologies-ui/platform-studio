@@ -92,3 +92,11 @@ describe('what is sent, but wrong', () => {
     failed(await parseExportZip(small, 'Initech'));
   });
 });
+
+describe('the host of a new tenant', () => {
+  it('is the id followed by .localhost when left empty, and a name without a dot gets .localhost', () => {
+    expect(parseCreateTenant(form({ id: 'initech', name: 'Initech' }))).toMatchObject({ ok: true, value: { host: 'initech.localhost' } });
+    expect(parseCreateTenant(form({ id: 'initech', name: 'Initech', host: 'shop' }))).toMatchObject({ ok: true, value: { host: 'shop.localhost' } });
+    expect(parseCreateTenant(form({ id: 'initech', name: 'Initech', host: 'Shop.Example.com' }))).toMatchObject({ ok: true, value: { host: 'shop.example.com' } });
+  });
+});

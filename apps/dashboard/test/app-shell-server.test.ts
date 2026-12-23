@@ -22,6 +22,7 @@ vi.mock('next/navigation', () => ({
     throw new Error('NEXT_NOT_FOUND');
   },
   usePathname: () => '/tenant-ds',
+  useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock('next/link', () => ({ default: ({ href, children }: { href: string; children: unknown }) => ({ type: 'a', props: { href, children }, key: null, ref: null, $$typeof: Symbol.for('react.transitional.element') }) }));
 vi.mock('../src/server/design-systems', () => ({
@@ -64,14 +65,19 @@ beforeEach(() => {
 });
 
 describe('the root layout', () => {
-  it('themes the first paint and offers the Studio, its links and the tenant switcher', async () => {
+  it('themes the first paint and offers the Studio and its links (the tenant switcher is switched off)', async () => {
     const markup = await html(RootLayout({ children: child }));
     expect(markup).toContain('/ds/initech/1.2.3');
     expect(markup).toContain('data-testid="tenant-name"');
     expect(markup).toContain('Initech Inc');
     expect(markup).toContain('href="/tenant-ds"');
-    expect(markup).toContain('href="/chat-widget-customisation"');
-    expect(markup).toContain('data-testid="tenant-switcher"');
+    // The admin host opens on the tenant list, where the widget link is not shown yet (a tenant's own host shows it).
+    expect(markup).not.toContain('href="/chat-widget-customisation"');
+    s.admin = false;
+    expect(await html(RootLayout({ children: child }))).toContain('href="/chat-widget-customisation"');
+    s.admin = true;
+    expect(markup).toContain('Tenant Design System');
+    expect(markup).not.toContain('data-testid="tenant-switcher"');
     expect(markup).toContain('dataset.js');
     expect(markup).toContain('page body');
     expect(markup).not.toContain('data-testid="tenant-font-face"');

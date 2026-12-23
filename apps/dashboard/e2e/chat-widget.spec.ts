@@ -41,7 +41,7 @@ test('the chat widget has its own page, Customisation, beside the Studio in the 
   await onboard(page, 'tyrell', 'Tyrell');
   await page.goto(`${host('tyrell')}/tenant-ds`);
   const nav = page.getByRole('navigation', { name: 'Main' });
-  await expect(nav.getByRole('link', { name: 'Tenant DS' })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Tenant Design System' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { name: 'Design System Studio', level: 1 })).toBeVisible();
   await showStep(page, 'start');
   await expect(page.getByRole('heading', { name: 'Start a draft' })).toBeVisible();
@@ -49,10 +49,10 @@ test('the chat widget has its own page, Customisation, beside the Studio in the 
   await expect(page.getByRole('navigation', { name: 'Studio sections' })).toHaveCount(0);
   await expect(page.getByTestId('embed-customise-link')).toHaveAttribute('href', '/chat-widget-customisation');
 
-  await nav.getByRole('link', { name: 'Chat Widget Customisation' }).click();
+  await nav.getByRole('link', { name: 'Chatwidget Customisation' }).click();
   await expect(page).toHaveURL(/\/chat-widget-customisation$/);
-  await expect(nav.getByRole('link', { name: 'Chat Widget Customisation' })).toHaveAttribute('aria-current', 'page');
-  await expect(nav.getByRole('link', { name: 'Tenant DS' })).not.toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Chatwidget Customisation' })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Tenant Design System' })).not.toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { name: 'Chat widget Customisation', level: 1 })).toBeVisible();
   await expect(page).toHaveTitle(/^Chat widget Customisation/);
   await expect(page.getByRole('heading', { name: 'Start a draft' })).toHaveCount(0);

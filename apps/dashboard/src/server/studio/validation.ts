@@ -73,12 +73,19 @@ function color(form: FormData, name: string, errors: Record<string, string>): st
 
 // ------------------------------------------------------------------ tenants
 
+/** The host a new tenant is reached on: what was typed, `<id>.localhost` when nothing was, and a bare name (no dot) gets `.localhost`. */
+export function tenantHost(id: string, typed: string): string {
+  if (!typed) return id ? `${id}.localhost` : '';
+  return typed.includes('.') || typed === 'localhost' ? typed : `${typed}.localhost`;
+}
+
 export function parseCreateTenant(form: FormData): Parsed<Pick<Tenant, 'id' | 'name' | 'host'>> {
   const fields = {
     id: (text(form, 'id') ?? '').toLowerCase(),
     name: text(form, 'name') ?? '',
-    host: normalizeHost(text(form, 'host')),
+    host: '',
   };
+  fields.host = tenantHost(fields.id, normalizeHost(text(form, 'host')));
   const { systemId: _, ...problems } = tenantProblems({ ...fields, systemId: 'default' });
   return Object.keys(problems).length ? invalid(problems as Record<string, string>) : ok(fields);
 }
