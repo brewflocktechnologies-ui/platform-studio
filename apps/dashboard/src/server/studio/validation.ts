@@ -13,6 +13,7 @@ import { canonicalNames } from '../catalog';
 import { convertExportZip, EXPORT_ZIP_LIMITS } from './export-zip';
 import { FONT_NAME_PATTERN, MAX_FONT_BYTES, woff2Problem } from './fonts';
 import { publishBumps, type PublishBump } from './versions';
+import { ICON_SETTING_KEYS } from '@ds/embed/config';
 import { datasetKey, WIDGET_FIELDS, WIDGET_URL_FIELDS } from './widget';
 
 /** What a Studio form shows after submitting. */
@@ -324,6 +325,8 @@ export function parseKeyId(form: FormData): Parsed<string> {
 
 /** Longest image or link address the Studio saves (the loader reads any length, so snippets out there keep working). */
 export const WIDGET_URL_MAX = 2048;
+/** A registry icon name (what an icon setting holds when it is not an address). */
+const ICON_NAME_FORMAT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
  * The problem with an image or link address field (`|`-separated for a list), or undefined. Stricter than the loader,
@@ -359,8 +362,10 @@ export function parseWidget(form: FormData, { allowLocalhost = false }: { allowL
     return invalid(attribute ? { [datasetKey(attribute)]: message } : {}, attribute ? 'Check the highlighted fields.' : message);
   }
   const urlErrors = Object.fromEntries(
-    WIDGET_URL_FIELDS.flatMap((key) => {
-      const problem = dataset[key] ? urlProblem(dataset[key], allowLocalhost) : undefined;
+    [...WIDGET_URL_FIELDS, ...ICON_SETTING_KEYS].flatMap((key) => {
+      const value = dataset[key];
+      // An icon setting is a registry icon name or an address: only an address is checked as one.
+      const problem = value && !(ICON_SETTING_KEYS.includes(key as never) && ICON_NAME_FORMAT.test(value.trim())) ? urlProblem(value, allowLocalhost) : undefined;
       return problem ? [[key, problem]] : [];
     }),
   );

@@ -224,3 +224,7 @@ loader's own dock places the launcher and the frame.
   Escape). The product no longer needs its own cross-shadow-root focus trap.
 - **Registering.** `import '@brewflocktechnologies-ui/lit-components/define'` registers every tag; inside your own shadow roots,
   scope the ones you use with `ScopedElementsMixin`.
+
+## Replacing any icon
+
+`data-icon-<name>` (for each icon of the Lit registry: `data-icon-close`, `data-icon-send`, `data-icon-chevron-down`, `data-icon-more-horizontal`, …) replaces that icon everywhere it is drawn, in the page (launcher, chat bar, greeting) and in the chat window, by a registry icon name or an image address (https, http only on localhost; an image keeps its own colours). Empty: the built-in icon. They are the `chat` settings `iconClose`, `iconSend`, … and the Customisation page puts each next to the place the icon is drawn (the close icon in the chat window's Header, the send icon under Input Action Buttons, the call icons under Features, and so on). The loader hands them to `setIconOverrides` of `lit-components`; an icon setting made for one place (`data-launcher-icon`, `data-chatbar-icon`, `data-greet-icon`, `data-welcome-icon`, `data-welcome-start-icon`) still wins there. Needs `lit-components` 0.3.0 or later.

@@ -27,6 +27,7 @@ import { DesignSystemProvider } from '@ds/engine/react';
 import {
   BADGE_DEFAULTS,
   CHATBAR_DEFAULTS,
+  iconOverridesOf,
   isDismissKey,
   LAUNCHER_DEFAULTS,
   launcherLabel,
@@ -980,6 +981,17 @@ export function ChatWidgetPreview({ system, widget, sampleGreeting, focus, repla
   // The embed never shows the greeting with the chat card: the card takes its place.
   const greeting = card ? undefined : (widget.greeting ?? (showSample ? sampleGreeting : undefined));
   const visit = useVisit(widget, greeting, focus, replay);
+  // The icon settings replace icons everywhere in the preview, as `data-icon-*` do on the site (the library keeps them in one place).
+  const iconOverrides = JSON.stringify(iconOverridesOf(widget.chat));
+  useEffect(() => {
+    let current = true;
+    void customElements.whenDefined('ds-icon').then(() => {
+      if (current) (window as unknown as { dsSetIconOverrides?: (icons: Record<string, string>) => void }).dsSetIconOverrides?.(JSON.parse(iconOverrides) as Record<string, string>);
+    });
+    return () => {
+      current = false;
+    };
+  }, [iconOverrides]);
   // A badge field shows a sample count on the closed trigger.
   const sampleUnread = focus?.key?.startsWith('badge') ?? false;
   const note =
