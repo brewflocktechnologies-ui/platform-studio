@@ -106,6 +106,21 @@ describe('fixture', () => {
 });
 
 describe('GET /ds/[...path] (design-system CDN)', () => {
+  it('answers 503, never cached, and logs it when the store (the database) cannot be read', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const fail = vi.spyOn(storage.store, 'getCurrent').mockRejectedValue(new Error('MongoServerSelectionError: timed out'));
+    const response = await cdnGet('initech', 'current.json');
+    expect(response.status).toBe(503);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(JSON.parse(String(log.mock.calls[0]![0]))).toMatchObject({ level: 'error', event: 'design_store_unavailable', path: '/ds/initech/current.json' });
+    fail.mockRestore();
+    const versionFail = vi.spyOn(storage.store, 'getVersion').mockRejectedValue(new Error('down'));
+    expect((await cdnGet('initech', '1.0.0', 'tokens.css')).status).toBe(503);
+    versionFail.mockRestore();
+    log.mockRestore();
+    expect((await cdnGet('initech', 'current.json')).status).toBe(200);
+  });
+
   it('serves current.json as a short-TTL, CORS-open pointer', async () => {
     const response = await cdnGet('initech', 'current.json');
     expect(response.status).toBe(200);
