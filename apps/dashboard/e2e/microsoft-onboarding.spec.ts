@@ -6,7 +6,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { brandFill } from './studio-helpers';
+import { brandFill, showStep, startForm } from './studio-helpers';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { E2E_EMBED_HOST_PORT, E2E_PLATFORM_ORIGIN } from '../playwright.config';
@@ -34,9 +34,10 @@ test.describe('Microsoft tenant: the golden flow', () => {
   test('(phases 2-4) register, import the committed Fluent 2 files, pass the gate with nothing to map, publish 1.0.0', async ({ page }) => {
     await onboard(page, TENANT, 'Microsoft');
     await page.goto(`${host(TENANT)}/tenant-ds`);
+    await showStep(page, 'draft');
     await expect(page.getByTestId('no-draft')).toBeVisible();
 
-    const form = page.getByRole('form', { name: 'Import DTCG tokens' });
+    const form = (await startForm(page, 'Import DTCG tokens'));
     await form.getByLabel('Light tokens (.json)').setInputFiles(join(INPUTS, 'light.tokens.json'));
     await form.getByLabel('Dark tokens (.json)').setInputFiles(join(INPUTS, 'dark.tokens.json'));
     await submit(page, 'Import DTCG tokens', 'Import tokens', /^DTCG tokens imported/);
@@ -45,10 +46,12 @@ test.describe('Microsoft tenant: the golden flow', () => {
     await expect(page.getByTestId('diagnostics-danger')).toHaveCount(0);
     await expect(page.getByTestId('diagnostics-warning')).toHaveCount(0);
     await expect(page.locator('[data-testid^="map-"]')).toHaveCount(0);
+    await showStep(page, 'contrast');
     await expect(page.getByTestId('contrast-light')).toBeVisible();
     await expect(page.getByTestId('contrast-dark')).toBeVisible();
 
     // Both runtimes, both modes, rendered with the draft's tokens before anything is published.
+    await showStep(page, 'preview');
     const preview = page.getByTestId('draft-preview');
     for (const mode of ['light', 'dark'] as const) {
       await expect(preview.getByTestId(`preview-${mode}`).getByTestId('preview-react-primary')).toBeVisible();
@@ -69,6 +72,7 @@ test.describe('Microsoft tenant: the golden flow', () => {
   test('(phase 6) React and Lit both render the Microsoft tokens in light and dark', async ({ page }) => {
     const tokens = tokensOf(TENANT, '1.0.0');
     await page.goto(`${host(TENANT)}/tenant-ds`);
+    await showStep(page, 'preview');
     const preview = page.getByTestId('draft-preview');
     for (const mode of ['light', 'dark'] as const) {
       const brand = rgb(tokens[mode]['color.brand.background']);
@@ -123,6 +127,7 @@ test.describe('Microsoft tenant: the golden flow', () => {
     expect((await panel()).headers()['content-security-policy']).toContain("frame-ancestors 'none'");
 
     await page.goto(`${host(TENANT)}/tenant-ds`);
+    await showStep(page, 'embed');
     const allow = page.getByRole('form', { name: 'Allow an origin' });
     await allow.getByLabel('Origin').fill(ALLOWED_ORIGIN);
     await allow.getByRole('button', { name: 'Allow origin' }).click();
@@ -131,6 +136,7 @@ test.describe('Microsoft tenant: the golden flow', () => {
     const allowed = await panel();
     expect(allowed.headers()['content-security-policy']).toContain(`frame-ancestors ${ALLOWED_ORIGIN}`);
     expect(allowed.headers()['cache-control']).toContain('no-store');
+    await showStep(page, 'embed');
     await expect(page.getByTestId('embed-snippet')).toContainText(`${E2E_PLATFORM_ORIGIN}/embed/v1/loader.js" data-system="${TENANT}"`);
   });
 });

@@ -35,3 +35,35 @@ export async function studioTenant(): Promise<Tenant> {
 export async function isStudioAdminRequest(): Promise<boolean> {
   return isStudioAdminHost((await headers()).get('host'));
 }
+
+/**
+ * The address of a tenant's own Studio, on its host: the request's scheme and port, the tenant's host name.
+ * Only the admin host links to it, so the port is the admin host's.
+ */
+export async function tenantStudioUrl(tenantHost: string): Promise<string> {
+  const h = await headers();
+  const port = /:(\d+)$/.exec(h.get('host') ?? '')?.[1];
+  const proto = h.get('x-forwarded-proto')?.split(',')[0]?.trim() === 'https' ? 'https' : 'http';
+  return `${proto}://${tenantHost}${port ? `:${port}` : ''}/tenant-ds`;
+}
+
+/**
+ * Where tenants are managed: the configured admin host (`STUDIO_ADMIN_HOST`, with its port), reached with this request's
+ * scheme. Undefined when no admin host is configured.
+ */
+export async function adminStudioUrl(): Promise<string | undefined> {
+  const admin = process.env.STUDIO_ADMIN_HOST?.trim().toLowerCase();
+  if (!admin) return undefined;
+  const proto = (await headers()).get('x-forwarded-proto')?.split(',')[0]?.trim() === 'https' ? 'https' : 'http';
+  return `${proto}://${admin}/tenant-ds`;
+}
+
+/**
+ * The tenant this request edits: the host's own, or, on the admin host only, any registered tenant it names.
+ * Undefined for a tenant the request may not edit, or that does not exist.
+ */
+export async function editedTenant(hostTenant: Tenant, requested: string | null | undefined): Promise<Tenant | undefined> {
+  if (!requested || requested === hostTenant.id) return hostTenant;
+  if (!(await isStudioAdminRequest())) return undefined;
+  return (await tenantRegistry.all()).find((t) => t.id === requested);
+}

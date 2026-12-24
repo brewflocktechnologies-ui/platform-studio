@@ -19,13 +19,14 @@ import {
   updateTenantAction,
   uploadFontAction,
 } from './actions';
-import { SystemField } from './system-context';
+import { SystemField, TenantField, useEditedTenant } from './system-context';
 import { CheckboxField, controlClass, Field, FormStatus, SelectField } from './ui';
 import { useFormAction } from './use-form-action';
 
 /** Focus targets (ids in page.tsx) for forms whose own controls disappear on success. */
 const CONTRAST_RESULTS = 'contrast-results';
 const VERSIONS_TABLE = 'versions-table';
+const TENANTS_TABLE = 'tenants-table';
 
 const fontOptions = Object.entries(fontStacks).map(([value, { label }]) => ({ value, label }));
 
@@ -33,10 +34,10 @@ export function TenantForm() {
   const { state, pending, action, onSubmit, formRef, errors } = useFormAction(createTenantAction);
   return (
     <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-m" aria-label="Add a tenant">
-      <div className="grid gap-m md:grid-cols-3">
+      <div className="grid gap-m">
         <Input label="Name" name="name" required error={errors.name} />
         <Input label="Id" name="id" required hint="Lowercase letters, digits and dashes." error={errors.id} />
-        <Input label="Host" name="host" required hint="For example initech.localhost" error={errors.host} />
+        <Input label="Host" name="host" hint="Leave empty for the id followed by .localhost (initech.localhost); a name without a dot gets .localhost added." error={errors.host} />
       </div>
       <div>
         <Button type="submit" variant="primary" disabled={pending}>
@@ -70,7 +71,7 @@ export function UpdateTenantForm({ id, name, host }: Readonly<{ id: string; name
 
 /** Deletes a tenant and everything it owns; the id must be typed back. */
 export function DeleteTenantForm({ id, name }: Readonly<{ id: string; name: string }>) {
-  const { state, pending, action, onSubmit, formRef, errors } = useFormAction(deleteTenantAction);
+  const { state, pending, action, onSubmit, formRef, errors } = useFormAction(deleteTenantAction, { focusOnSuccess: TENANTS_TABLE });
   return (
     <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-m" aria-label={`Delete ${name}`} data-testid={`tenant-delete-${id}`}>
       <input type="hidden" name="id" value={id} />
@@ -269,7 +270,7 @@ export interface BumpOption {
   version: string;
 }
 
-export function PublishForm({ bumps, blocked }: Readonly<{ bumps: BumpOption[]; blocked?: string }>) {
+export function PublishForm({ bumps, blocked, blockers = [] }: Readonly<{ bumps: BumpOption[]; blocked?: string; blockers?: { href: string; label: string }[] }>) {
   const { state, pending, action, onSubmit, formRef } = useFormAction(publishAction);
   return (
     <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-m" aria-label="Publish">
@@ -284,9 +285,20 @@ export function PublishForm({ bumps, blocked }: Readonly<{ bumps: BumpOption[]; 
         ))}
       </fieldset>
       {blocked ? (
-        <p id="publish-blocked" className="rounded-control border-thin border-danger-border bg-danger-background px-m py-s text-300 text-danger-foreground">
-          {blocked}
-        </p>
+        <div className="flex flex-col gap-xs rounded-control border-thin border-danger-border bg-danger-background px-m py-s text-300 text-danger-foreground">
+          <p id="publish-blocked">{blocked}</p>
+          {blockers.length ? (
+            <ul className="flex flex-wrap gap-m" data-testid="publish-blockers">
+              {blockers.map((b) => (
+                <li key={b.href}>
+                  <a href={b.href} className="font-semibold underline">
+                    {b.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       ) : null}
       <div>
         <Button
@@ -322,11 +334,15 @@ export function RollbackForm({ version }: Readonly<{ version: string }>) {
 export function NewSystemForm({ tenantId }: Readonly<{ tenantId: string }>) {
   const { state, pending, action, onSubmit, formRef, errors } = useFormAction(createSystemAction);
   const router = useRouter();
+  const editedTenant = useEditedTenant();
   useEffect(() => {
-    if (state.status === 'success' && state.system) router.push(`/tenant-ds?system=${encodeURIComponent(state.system)}`);
-  }, [state, router]);
+    if (state.status !== 'success' || !state.system) return;
+    const tenant = editedTenant ? `tenant=${encodeURIComponent(editedTenant)}&` : '';
+    router.push(`/tenant-ds?${tenant}system=${encodeURIComponent(state.system)}`);
+  }, [state, router, editedTenant]);
   return (
     <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-m" aria-label="New design system" data-testid="new-system-form">
+      <TenantField />
       <div className="grid gap-m md:grid-cols-2">
         <Input label="Name" name="variant" required hint={`Lowercase letters, digits and single dashes. The id is ${tenantId}--<name>.`} error={errors.variant} data-testid="new-system-name" />
         <Input label="Label" name="label" required hint="Shown to people, e.g. High contrast." error={errors.label} data-testid="new-system-label" />

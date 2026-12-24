@@ -5,7 +5,7 @@
  * Serial: the steps build on one tenant (`zenith`), which this file onboards itself.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { brandFill } from './studio-helpers';
+import { brandFill, showStep, startForm } from './studio-helpers';
 import { createServer, type Server } from 'node:http';
 import { E2E_CATALOG_TOKEN, E2E_EMBED_HOST_PORT, E2E_PLATFORM_ORIGIN, E2E_PORT } from '../playwright.config';
 import { host, onboard, publish, rgb, submit, tokensOf, widgetField } from './studio-helpers';
@@ -22,7 +22,7 @@ const background = (page: Page, testId: string) => page.getByTestId(testId).firs
 
 /** Starts a draft from brand basics with `primary` and publishes it as `version` in the Studio's current system. */
 async function seedAndPublish(page: Page, primary: string, version: string) {
-  const wizard = page.getByRole('form', { name: 'Brand basics' });
+  const wizard = (await startForm(page, 'Brand basics'));
   await wizard.locator('input[name=primary]').fill(primary);
   await submit(page, 'Brand basics', 'Use these basics', 'Draft generated from your brand basics.');
   await publish(page, version);
@@ -42,6 +42,7 @@ test('a tenant with one system has no selector; creating a second shows it, and 
 
   // Still one system: no selector, the form to add another is there.
   await page.reload();
+  await showStep(page, 'systems');
   await expect(page.getByTestId('system-selector')).toHaveCount(0);
   await expect(page.getByTestId('editing-system')).toHaveCount(0);
 
@@ -58,10 +59,13 @@ test('a tenant with one system has no selector; creating a second shows it, and 
   await expect(page.getByTestId('editing-system')).toContainText(VARIANT);
   await expect(page.getByTestId(`system-option-${TENANT}`)).toBeVisible();
   await expect(page.getByTestId(`system-option-${VARIANT}`)).toHaveAttribute('aria-current', 'page');
+  await showStep(page, 'draft');
   await expect(page.getByTestId('gate-status')).toHaveText('The draft passes the publish gate.');
+  await showStep(page, 'publish');
   await expect(page.getByText('Nothing published from the Studio yet.')).toBeVisible();
   // Nothing is served until it is published: the Embed card's snippet names the default meanwhile, and says why.
   expect((await page.request.get(`/ds/${VARIANT}/current.json`)).status()).toBe(404);
+  await showStep(page, 'embed');
   await expect(page.getByTestId('embed-snippet')).toContainText(`data-system="${TENANT}"`);
   await expect(page.getByTestId('embed-variant-draft')).toContainText(`${VARIANT} is not published yet`);
 
@@ -69,22 +73,26 @@ test('a tenant with one system has no selector; creating a second shows it, and 
   await expect(page.getByTestId('version-1.0.0')).toContainText('Current');
   // Published, the Embed card's snippet and its Customisation link are the variant's.
   await page.reload();
+  await showStep(page, 'embed');
   await expect(page.getByTestId('embed-snippet')).toContainText(`data-system="${VARIANT}"`);
   await expect(page.getByTestId('embed-variant-draft')).toHaveCount(0);
   await expect(page.getByTestId('embed-customise-link')).toHaveAttribute('href', `/chat-widget-customisation?system=${VARIANT}`);
   expect(tokensOf(VARIANT, '1.0.0').light['color.brand.background']).not.toBe(tokensOf(TENANT, '1.0.0').light['color.brand.background']);
 
   // The default system has its own versions and draft.
+  await showStep(page, 'systems');
   await page.getByTestId(`system-option-${TENANT}`).click();
   await expect(page).toHaveURL(/\/tenant-ds$/);
   await expect(page.getByTestId('system-selector')).toBeVisible();
   await expect(page.getByTestId(`system-option-${TENANT}`)).toHaveAttribute('aria-current', 'page');
+  await showStep(page, 'publish');
   await expect(page.getByTestId('version-1.0.0')).toContainText('Current');
   await expect(page.getByTestId('editing-system')).toHaveCount(0);
   // A new minor of the variant does not appear under the default's versions.
   await page.goto(`${host(TENANT)}/tenant-ds?system=${VARIANT}`);
   await seedAndPublish(page, '#6d28d9', '1.1.0');
   await page.goto(`${host(TENANT)}/tenant-ds`);
+  await showStep(page, 'publish');
   await expect(page.getByTestId('version-1.1.0')).toHaveCount(0);
 });
 

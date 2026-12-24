@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_PLATFORM_ORIGIN, E2E_STORE_ROOT } from '../playwright.config';
-import { host, onboard, publish, servedSettings, submit, widgetField } from './studio-helpers';
+import { host, onboard, publish, servedSettings, showStep, submit, widgetField } from './studio-helpers';
 
 test.describe.configure({ timeout: 90_000 });
 test.use({ colorScheme: 'light' });
@@ -41,17 +41,18 @@ test('the chat widget has its own page, Customisation, beside the Studio in the 
   await onboard(page, 'tyrell', 'Tyrell');
   await page.goto(`${host('tyrell')}/tenant-ds`);
   const nav = page.getByRole('navigation', { name: 'Main' });
-  await expect(nav.getByRole('link', { name: 'Tenant DS' })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Tenant Design System' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { name: 'Design System Studio', level: 1 })).toBeVisible();
+  await showStep(page, 'start');
   await expect(page.getByRole('heading', { name: 'Start a draft' })).toBeVisible();
   await expect(page.getByRole('form', { name: 'Chat widget' })).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Studio sections' })).toHaveCount(0);
   await expect(page.getByTestId('embed-customise-link')).toHaveAttribute('href', '/chat-widget-customisation');
 
-  await nav.getByRole('link', { name: 'Chat Widget Customisation' }).click();
+  await nav.getByRole('link', { name: 'Chatwidget Customisation' }).click();
   await expect(page).toHaveURL(/\/chat-widget-customisation$/);
-  await expect(nav.getByRole('link', { name: 'Chat Widget Customisation' })).toHaveAttribute('aria-current', 'page');
-  await expect(nav.getByRole('link', { name: 'Tenant DS' })).not.toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Chatwidget Customisation' })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Tenant Design System' })).not.toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { name: 'Chat widget Customisation', level: 1 })).toBeVisible();
   await expect(page).toHaveTitle(/^Chat widget Customisation/);
   await expect(page.getByRole('heading', { name: 'Start a draft' })).toHaveCount(0);
@@ -678,6 +679,7 @@ test('reset clears the widget only: the origins, the secrets and the design syst
   await onboard(page, 'nakatomi', 'Nakatomi');
   await page.goto(`${host('nakatomi')}/tenant-ds`);
   await submit(page, 'Start from a template', 'Use template', 'Draft created from the template.');
+  await showStep(page, 'embed');
   const allow = page.getByRole('form', { name: 'Allow an origin' });
   await allow.getByLabel('Origin').fill('https://plaza.example.com');
   await allow.getByRole('button', { name: 'Allow origin' }).click();

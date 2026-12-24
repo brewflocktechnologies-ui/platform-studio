@@ -7,7 +7,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { createServer, type Server } from 'node:http';
 import { E2E_EMBED_HOST_PORT, E2E_PLATFORM_ORIGIN } from '../playwright.config';
-import { host, onboard, publish, servedSettings, submit, tokensOf, widgetField } from './studio-helpers';
+import { host, onboard, publish, servedSettings, showStep, submit, tokensOf, widgetField } from './studio-helpers';
 
 const TENANT = 'wonka';
 const HOST_ORIGIN = `http://localhost:${E2E_EMBED_HOST_PORT}`;
@@ -62,12 +62,14 @@ const panelFrame = (p: Page) => p.frameLocator('ds-chat-widget-v1 iframe');
 test('a Studio admin allows the site and issues a secret; the site embeds the chat, authenticated, in the tenant brand', async ({ page: studio, browser }) => {
   await onboard(studio, TENANT, 'Wonka');
   await studio.goto(`${host(TENANT)}/tenant-ds`);
+  await showStep(studio, 'embed');
   await expect(studio.getByTestId('embed-not-ready')).toBeVisible();
   await submit(studio, 'Brand basics', 'Use these basics', 'Draft generated from your brand basics.');
   await publish(studio, '1.0.0');
   await studio.reload();
   await expect(studio.getByTestId('embed-not-ready')).toHaveCount(0);
 
+  await showStep(studio, 'embed');
   const allow = studio.getByRole('form', { name: 'Allow an origin' });
   await allow.getByLabel('Origin').fill('https://shop.example.com/path');
   await allow.getByRole('button', { name: 'Allow origin' }).click();
@@ -531,6 +533,7 @@ test('panel.html carries the tenant’s frame-ancestors and no-store; a non-allo
 test('revoking a key: it mints nothing more, and a token it minted before is refused; the JWKS is public keys only', async ({ page: studio, request }) => {
   const mintedBefore = await mintedToken();
   await studio.goto(`${host(TENANT)}/tenant-ds`);
+  await showStep(studio, 'embed');
   const keyId = ((await studio.getByTestId('embed-keys').textContent()) ?? '').match(/key-\d{8}-[0-9a-f]{8}/)![0];
   await studio.getByTestId(`embed-revoke-${keyId}`).click();
   await expect(studio.getByTestId('embed-keys')).toHaveCount(0);

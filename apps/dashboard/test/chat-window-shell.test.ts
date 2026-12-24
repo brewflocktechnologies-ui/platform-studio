@@ -51,7 +51,7 @@ describe('the preview window is the embed’s', () => {
   });
 
   it('the shell inside the frame draws no border or shadow of its own', () => {
-    expect(rule(globals, '& > ds-chat-panel::part(panel)')).toEqual(rule(panel, '.panel > ds-chat-panel::part(panel)'));
+    expect(rule(globals, '> ds-chat-panel::part(panel)')).toEqual(rule(panel, '.panel > ds-chat-panel::part(panel)'));
   });
 
   it('the suggested replies', () => {

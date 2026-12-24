@@ -1,7 +1,7 @@
 'use client';
 
-/** The three ways to start a draft: a template, the brand-basics wizard, or an import. */
-import { useEffect, useRef, useState, useTransition } from 'react';
+/** The ways to start a draft (a template, the brand-basics wizard, or an import) and the picker between them. */
+import { useEffect, useRef, useState, useTransition, type ReactNode } from 'react';
 import { Button, cn } from '@ds/react';
 import { cornerOptions, densityOptions, fontStacks } from '../../studio/options';
 import type { ExportInspection } from '../../server/studio/export-zip';
@@ -15,10 +15,13 @@ import {
   startFromTemplateAction,
   type SeedPreview,
 } from './actions';
+import { CompileStepper } from './compile-stepper';
+import { uploadSteps } from './compile-steps';
 import { DesignSystemPreview } from './preview';
 import { SystemField } from './system-context';
-import { CheckboxField, controlClass, Field, FormStatus, SelectField, Swatch } from './ui';
+import { CheckboxField, controlClass, Field, FormStatus, idleState, SelectField, Swatch } from './ui';
 import { useFormAction } from './use-form-action';
+import { useHydrated } from './use-hydrated';
 
 export interface PresetOption {
   value: string;
@@ -211,6 +214,8 @@ export function ExportZipForm({ presets }: Readonly<{ presets: PresetOption[] }>
   const [dark, setDark] = useState('');
   const [, startTransition] = useTransition();
   const latest = useRef(0);
+  // The chosen file's steps: undefined until one is chosen. `earlier` is the outcome of the file before it.
+  const [upload, setUpload] = useState<{ earlier: typeof state }>();
 
   const inspect = (choice: { light: string; dark: string }) => {
     const form = formRef.current;
@@ -219,6 +224,7 @@ export function ExportZipForm({ presets }: Readonly<{ presets: PresetOption[] }>
     const zip = data.get('zip');
     if (!(zip instanceof File) || zip.size === 0) {
       setInspection(undefined);
+      setUpload(undefined);
       return;
     }
     data.set('light', choice.light);
@@ -245,8 +251,15 @@ export function ExportZipForm({ presets }: Readonly<{ presets: PresetOption[] }>
     <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-m" aria-label="Import a design tool export">
       <SystemField />
       <Field label="Export (.zip)" error={errors.zip ?? inspection?.error} hint="A Material Theme Builder export or a Fluent 2 export. It is converted on the server by the platform's rules; nothing in it is run.">
-        {(control) => <input {...control} type="file" name="zip" accept=".zip,application/zip" onChange={() => inspect({ light: '', dark: '' })} className={controlClass} data-testid="zip-file" />}
+        {(control) => <input {...control} type="file" name="zip" accept=".zip,application/zip" onChange={() => {
+          setInspection(undefined);
+          setUpload({ earlier: state });
+          inspect({ light: '', dark: '' });
+        }} className={controlClass} data-testid="zip-file" />}
       </Field>
+      <div aria-live="polite" data-testid="zip-steps">
+        {upload ? <CompileStepper label="Upload checks" steps={uploadSteps({ inspection, result: upload.earlier === state ? idleState : state })} /> : null}
+      </div>
       {inspection?.vendor ? (
         <p className="text-300 text-foreground-2" data-testid="zip-vendor">
           Detected: {inspection.vendor.label}.
@@ -352,5 +365,45 @@ export function ShadcnImportForm({ presets }: Readonly<{ presets: PresetOption[]
       </div>
       <FormStatus state={state} />
     </form>
+  );
+}
+
+export interface Source {
+  id: string;
+  label: string;
+  heading: string;
+  form: ReactNode;
+}
+
+/** Shows one way to start a draft at a time. Without JavaScript there is no picker and every form is on the page. */
+export function SourcePicker({ sources }: Readonly<{ sources: Source[] }>) {
+  const hydrated = useHydrated();
+  const [selected, setSelected] = useState(sources[0].id);
+  return (
+    <div className="flex flex-col gap-l">
+      {hydrated ? (
+        <fieldset className="flex flex-wrap gap-s" data-testid="source-picker">
+          <legend className="sr-only">Start from</legend>
+          {sources.map((source) => (
+            <label
+              key={source.id}
+              className="cursor-pointer rounded-control border-thin border-stroke-2 px-m py-xs text-300 has-checked:border-brand has-checked:bg-background-2 has-checked:font-semibold has-focus-visible:focus-ring"
+            >
+              <input type="radio" name="source" value={source.id} checked={selected === source.id} onChange={() => setSelected(source.id)} className="sr-only" />
+              {source.label}
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
+      {sources.map((source, i) => (
+        // `hidden`, not unmounted: a form keeps what was entered while another source is looked at.
+        <div key={source.id} data-source="" hidden={selected !== source.id}>
+          <section aria-labelledby={`start-${source.id}`} className={cn('flex flex-col gap-m', !hydrated && i > 0 && 'border-t-thin border-stroke-2 pt-l')}>
+            <h3 id={`start-${source.id}`}>{source.heading}</h3>
+            {source.form}
+          </section>
+        </div>
+      ))}
+    </div>
   );
 }

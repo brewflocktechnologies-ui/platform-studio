@@ -1,7 +1,9 @@
 /**
- * The MongoDB storage (DS_STORAGE=mongo) against a real MongoDB, in a database of its own that is dropped afterwards.
- * Skipped unless MONGO_TEST_URI is set (a connection string whose user may create databases):
+ * The MongoDB storage (DS_STORAGE=mongo). With MONGO_TEST_URI set (a connection string whose user may create databases)
+ * it runs against a real MongoDB, in a database of its own that is dropped afterwards:
  *   MONGO_TEST_URI="mongodb+srv://..." pnpm --filter dashboard exec vitest run test/mongo-storage.test.ts
+ * Without it, the same tests run against a small in-memory stand-in for the database (test/fake-mongo.ts): what the
+ * storage sends is checked, not MongoDB's own behaviour.
  */
 import { randomUUID } from 'node:crypto';
 import { MongoClient, type Db } from 'mongodb';
@@ -14,19 +16,24 @@ import { seedInput } from '../src/server/studio/inputs';
 import { emptyEmbedSettings, LockTimeoutError, type VersionRecord } from '../src/server/studio/repository';
 import { createStudio } from '../src/server/studio/studio';
 import { createTenantRegistry } from '../src/tenants';
+import { fakeDb } from './fake-mongo';
 import { initech, seedTenants, woff2Bytes } from './helpers';
 
 const uri = process.env.MONGO_TEST_URI;
 const dbName = `mvpds_test_${randomUUID().slice(0, 8)}`;
 
-describe.skipIf(!uri)('MongoDB storage', () => {
-  let client: MongoClient;
+describe(uri ? 'MongoDB storage' : 'MongoDB storage (in-memory stand-in)', () => {
+  let client: MongoClient | undefined;
   let db: Db;
   const provider = async () => db;
 
   beforeAll(async () => {
-    client = await new MongoClient(uri!, { serverSelectionTimeoutMS: 15_000 }).connect();
-    db = client.db(dbName);
+    if (uri) {
+      client = await new MongoClient(uri, { serverSelectionTimeoutMS: 15_000 }).connect();
+      db = client.db(dbName);
+    } else {
+      db = fakeDb();
+    }
   });
   afterAll(async () => {
     await db?.dropDatabase();

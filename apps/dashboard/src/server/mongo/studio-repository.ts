@@ -20,6 +20,9 @@ import { normalizeTenant, tenantProblems, withSystem, type Tenant, type TenantRe
 import { asEmbedSettings, emptyEmbedSettings, LockTimeoutError, type EmbedSettings, type StudioDraft, type StudioRepository, type VersionRecord } from '../studio/repository';
 import { isDuplicateKey, openCollections, type DbProvider } from './client';
 
+/** The order a plain `.sort()` gives (UTF-16 code units), stated: ids and versions are ASCII, and the file store sorts the same way. */
+const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 export interface MongoStudioRepositoryOptions {
   /** How long to wait for a lock before giving up. */
   lockTimeoutMs?: number;
@@ -117,7 +120,7 @@ export class MongoStudioRepository implements StudioRepository {
       drafts.find({ _id: { $regex: mine } }, { projection: { _id: 1 } }).toArray(),
       versions.distinct('systemId', { systemId: { $regex: mine } }),
     ]);
-    return [...new Set([...draftIds.map((d) => d._id), ...versionIds])].sort();
+    return [...new Set([...draftIds.map((d) => d._id), ...versionIds])].sort(byCodeUnit);
   }
 
   async deleteSystemRecords(systemId: string): Promise<void> {

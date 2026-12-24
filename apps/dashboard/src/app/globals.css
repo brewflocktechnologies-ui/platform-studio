@@ -21,7 +21,7 @@
   background-color: var(--ds-color-surface-canvas);
   overflow: hidden;
   /* The frame draws the border, radius and shadow, not the chat window shell inside it. */
-  & > ds-chat-panel::part(panel) {
+  > ds-chat-panel::part(panel) {
     border-style: none;
     box-shadow: none;
   }
@@ -35,7 +35,7 @@
   box-shadow: none;
   background-color: var(--ds-color-surface-canvas);
   overflow: hidden;
-  & > ds-chat-panel::part(panel) {
+  > ds-chat-panel::part(panel) {
     border-style: none;
     box-shadow: none;
   }
@@ -57,4 +57,17 @@
   padding-block: var(--ds-spacing-s);
   padding-inline: var(--ds-spacing-l);
   background-color: var(--ds-color-surface-card);
+}
+
+/* Without script the Studio shows every step and every fallback form, and no stepper (it has nothing to switch them with). */
+/* (In the base layer: the reset's own `[hidden]` is important and layered, so an unlayered rule would lose to it.) */
+@layer base {
+  html:not([data-js]) [data-step][hidden],
+  html:not([data-js]) [data-without-script][hidden],
+  html:not([data-js]) [data-source][hidden] {
+    display: block !important;
+  }
+  html:not([data-js]) [data-wizard-nav] {
+    display: none !important;
+  }
 }

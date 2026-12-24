@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { documentAttributes, systemModeScript, tokensStylesheetHref } from '@ds/engine/next';
-import { resolvePublished, tenantRegistry } from '../server/design-systems';
+import { resolvePublished } from '../server/design-systems';
 import { publishedFontFaces } from '../server/published-font';
 import { requestModePreference, requestSystemId, requestTenant } from '../server/request';
-import { findStudioTenant } from '../server/studio-access';
+import { findStudioTenant, isStudioAdminRequest } from '../server/studio-access';
 import { ColorModeProvider } from './color-mode';
 import { displayName } from './display-name';
 import { ModeToggle } from './mode-toggle';
 import { NavLink } from './nav-link';
-import { TenantSwitcher } from './tenant-switcher';
+// import { TenantSwitcher } from './tenant-switcher'; // The header's tenant switcher is switched off for now (see below).
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -28,9 +28,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const [tenant, preference] = await Promise.all([requestTenant(), requestModePreference()]);
   const published = await resolvePublished(await requestSystemId(tenant));
   const { systemId, version } = published;
-  const [fontFaces, studioTenant] = await Promise.all([publishedFontFaces(published), findStudioTenant()]);
+  const [fontFaces, studioTenant, admin] = await Promise.all([publishedFontFaces(published), findStudioTenant(), isStudioAdminRequest()]);
+  // The header's tenant switcher is switched off for now; the admin's Tenant step opens each tenant's own Studio.
   // The tenant list is shown only where the Studio is open (never on a host that gets a 404 there).
-  const switchable = studioTenant ? (await tenantRegistry.all()).map(({ id, name, host }) => ({ id, name, host })) : [];
+  // const switchable = studioTenant ? (await tenantRegistry.all()).map(({ id, name, host }) => ({ id, name, host })) : [];
 
   return (
     <html lang="en" {...documentAttributes(systemId, preference)} suppressHydrationWarning>
@@ -38,6 +39,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <link rel="stylesheet" href={tokensStylesheetHref('/ds', systemId, version)} />
         {fontFaces ? <style data-testid="tenant-font-face">{fontFaces}</style> : null}
         <script dangerouslySetInnerHTML={{ __html: systemModeScript() }} />
+        {/* `data-js` tells the stylesheet that script runs: without it the Studio shows every step and fallback form (globals.css). */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.dataset.js='';" }} />
       </head>
       <body>
         <ColorModeProvider systemId={systemId} initialPreference={preference}>
@@ -49,11 +52,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <span className="text-200 text-foreground-3">Studio</span>
             </div>
             <nav aria-label="Main" className="flex items-center gap-xs">
-              {studioTenant ? <NavLink href="/tenant-ds">Tenant DS</NavLink> : null}
-              {studioTenant ? <NavLink href="/chat-widget-customisation">Chat Widget Customisation</NavLink> : null}
+              {studioTenant ? <NavLink href="/tenant-ds" designHref={admin ? '/tenant-ds?step=systems' : undefined}>Tenant Design System</NavLink> : null}
+              {studioTenant ? <NavLink href="/chat-widget-customisation" hideOnTenantList={admin}>Chatwidget Customisation</NavLink> : null}
             </nav>
             <div className="ms-auto flex items-center gap-l">
-              {studioTenant && switchable.length > 1 ? <TenantSwitcher tenants={switchable} currentId={studioTenant.id} /> : null}
+              {/* {studioTenant && switchable.length > 1 ? <TenantSwitcher tenants={switchable} currentId={studioTenant.id} /> : null} */}
               <ModeToggle />
             </div>
           </header>

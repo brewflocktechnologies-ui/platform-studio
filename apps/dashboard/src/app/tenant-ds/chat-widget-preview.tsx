@@ -21,12 +21,13 @@
  * show here as they will on the site once the backend is connected; the embed's panel reads their
  * settings but does not show them yet. A call or a form's answers go nowhere.
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DetailedHTMLProps, type HTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DetailedHTMLProps, type HTMLAttributes, type RefObject } from 'react';
 import { cn } from '@ds/react';
 import { DesignSystemProvider } from '@ds/engine/react';
 import {
   BADGE_DEFAULTS,
   CHATBAR_DEFAULTS,
+  iconOverridesOf,
   isDismissKey,
   LAUNCHER_DEFAULTS,
   launcherLabel,
@@ -728,14 +729,23 @@ function Dock({
   mode: ColorMode;
 }>) {
   const { layout = LAYOUT_DEFAULTS, chat } = widget;
-  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    // As the embed: Escape closes a popup first, then the chat (dialogs and menus handle their own).
-    if (!isDismissKey(event.nativeEvent) || event.defaultPrevented || visit.confirmOpen) return;
-    if (visit.overlay) visit.closeOverlay();
-    else if (visit.open) visit.closeChat();
-  };
+  // A listener on the dock, not an `onKeyDown` on it: the dock is no control, it only watches the keys of what is inside.
+  const dock = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = dock.current;
+    if (!element) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      // As the embed: Escape closes a popup first, then the chat (dialogs and menus handle their own).
+      if (!isDismissKey(event) || event.defaultPrevented || visit.confirmOpen) return;
+      if (visit.overlay) visit.closeOverlay();
+      else if (visit.open) visit.closeChat();
+    };
+    element.addEventListener('keydown', onKeyDown);
+    return () => element.removeEventListener('keydown', onKeyDown);
+  });
   return (
     <div
+      ref={dock}
       // As the embed: the margins, smaller on a phone, where the open window fills the screen.
       className={cn(
         'pointer-events-none absolute flex justify-end gap-m *:pointer-events-auto',
@@ -746,7 +756,6 @@ function Dock({
       data-testid="chat-preview-dock"
       data-corner={layout.corner}
       data-compact={compact ? '' : undefined}
-      onKeyDown={onKeyDown}
     >
       {visit.open ? (
         // As the loader's frame: its size, shrinking to fit a short page (the trigger keeps its own) and a narrow one.
@@ -972,6 +981,17 @@ export function ChatWidgetPreview({ system, widget, sampleGreeting, focus, repla
   // The embed never shows the greeting with the chat card: the card takes its place.
   const greeting = card ? undefined : (widget.greeting ?? (showSample ? sampleGreeting : undefined));
   const visit = useVisit(widget, greeting, focus, replay);
+  // The icon settings replace icons everywhere in the preview, as `data-icon-*` do on the site (the library keeps them in one place).
+  const iconOverrides = JSON.stringify(iconOverridesOf(widget.chat));
+  useEffect(() => {
+    let current = true;
+    void customElements.whenDefined('ds-icon').then(() => {
+      if (current) (window as unknown as { dsSetIconOverrides?: (icons: Record<string, string>) => void }).dsSetIconOverrides?.(JSON.parse(iconOverrides) as Record<string, string>);
+    });
+    return () => {
+      current = false;
+    };
+  }, [iconOverrides]);
   // A badge field shows a sample count on the closed trigger.
   const sampleUnread = focus?.key?.startsWith('badge') ?? false;
   const note =

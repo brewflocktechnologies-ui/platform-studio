@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { canonicalVersion, parseArtifacts } from '@brewflocktechnologies-ui/design-tokens';
@@ -62,5 +62,17 @@ describe('recompile on a canonical minor', () => {
     // platform, acme and globex render built-in systems, so only initech is considered.
     expect(await recompile(c)).toEqual([{ tenantId: 'initech', systemId: 'initech', status: 'failed', from: '1.2.0', reason: 'no recorded input for the current version' }]);
     expect(await c.store.getCurrent('initech')).toBe('1.2.0');
+  });
+});
+
+describe('a recompile that cannot finish', () => {
+  it('reports a version it could not write, and a lock it could not take, and goes on', async () => {
+    const c = await published();
+    compiledAgainst(c.dir, 'initech', '1.1.0', '1.0.0');
+    const save = vi.spyOn(c.repository, 'saveVersion').mockRejectedValueOnce(new Error('disk full'));
+    expect(await recompile(c)).toEqual([{ tenantId: 'initech', systemId: 'initech', status: 'failed', from: '1.1.0', reason: 'recompile failed: disk full' }]);
+    save.mockRestore();
+    vi.spyOn(c.repository, 'withLock').mockRejectedValueOnce(new Error('lock busy'));
+    expect(await recompile(c)).toEqual([{ tenantId: 'initech', systemId: 'initech', status: 'failed', reason: 'recompile failed: lock busy' }]);
   });
 });

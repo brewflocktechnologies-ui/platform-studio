@@ -7,6 +7,8 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
+    "test:coverage": "pnpm -r --filter dashboard --filter @ds/embed --filter @ds/embed-auth --filter @ds/engine --filter @ds/react exec vitest run --coverage --coverage.reporter=lcov",
+    "sonar:coverage": "pnpm test:coverage && node scripts/sonar-coverage.mjs",
     "registry": "pnpm --filter @ds/react registry",
     "dashboard": "pnpm --filter dashboard dev",
     "dashboard:e2e": "pnpm --filter @ds/embed build && pnpm --filter dashboard e2e",

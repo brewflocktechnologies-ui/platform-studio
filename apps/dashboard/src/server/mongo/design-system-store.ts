@@ -16,6 +16,9 @@ import {
 } from '@brewflocktechnologies-ui/design-tokens';
 import { isDuplicateKey, openCollections, type Artifact, type DbProvider } from './client';
 
+/** The order a plain `.sort()` gives (UTF-16 code units), stated: ids and versions are ASCII, and the file store sorts the same way. */
+const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 const toFiles = (artifacts: DesignSystemArtifacts): Artifact[] => artifactNames.map((name) => ({ name, content: artifacts[name] }));
 const fromFiles = (files: Artifact[]): DesignSystemArtifacts => Object.fromEntries(files.map((f) => [f.name, f.content])) as unknown as DesignSystemArtifacts;
 
@@ -77,12 +80,12 @@ export class MongoDesignSystemStore implements DesignSystemStore {
   async listVersions(id: string) {
     assertValidSystemId(id);
     const docs = await (await this.#c()).dsVersions.find({ systemId: id }, { projection: { version: 1 } }).toArray();
-    return docs.map((d) => d.version).sort();
+    return docs.map((d) => d.version).sort(byCodeUnit);
   }
 
   async listSystems() {
     const docs = await (await this.#c()).dsCurrent.find({}, { projection: { _id: 1 } }).toArray();
-    return docs.map((d) => d._id).sort();
+    return docs.map((d) => d._id).sort(byCodeUnit);
   }
 
   async getCurrent(id: string) {
