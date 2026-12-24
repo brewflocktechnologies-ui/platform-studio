@@ -18,6 +18,8 @@ import {
   GREET_TEXT_MAX_LENGTH,
   HINT_CHOICES,
   HINT_MAX_LENGTH,
+  ICON_NAMES,
+  iconSettingKey,
   LAUNCHER_CHOICES,
   LAYOUT_CHOICES,
 } from '@ds/embed/config';
@@ -42,6 +44,49 @@ const flag = (key: string, label: string, hint?: string): FieldSpec => ({ key, l
 const seconds = (key: string, label: string, hint?: string): FieldSpec => ({ key, label, kind: 'seconds', ...(hint ? { hint } : {}) });
 const count = (key: string, label: string, max: number, hint?: string): FieldSpec => ({ key, label, kind: 'count', max, ...(hint ? { hint } : {}) });
 const color = (key: string, label: string, hint: string): FieldSpec => ({ key, label, kind: 'color', hint });
+
+/** Where each icon is drawn, for the Icons section (the field's hint and the catalogue's labels). */
+export const ICON_USES: Readonly<Record<(typeof ICON_NAMES)[number], string>> = {
+  'alert-circle': 'Reserved for error notices',
+  'arrow-up': 'The send button when "Send icon" is arrow-up',
+  bell: 'Not drawn by default; available for the launcher, bar and greeting icons',
+  camera: 'Not drawn by default; available for the other icon settings',
+  chat: 'The launcher and the chat bar when no launcher or bar icon is set',
+  'chat-lines': 'Not drawn by default; available for the other icon settings',
+  check: 'A sent message’s tick, and the sent-state badge',
+  'chevron-down': 'The chat bar’s tab chevron, the select arrow and the launcher’s "chevron-down" open icon',
+  close: 'Every close button: the chat window, the greeting, the welcome card, the consent note and dialogs',
+  'double-check': 'A delivered or read message’s ticks',
+  download: 'The "Download transcript" menu item',
+  gift: 'Not drawn by default; available for the other icon settings',
+  heart: 'Not drawn by default; available for the other icon settings',
+  'help-circle': 'Not drawn by default; available for the launcher, bar and greeting icons',
+  image: 'The "Send an image" menu item',
+  info: 'The consent note',
+  maximize: 'The chat window’s expand button',
+  'message-circle': 'Not drawn by default; available for the launcher, bar and greeting icons',
+  'message-square': 'The chat status badge',
+  minimize: 'The chat window’s collapse button',
+  'more-horizontal': 'The chat options menu button',
+  paperclip: 'The attach button of the composer',
+  phone: 'The voice call button',
+  plus: 'Not drawn by default; available for the other icon settings',
+  power: 'The "End chat" menu item',
+  rotate: 'The image cropper’s rotate button',
+  send: 'Every send button, and the welcome card’s start button and the bar’s call to action',
+  smile: 'The emoji button of the composer',
+  sparkles: 'The greeting’s default icon',
+  star: 'Not drawn by default; available for the other icon settings',
+  video: 'The video call button',
+  volume: 'Not drawn by default; available for the other icon settings',
+};
+const iconTitle = (name: string): string => name.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
+/** An icon replaced everywhere it is drawn: a registry icon name or an https image address. */
+const iconSetting = (name: (typeof ICON_NAMES)[number]): FieldSpec =>
+  text(iconSettingKey(name), `${iconTitle(name)} icon`, URL_MAX, {
+    hint: `${ICON_USES[name]}. A registry icon name (e.g. star) or an image address (https; http only on localhost); empty: the built-in icon.`,
+    placeholder: name,
+  });
 
 /** Every setting the embed reads, by its dataset name; the catalogue places each one once. */
 export const widgetFieldSpecs: Readonly<Record<string, FieldSpec>> = Object.fromEntries(
@@ -92,6 +137,8 @@ export const widgetFieldSpecs: Readonly<Record<string, FieldSpec>> = Object.from
     text('endChatCancelLabel', 'Cancel button', CHAT_LABEL_MAX_LENGTH),
     text('poweredBy', 'Powered by', CHAT_NAME_MAX_LENGTH, { hint: 'Empty for no footer.' }),
     text('poweredByLink', 'Powered by link', URL_MAX, { hint: 'https only (http only on localhost); opens in a new tab.', placeholder: 'https://example.com', url: true }),
+    // Icons, everywhere they are drawn
+    ...ICON_NAMES.map(iconSetting),
     // Trigger and corner
     choice('trigger', 'Trigger', LAYOUT_CHOICES.trigger, 'launcher: the round button. chatbar: a bar at the bottom of the page. chatcard: a card with a heading and a call to action, which becomes the bar once the chat has been opened and closed (no greeting with the card).'),
     choice('corner', 'Corner', LAYOUT_CHOICES.corner, 'end and start follow the text direction (end is the right in left-to-right pages); the top corners open the chat below the trigger.'),

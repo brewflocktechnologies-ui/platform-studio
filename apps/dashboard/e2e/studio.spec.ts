@@ -224,7 +224,8 @@ test.describe('(6) accessibility (axe, WCAG 2.1 A/AA)', () => {
 
   /** The page, then the previews: those render the draft's own colours, which may fail on purpose. */
   async function scan(page: Page) {
-    await page.waitForFunction(() => customElements.get('ds-button') !== undefined);
+    // The Lit components load with the design steps; the tenant list has none.
+    if (await page.locator('script[src="/vendor/ds-lit.js"]').count()) await page.waitForFunction(() => customElements.get('ds-button') !== undefined);
     const builder = new AxeBuilder({ page }).withTags(tags);
     for (const selector of previews) builder.exclude(selector);
     expect((await builder.analyze()).violations).toEqual([]);
@@ -236,7 +237,7 @@ test.describe('(6) accessibility (axe, WCAG 2.1 A/AA)', () => {
   }
 
   test('the platform Studio (tenants, start forms, live preview)', async ({ page }) => {
-    await page.goto('/tenant-ds');
+    await page.goto('/tenant-ds?step=systems');
     await startForm(page, 'Brand basics');
     await expect(page.getByTestId('seed-preview')).toBeVisible();
     await scan(page);
@@ -368,12 +369,30 @@ test('the embed snippet uses the tenant’s own, stable system id after its firs
   );
 });
 
-test('the admin Studio shows one step at a time, and keeps the step over a reload', async ({ page }) => {
+test('the admin host lists the tenants, Manage tenant opens the steps, Manage all tenants goes back; the step survives a reload', async ({ page }) => {
+  // The opening page is the tenants alone, Platform's own included.
   await page.goto('/tenant-ds');
-  await expect(page.getByTestId('wizard-tenant')).toHaveAttribute('aria-current', 'step');
-  await expect(page.getByTestId('source-picker')).toBeHidden();
-  await page.getByTestId('wizard-next').click();
+  await expect(page.getByTestId('tenant-list')).toBeVisible();
+  await expect(page.getByTestId('wizard-steps')).toHaveCount(0);
+  await expect(page.getByTestId('tenant-design-platform')).toBeVisible();
+  await page.getByTestId('tenant-design-platform').click();
   await expect(page.getByTestId('wizard-systems')).toHaveAttribute('aria-current', 'step');
+  await expect(page.getByTestId('wizard-tenant')).toHaveCount(0);
+  await expect(page.getByTestId('tenant-list')).toBeHidden();
+  // The navigation never sends the admin back to the list, from the steps or from the widget page.
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Tenant Design System' }).click();
+  await expect(page.getByTestId('wizard-systems')).toHaveAttribute('aria-current', 'step');
+  await expect(page.getByTestId('tenant-list')).toHaveCount(0);
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Chatwidget Customisation' }).click();
+  await expect(page).toHaveURL(/\/chat-widget-customisation/);
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Tenant Design System' }).click();
+  await expect(page.getByTestId('wizard-systems')).toBeVisible();
+  await expect(page.getByTestId('tenant-list')).toHaveCount(0);
+  await page.getByTestId('manage-tenants').click();
+  await expect(page.getByTestId('tenant-list')).toBeVisible();
+  await expect(page.getByTestId('wizard-steps')).toHaveCount(0);
+  await page.getByTestId('tenant-design-platform').click();
+  await expect(page.getByTestId('source-picker')).toBeHidden();
   await page.getByTestId('wizard-next').click();
   await expect(page.getByTestId('wizard-start')).toHaveAttribute('aria-current', 'step');
   await expect(page.getByTestId('source-picker')).toBeVisible();
@@ -396,6 +415,9 @@ test('the admin host opens a tenant’s own Studio, which has the steps too', as
   // A tenant's steps start at its design systems: no Tenant step.
   await expect(page.getByTestId('wizard-systems')).toHaveAttribute('aria-current', 'step');
   await expect(page.getByTestId('wizard-tenant')).toHaveCount(0);
+  // Every Studio links to the tenant list, which is on the admin host.
+  await expect(page.getByTestId('manage-tenants')).toHaveText('Manage all tenants');
+  await expect(page.getByTestId('manage-tenants')).toHaveAttribute('href', `http://localhost:${E2E_PORT}/tenant-ds`);
   const wizard = await startForm(page, 'Brand basics');
   await wizard.getByRole('button', { name: 'Use these basics' }).click();
   await expect(page.getByTestId('gate-status')).toHaveText('The draft passes the publish gate.');

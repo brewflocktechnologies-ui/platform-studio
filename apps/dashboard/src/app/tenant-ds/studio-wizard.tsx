@@ -40,7 +40,7 @@ function StepArrow({ label, path, target, onSelect }: Readonly<{ label: string; 
   );
 }
 
-/** The numbered circles joined by a line: filled for the open step, outlined in the brand colour up to it. */
+/** The numbered circles joined by a line: filled for the open step and the steps done before it; a step ahead that has a check result shows it in the number's colour. A step's result is also read out to screen readers. */
 function Stepper({ steps, current, onSelect }: Readonly<{ steps: WizardStep[]; current: string; onSelect: (id: string) => void }>) {
   const index = steps.findIndex((s) => s.id === current);
   const line = (reached: boolean) => cn('absolute top-[1rem] h-[2px] w-1/2', reached ? 'bg-brand' : 'bg-stroke-2');
@@ -51,6 +51,7 @@ function Stepper({ steps, current, onSelect }: Readonly<{ steps: WizardStep[]; c
         {steps.map((step, i) => {
           const mark = step.mark ? marks[step.mark] : undefined;
           const active = i === index;
+          const done = i < index;
           return (
             <li key={step.id} className="relative min-w-[5.5rem] flex-1">
               {i > 0 ? <span aria-hidden="true" className={cn(line(i <= index), 'left-0')} /> : null}
@@ -66,7 +67,7 @@ function Stepper({ steps, current, onSelect }: Readonly<{ steps: WizardStep[]; c
                   aria-hidden="true"
                   className={cn(
                     'flex size-[2rem] items-center justify-center rounded-full border-thick text-300 font-semibold',
-                    active ? 'border-brand bg-brand text-on-brand' : cn('bg-surface-card', i < index ? 'border-brand' : 'border-stroke-2', mark?.className ?? 'text-foreground-1'),
+                    active || done ? 'border-brand bg-brand text-on-brand' : cn('border-stroke-2 bg-surface-card', mark?.className ?? 'text-foreground-1'),
                   )}
                 >
                   {i + 1}

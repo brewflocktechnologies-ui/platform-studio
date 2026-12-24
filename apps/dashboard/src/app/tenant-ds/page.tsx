@@ -7,7 +7,7 @@ import { isVariantOf, seedTenants, variantName, type Tenant } from '../../tenant
 import { presets } from '../../server/catalog';
 import { embedRegistry, embedSettings, repository, resolvePublished, store, studio, tenantRegistry } from '../../server/design-systems';
 import { platformOrigin } from '../../server/embed/config';
-import { editedTenant, isStudioAdminRequest, studioTenant, tenantStudioUrl } from '../../server/studio-access';
+import { adminStudioUrl, editedTenant, isStudioAdminRequest, studioTenant, tenantStudioUrl } from '../../server/studio-access';
 import { draftFontFaceCss, fontFamilyName } from '../../server/studio/fonts';
 import { mappingChoices, sourcePaths } from '../../server/studio/inputs';
 import type { StudioDraft, VersionRecord } from '../../server/studio/repository';
@@ -214,7 +214,7 @@ function ValueOriginSummary({ draft }: Readonly<{ draft: DraftOrigins }>) {
   );
 }
 
-async function TenantsSection({ hostTenantId, selectedId }: Readonly<{ hostTenantId: string; selectedId: string }>) {
+async function TenantsSection({ hostTenantId }: Readonly<{ hostTenantId: string }>) {
   const tenants = await tenantRegistry.all();
   // A tenant's design is edited in its own Studio, on its own host.
   const studioUrls = new Map(await Promise.all(tenants.map(async (t) => [t.id, await tenantStudioUrl(t.host)] as const)));
@@ -224,7 +224,7 @@ async function TenantsSection({ hostTenantId, selectedId }: Readonly<{ hostTenan
     return undefined;
   };
   return (
-    <Card headingLevel={2} title="Tenants" actions={<AddTenant />} subtitle="Each tenant edits its design system in its own Studio, on its own host. Open it from here.">
+    <Card headingLevel={2} title="Tenants" actions={<AddTenant />} subtitle="Manage tenant opens a tenant's own Studio on its host; this host's own design system is edited here.">
       <div className="flex flex-col gap-l">
         <TableScroll>
           <table id="tenants-table" tabIndex={-1} className={`${tableClass} focus:outline-hidden`} data-testid="tenant-list">
@@ -249,15 +249,9 @@ async function TenantsSection({ hostTenantId, selectedId }: Readonly<{ hostTenan
                   <td className={`${cellClass} font-monospace`}>{t.systems.join(', ')}</td>
                   <td className={cellClass}>
                     <div className="flex items-center gap-s">
-                      {t.id === selectedId ? (
-                        <span className="rounded-control bg-brand px-s py-xxs text-200 font-semibold text-on-brand" data-testid={`tenant-selected-${t.id}`}>
-                          Selected
-                        </span>
-                      ) : (
-                        <a href={studioUrls.get(t.id)} className="text-brand-foreground underline whitespace-nowrap" data-testid={`tenant-design-${t.id}`}>
-                          Edit design<span className="sr-only"> of {t.name}</span>
-                        </a>
-                      )}
+                      <a href={t.id === hostTenantId ? '/tenant-ds?step=systems' : studioUrls.get(t.id)} className="text-brand-foreground underline whitespace-nowrap" data-testid={`tenant-design-${t.id}`}>
+                        Manage tenant<span className="sr-only"> of {t.name}</span>
+                      </a>
                       <TenantRowActions id={t.id} name={t.name} host={t.host} refusal={refusal(t)} />
                     </div>
                   </td>
@@ -707,12 +701,39 @@ export default async function StudioPage({ searchParams }: Readonly<{ searchPara
   if (!systemId) notFound();
   const [colors, admin] = await Promise.all([colorDefaults(tenant, systemId), isStudioAdminRequest()]);
 
+  // The admin host opens on the tenants alone; Manage tenant leads into a tenant's design steps (an address that names a step, tenant or system).
+  // Every host links to the tenant list: the admin host's own, or the admin host from a tenant's.
+  const manageUrl = admin ? '/tenant-ds' : await adminStudioUrl();
+  const designing = !admin || Boolean(params.step || params.tenant || params.system);
+  if (!designing) {
+    return (
+      <>
+        <div className="flex flex-col gap-xs">
+          <h1 className="text-700 leading-600">Design System Studio</h1>
+          <p className="text-400 text-foreground-2">Choose a tenant to work on its design system.</p>
+        </div>
+        <TenantsSection hostTenantId={hostTenant.id} />
+      </>
+    );
+  }
+
   return (
     <>
       {/* Lit components for the previews: an esbuild bundle (scripts/build-lit.mjs), defined in the browser only. */}
       <script type="module" src="/vendor/ds-lit.js" async />
       <div className="flex flex-col gap-xs">
-        <h1 className="text-700 leading-600">Design System Studio</h1>
+        <div className="flex flex-wrap items-center justify-between gap-m">
+          <h1 className="text-700 leading-600">Design System Studio</h1>
+          {manageUrl ? (
+            <a
+              href={manageUrl}
+              className="rounded-control border-thin border-stroke-2 px-m py-xs text-300 text-brand-foreground underline focus-visible:focus-ring"
+              data-testid="manage-tenants"
+            >
+              Manage all tenants
+            </a>
+          ) : null}
+        </div>
         <p className="text-400 text-foreground-2">
           {tenant.name} on <span className="font-monospace">{tenant.host}</span>, rendering <span className="font-monospace">{tenant.systemId}</span>.
         </p>
@@ -723,28 +744,24 @@ export default async function StudioPage({ searchParams }: Readonly<{ searchPara
         ) : null}
         {otherTenant ? (
           <p className="rounded-control border-thin border-warning-border bg-warning-background px-m py-s text-300 text-warning-foreground" data-testid="editing-tenant">
-            You are editing {tenant.name} from the admin host. Publishing changes what {tenant.host} renders.{' '}
-            <a href="/tenant-ds" className="underline">
-              Back to {hostTenant.name}
-            </a>
+            You are editing {tenant.name} from the admin host. Publishing changes what {tenant.host} renders.
           </p>
         ) : null}
       </div>
 
-      <DesignTab tenant={tenant} hostTenantId={hostTenant.id} systemId={systemId} colors={colors} admin={admin} step={openingStep(params)} />
+      <DesignTab tenant={tenant} hostTenantId={hostTenant.id} systemId={systemId} colors={colors} step={openingStep(params)} />
     </>
   );
 }
 
-/** The admin host shows the steps one at a time with the tenants apart; a tenant's Studio is one page. */
+/** The design steps, one at a time; the tenants are listed apart (the admin host's opening page). */
 async function DesignTab({
   tenant,
   hostTenantId,
   systemId,
   colors,
-  admin,
   step,
-}: Readonly<{ tenant: Tenant; hostTenantId: string; systemId: string; colors: ColorDefaults; admin: boolean; step?: string }>) {
+}: Readonly<{ tenant: Tenant; hostTenantId: string; systemId: string; colors: ColorDefaults; step?: string }>) {
   const otherTenant = tenant.id === hostTenantId ? undefined : tenant.id;
   const parts = await draftParts(tenant, systemId, otherTenant);
   const startDraft = (
@@ -773,19 +790,17 @@ async function DesignTab({
     <EmbedSection tenant={tenant} systemId={systemId} />
   );
 
-  // Every host shows the steps one at a time; only the admin host has the Tenant step first, a tenant's starts at its design systems.
-  const tenants = admin ? <TenantsSection hostTenantId={hostTenantId} selectedId={tenant.id} /> : undefined;
   return (
     <TenantProvider tenantId={otherTenant}>
       <SystemProvider systemId={systemId}>
-        <StudioWizard initialStep={step} draftStamp={parts.stamp} steps={wizardSteps(parts, { tenants, systems, startDraft, versions, embed })} />
+        <StudioWizard initialStep={step} draftStamp={parts.stamp} steps={wizardSteps(parts, { systems, startDraft, versions, embed })} />
       </SystemProvider>
     </TenantProvider>
   );
 }
 
 /** The Studio's steps, one per block, each draft step marked with how the draft stands on it. */
-function wizardSteps(parts: DraftParts, blocks: { tenants?: ReactNode; systems: ReactNode; startDraft: ReactNode; versions: ReactNode; embed: ReactNode }): WizardStep[] {
+function wizardSteps(parts: DraftParts, blocks: { systems: ReactNode; startDraft: ReactNode; versions: ReactNode; embed: ReactNode }): WizardStep[] {
   const { report } = parts;
   const failures = report?.contrast.filter((r) => !r.pass).length ?? 0;
   let draft: WizardStep['mark'];
@@ -796,7 +811,6 @@ function wizardSteps(parts: DraftParts, blocks: { tenants?: ReactNode; systems: 
   }
   const needsDraft = <p className="text-300 text-foreground-2">Nothing to show yet: start a draft first.</p>;
   return [
-    ...(blocks.tenants ? [{ id: 'tenant', label: 'Tenant', content: blocks.tenants }] : []),
     { id: 'systems', label: 'Design systems', content: blocks.systems },
     { id: 'start', label: 'Start', content: blocks.startDraft },
     { id: 'draft', label: 'Draft', mark: draft, content: parts.overview },

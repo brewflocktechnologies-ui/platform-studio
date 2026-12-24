@@ -79,6 +79,14 @@ describe('what is sent, but wrong', () => {
     const other = parseWidget(form({ greetHeading: 'x'.repeat(100_000) }));
     expect(other.ok === true || other.state.status === 'error').toBe(true);
   });
+  it('an icon setting is a registry name or an https address, checked as the other addresses are', () => {
+    const named = parseWidget(form({ iconClose: 'star', iconSend: 'https://cdn.example.com/send.svg' }));
+    expect(named).toMatchObject({ ok: true });
+    if (named.ok) expect(named.value.chat).toMatchObject({ iconClose: 'star', iconSend: 'https://cdn.example.com/send.svg' });
+    failed(parseWidget(form({ iconClose: 'http://example.com/x.svg' })));
+    expect(parseWidget(form({ iconClose: 'http://localhost:4000/x.svg' }))).toMatchObject({ ok: false });
+    expect(parseWidget(form({ iconClose: 'http://localhost:4000/x.svg' }), { allowLocalhost: true })).toMatchObject({ ok: true });
+  });
   it('an export zip must be there and not over the limit', async () => {
     expect(exportZipUpload(form())).toEqual({ error: 'Choose the export (.zip).' });
     const big = new File(['x'], 'export.zip');
@@ -90,5 +98,13 @@ describe('what is sent, but wrong', () => {
     const small = form({ zip: new File([new Uint8Array([1, 2, 3])], 'x.zip') });
     expect(exportZipUpload(small)).toHaveProperty('upload');
     failed(await parseExportZip(small, 'Initech'));
+  });
+});
+
+describe('the host of a new tenant', () => {
+  it('is the id followed by .localhost when left empty, and a name without a dot gets .localhost', () => {
+    expect(parseCreateTenant(form({ id: 'initech', name: 'Initech' }))).toMatchObject({ ok: true, value: { host: 'initech.localhost' } });
+    expect(parseCreateTenant(form({ id: 'initech', name: 'Initech', host: 'shop' }))).toMatchObject({ ok: true, value: { host: 'shop.localhost' } });
+    expect(parseCreateTenant(form({ id: 'initech', name: 'Initech', host: 'Shop.Example.com' }))).toMatchObject({ ok: true, value: { host: 'shop.example.com' } });
   });
 });

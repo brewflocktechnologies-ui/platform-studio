@@ -24,9 +24,11 @@ export async function openAddTenant(page: Page): Promise<Locator> {
   return page.getByRole('form', { name: 'Add a tenant' });
 }
 
-/** The admin host's first step lists the tenants. */
+/** The admin host opens on the tenant list; from a tenant's design steps, Manage tenants leads back to it. */
 export async function showTenants(page: Page) {
-  await showStep(page, 'tenant');
+  const back = page.getByTestId('manage-tenants');
+  if (await back.count()) await back.click();
+  await page.getByTestId('tenant-list').waitFor();
 }
 
 /** Registers `<id>.localhost` from the platform admin host's Studio. */
@@ -51,7 +53,7 @@ const sourceOf: Record<string, string> = {
 };
 
 /** Opens a step of the admin host's layout; a tenant's Studio is one page and has none. */
-export async function showStep(page: Page, id: 'tenant' | 'systems' | 'start' | 'draft' | 'mapping' | 'contrast' | 'preview' | 'font' | 'publish' | 'embed') {
+export async function showStep(page: Page, id: 'systems' | 'start' | 'draft' | 'mapping' | 'contrast' | 'preview' | 'font' | 'publish' | 'embed') {
   await page.getByTestId('source-picker').waitFor({ state: 'attached' });
   const step = page.getByTestId(`wizard-${id}`);
   if (await step.count()) await step.click();

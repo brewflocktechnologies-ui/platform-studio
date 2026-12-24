@@ -218,12 +218,21 @@ describe('the admin host', () => {
     state.host = ADMIN_HOST;
   });
 
-  it('starts at the tenants, each with a link to its own Studio on its own host', async () => {
+  it('opens on the tenants alone, each with a link to manage it; Platform\'s own opens the design steps here', async () => {
     const markup = await page();
-    expect(stepIds(markup)[0]).toBe('tenant');
+    expect(stepIds(markup)).toEqual([]);
     expect(markup).toContain('data-testid="tenant-list"');
     expect(markup).toContain('href="http://initech.localhost:3100/tenant-ds"');
-    expect(markup).toContain('data-testid="tenant-selected-platform"');
+    expect(markup).toContain('href="/tenant-ds?step=systems"');
+    expect(markup).toContain('Manage tenant');
+  });
+
+  it('shows the design steps (without a Tenant step) and the Manage all tenants button once a step is named', async () => {
+    const markup = await page({ step: 'systems' });
+    expect(stepIds(markup)[0]).toBe('systems');
+    expect(markup).not.toContain('data-testid="tenant-list"');
+    expect(markup).toContain('data-testid="manage-tenants"');
+    expect(markup).toContain('Manage all tenants');
   });
 
   it('can still be pointed at a tenant by ?tenant=, with a warning and the embed left to its own host', async () => {

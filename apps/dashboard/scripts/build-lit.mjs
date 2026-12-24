@@ -12,7 +12,15 @@ const app = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 await build({
   // The package exports `./define` for `import` only, so resolve it as ESM (createRequire would refuse it).
-  entryPoints: [fileURLToPath(import.meta.resolve('@brewflocktechnologies-ui/lit-components/define'))],
+  // The entry registers every tag and hands the page `window.dsSetIconOverrides`, the one function of the library the
+  // previews call (the Customisation page's icon settings), bound to the same module instance as the tags.
+  stdin: {
+    contents: `import ${JSON.stringify(fileURLToPath(import.meta.resolve('@brewflocktechnologies-ui/lit-components/define')))};
+import { setIconOverrides } from ${JSON.stringify(fileURLToPath(import.meta.resolve('@brewflocktechnologies-ui/lit-components')))};
+window.dsSetIconOverrides = setIconOverrides;`,
+    resolveDir: app,
+    loader: 'js',
+  },
   outfile: join(app, 'public', 'vendor', 'ds-lit.js'),
   bundle: true,
   format: 'esm',

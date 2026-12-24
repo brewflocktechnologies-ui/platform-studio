@@ -48,6 +48,17 @@ export async function tenantStudioUrl(tenantHost: string): Promise<string> {
 }
 
 /**
+ * Where tenants are managed: the configured admin host (`STUDIO_ADMIN_HOST`, with its port), reached with this request's
+ * scheme. Undefined when no admin host is configured.
+ */
+export async function adminStudioUrl(): Promise<string | undefined> {
+  const admin = process.env.STUDIO_ADMIN_HOST?.trim().toLowerCase();
+  if (!admin) return undefined;
+  const proto = (await headers()).get('x-forwarded-proto')?.split(',')[0]?.trim() === 'https' ? 'https' : 'http';
+  return `${proto}://${admin}/tenant-ds`;
+}
+
+/**
  * The tenant this request edits: the host's own, or, on the admin host only, any registered tenant it names.
  * Undefined for a tenant the request may not edit, or that does not exist.
  */

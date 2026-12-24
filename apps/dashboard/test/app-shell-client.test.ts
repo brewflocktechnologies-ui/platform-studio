@@ -7,9 +7,9 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { createElement as h } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const nav = vi.hoisted(() => ({ path: '/tenant-ds' }));
+const nav = vi.hoisted(() => ({ path: '/tenant-ds', query: '' }));
 const act_ = vi.hoisted(() => ({ issue: vi.fn(), remove: vi.fn() }));
-vi.mock('next/navigation', () => ({ usePathname: () => nav.path }));
+vi.mock('next/navigation', () => ({ usePathname: () => nav.path, useSearchParams: () => new URLSearchParams(nav.query) }));
 vi.mock('next/link', () => ({ default: ({ href, children, ...rest }: { href: string; children: unknown } & Record<string, unknown>) => h('a', { href, ...rest }, children as never) }));
 vi.mock('../src/app/tenant-ds/actions', () => {
   const idle = async () => ({ status: 'idle' as const });
@@ -41,6 +41,39 @@ describe('NavLink', () => {
     nav.path = '/other';
     render(h(NavLink, { href: '/tenant-ds', children: 'Tenant DS' }));
     expect(screen.getByText('Tenant DS').hasAttribute('aria-current')).toBe(false);
+  });
+
+  it('with a design address (the admin host) stays on the design steps, or the list, and never sends the admin back to the list', () => {
+    nav.path = '/tenant-ds';
+    nav.query = 'step=publish';
+    render(h(NavLink, { href: '/tenant-ds', designHref: '/tenant-ds?step=systems', children: 'Design' }));
+    expect(screen.getByText('Design').getAttribute('href')).toBe('/tenant-ds?step=publish');
+    cleanup();
+    nav.query = '';
+    render(h(NavLink, { href: '/tenant-ds', designHref: '/tenant-ds?step=systems', children: 'Design' }));
+    expect(screen.getByText('Design').getAttribute('href')).toBe('/tenant-ds');
+    cleanup();
+    nav.path = '/chat-widget-customisation';
+    render(h(NavLink, { href: '/tenant-ds', designHref: '/tenant-ds?step=systems', children: 'Design' }));
+    expect(screen.getByText('Design').getAttribute('href')).toBe('/tenant-ds?step=systems');
+    nav.path = '/tenant-ds';
+  });
+
+  it('can stay hidden on the tenant list and appear once a tenant\'s design steps are open', () => {
+    nav.path = '/tenant-ds';
+    nav.query = '';
+    render(h(NavLink, { href: '/chat-widget-customisation', hideOnTenantList: true, children: 'Widget' }));
+    expect(screen.queryByText('Widget')).toBeNull();
+    cleanup();
+    nav.query = 'step=systems';
+    render(h(NavLink, { href: '/chat-widget-customisation', hideOnTenantList: true, children: 'Widget' }));
+    expect(screen.getByText('Widget')).toBeTruthy();
+    cleanup();
+    nav.query = '';
+    nav.path = '/chat-widget-customisation';
+    render(h(NavLink, { href: '/chat-widget-customisation', hideOnTenantList: true, children: 'Widget' }));
+    expect(screen.getByText('Widget')).toBeTruthy();
+    nav.path = '/tenant-ds';
   });
 });
 

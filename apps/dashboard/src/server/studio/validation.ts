@@ -13,6 +13,7 @@ import { canonicalNames } from '../catalog';
 import { convertExportZip, EXPORT_ZIP_LIMITS } from './export-zip';
 import { FONT_NAME_PATTERN, MAX_FONT_BYTES, woff2Problem } from './fonts';
 import { publishBumps, type PublishBump } from './versions';
+import { ICON_SETTING_KEYS } from '@ds/embed/config';
 import { datasetKey, WIDGET_FIELDS, WIDGET_URL_FIELDS } from './widget';
 
 /** What a Studio form shows after submitting. */
@@ -73,12 +74,19 @@ function color(form: FormData, name: string, errors: Record<string, string>): st
 
 // ------------------------------------------------------------------ tenants
 
+/** The host a new tenant is reached on: what was typed, `<id>.localhost` when nothing was, and a bare name (no dot) gets `.localhost`. */
+export function tenantHost(id: string, typed: string): string {
+  if (!typed) return id ? `${id}.localhost` : '';
+  return typed.includes('.') || typed === 'localhost' ? typed : `${typed}.localhost`;
+}
+
 export function parseCreateTenant(form: FormData): Parsed<Pick<Tenant, 'id' | 'name' | 'host'>> {
   const fields = {
     id: (text(form, 'id') ?? '').toLowerCase(),
     name: text(form, 'name') ?? '',
-    host: normalizeHost(text(form, 'host')),
+    host: '',
   };
+  fields.host = tenantHost(fields.id, normalizeHost(text(form, 'host')));
   const { systemId: _, ...problems } = tenantProblems({ ...fields, systemId: 'default' });
   return Object.keys(problems).length ? invalid(problems as Record<string, string>) : ok(fields);
 }
@@ -317,6 +325,8 @@ export function parseKeyId(form: FormData): Parsed<string> {
 
 /** Longest image or link address the Studio saves (the loader reads any length, so snippets out there keep working). */
 export const WIDGET_URL_MAX = 2048;
+/** A registry icon name (what an icon setting holds when it is not an address). */
+const ICON_NAME_FORMAT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
  * The problem with an image or link address field (`|`-separated for a list), or undefined. Stricter than the loader,
@@ -352,8 +362,10 @@ export function parseWidget(form: FormData, { allowLocalhost = false }: { allowL
     return invalid(attribute ? { [datasetKey(attribute)]: message } : {}, attribute ? 'Check the highlighted fields.' : message);
   }
   const urlErrors = Object.fromEntries(
-    WIDGET_URL_FIELDS.flatMap((key) => {
-      const problem = dataset[key] ? urlProblem(dataset[key], allowLocalhost) : undefined;
+    [...WIDGET_URL_FIELDS, ...ICON_SETTING_KEYS].flatMap((key) => {
+      const value = dataset[key];
+      // An icon setting is a registry icon name or an address: only an address is checked as one.
+      const problem = value && !(ICON_SETTING_KEYS.includes(key as never) && ICON_NAME_FORMAT.test(value.trim())) ? urlProblem(value, allowLocalhost) : undefined;
       return problem ? [[key, problem]] : [];
     }),
   );
