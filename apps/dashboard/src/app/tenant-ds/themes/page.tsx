@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { store, tenantRegistry } from '../../../server/design-systems';
 import { isStudioAdminRequest, studioTenant } from '../../../server/studio-access';
 import { listThemes } from '../../../server/themes';
+import { linkClass } from '../ui';
 import { ThemeCard } from './theme-card';
 
 export const metadata: Metadata = { title: 'Tenant themes · Canonical DS Dashboard' };
@@ -32,13 +33,13 @@ export default async function ThemesPage() {
       {/* Lit components for the previews: an esbuild bundle (scripts/build-lit.mjs), defined in the browser only. */}
       <script type="module" src="/vendor/ds-lit.js" async />
       <div className="flex flex-col gap-xs">
-        <h1 className="text-700 leading-600">Tenant themes</h1>
+        <h1 className="text-600 leading-400 font-semibold">Tenant themes</h1>
         <p className="text-400 text-foreground-2" data-testid="themes-count">
           {tenantCount} {tenantCount === 1 ? 'tenant' : 'tenants'}
           {variantCount ? `, ${variantCount} extra design ${systemNoun}` : ''}. Open a card for its light and dark preview.
         </p>
         <p className="text-300">
-          <a href="/tenant-ds" className="text-brand-foreground underline">
+          <a href="/tenant-ds" className={linkClass}>
             Back to the Studio
           </a>
         </p>

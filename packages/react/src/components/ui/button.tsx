@@ -12,7 +12,7 @@ const buttonVariants = cva(
   [
     'inline-flex items-center justify-center gap-s min-h-control min-w-control px-control-x',
     'border-thin border-transparent rounded-control',
-    'font-base text-300 font-semibold whitespace-nowrap no-underline align-middle cursor-pointer select-none',
+    'font-base text-300 font-medium whitespace-nowrap no-underline align-middle cursor-pointer select-none',
     'transition duration-120 motion-reduce:transition-none',
     // Two-tone focus ring, keyboard focus only. `outline-hidden` keeps a cue in forced-colours mode.
     'focus:outline-hidden focus-visible:focus-ring',

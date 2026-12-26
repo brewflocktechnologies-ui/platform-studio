@@ -1,5 +1,5 @@
 import { Card } from '@ds/react';
-import { canonicalTokens, colorModes, parseArtifacts, presetList, type ColorMode } from '@brewflocktechnologies-ui/design-tokens';
+import { canonicalTokens, colorModes, parseArtifacts, presetList, type ColorMode, type DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
 import type { CompileReport, Issue } from '@brewflocktechnologies-ui/design-tokens/compile';
 import { notFound, redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -39,7 +39,7 @@ import { DtcgImportForm, ExportZipForm, SeedWizard, ShadcnImportForm, SourcePick
 import { StudioWizard, type WizardStep } from './studio-wizard';
 import { SystemProvider, TenantProvider } from './system-context';
 import { CodeBlock } from './code-block';
-import { Badge, cellClass, headCellClass, headRowClass, Panel, rowClass, Swatch, tableClass, TableScroll } from './ui';
+import { Badge, cellClass, headCellClass, headRowClass, linkButtonClass, linkClass, Panel, rowClass, Swatch, tableClass, TableScroll } from './ui';
 
 const presetOptions = presetList.map((p) => ({ value: p.id, label: p.label }));
 const flowLabels: Record<StudioDraft['flow'], string> = {
@@ -101,6 +101,52 @@ function IssueList({ id, title, issues, tone }: Readonly<{ id: string; title: st
 }
 
 const colourTokens = new Set<string>(canonicalTokens.filter((t) => t.type === 'color' || t.type === 'shadow').map((t) => t.name));
+
+/** Every token of the draft with its light and dark value and where each came from, in the canonical order. */
+function TokenValues({ system }: Readonly<{ system: DesignSystem }>) {
+  const order = new Map(canonicalTokens.map((t, i) => [t.name, i]));
+  const types = new Map(canonicalTokens.map((t) => [t.name, t.type]));
+  const names = [...new Set([...Object.keys(system.tokens.light), ...Object.keys(system.tokens.dark)])].sort((a, b) => (order.get(a) ?? 1e6) - (order.get(b) ?? 1e6) || a.localeCompare(b));
+  const value = (mode: ColorMode, name: string) => {
+    const v = system.tokens[mode][name];
+    if (v === undefined) return <span className="text-foreground-3">none</span>;
+    return types.get(name) === 'color' ? <Swatch value={v} /> : <span className="font-monospace text-200 break-all">{v}</span>;
+  };
+  const origin = (name: string) => {
+    const [l, d] = [system.manifest.origins.light[name], system.manifest.origins.dark[name]];
+    return l === d ? l : `${l ?? 'none'} / ${d ?? 'none'}`;
+  };
+  return (
+    <details open className="flex flex-col gap-s" data-testid="token-values">
+      <summary className="cursor-pointer text-300 font-semibold">All tokens ({names.length}) with their light and dark values</summary>
+      <TableScroll>
+        <table className={tableClass}>
+          <caption className="sr-only">Every token of the draft, light and dark</caption>
+          <thead>
+            <tr className={headRowClass}>
+              <th scope="col" className={`w-1/3 ${headCellClass}`}>Token</th>
+              <th scope="col" className={headCellClass}>Light</th>
+              <th scope="col" className={headCellClass}>Dark</th>
+              <th scope="col" className={headCellClass}>Origin</th>
+            </tr>
+          </thead>
+          <tbody>
+            {names.map((name) => (
+              <tr key={name} className={rowClass} data-testid="token-row">
+                <th scope="row" className={`${cellClass} text-start font-monospace text-200 font-regular break-all`}>
+                  {name}
+                </th>
+                <td className={cellClass}>{value('light', name)}</td>
+                <td className={cellClass}>{value('dark', name)}</td>
+                <td className={`${cellClass} text-200 text-foreground-3`}>{origin(name)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableScroll>
+    </details>
+  );
+}
 
 function ContrastReport({ report }: Readonly<{ report: CompileReport }>) {
   const suggestions = new Map(report.suggestions.map((s) => [`${s.mode}|${s.fg}|${s.bg}`, s]));
@@ -249,7 +295,7 @@ async function TenantsSection({ hostTenantId }: Readonly<{ hostTenantId: string 
                   <td className={`${cellClass} font-monospace`}>{t.systems.join(', ')}</td>
                   <td className={cellClass}>
                     <div className="flex items-center gap-s">
-                      <a href={t.id === hostTenantId ? '/tenant-ds?step=systems' : studioUrls.get(t.id)} className="text-brand-foreground underline whitespace-nowrap" data-testid={`tenant-design-${t.id}`}>
+                      <a href={t.id === hostTenantId ? '/tenant-ds?step=systems' : studioUrls.get(t.id)} className={linkButtonClass} data-testid={`tenant-design-${t.id}`}>
                         Manage tenant<span className="sr-only"> of {t.name}</span>
                       </a>
                       <TenantRowActions id={t.id} name={t.name} host={t.host} refusal={refusal(t)} />
@@ -261,7 +307,7 @@ async function TenantsSection({ hostTenantId }: Readonly<{ hostTenantId: string 
           </table>
         </TableScroll>
         <p className="text-300">
-          <a href="/tenant-ds/themes" className="text-brand-foreground underline" data-testid="themes-link">
+          <a href="/tenant-ds/themes" className={linkClass} data-testid="themes-link">
             View every tenant&apos;s theme, light and dark
           </a>
         </p>
@@ -385,6 +431,7 @@ async function draftParts(tenant: Tenant, systemId: string, otherTenant?: string
               data-testid="contrast-report"
             >
               <ContrastReport report={report} />
+              <TokenValues system={system} />
             </Card>
     ) : null,
     preview: system ? (
@@ -526,7 +573,7 @@ async function EmbedSection({ tenant, systemId }: Readonly<{ tenant: Tenant; sys
             The launcher hint, the greeting and the chat window&apos;s copy and features are its data-* attributes:{' '}
             <a
               href={embedded === tenant.systemId ? '/chat-widget-customisation' : `/chat-widget-customisation?system=${encodeURIComponent(embedded)}`}
-              className="text-brand-foreground underline"
+              className={linkClass}
               data-testid="embed-customise-link"
             >
               customise them on the Customisation page
@@ -658,7 +705,7 @@ async function SystemsSection({ tenant, systemId, otherTenant }: Readonly<{ tena
                 className={
                   c.id === systemId
                     ? 'rounded-control bg-brand px-m py-xs text-300 font-semibold text-on-brand'
-                    : 'rounded-control border-thin border-stroke-2 px-m py-xs text-300 text-brand-foreground underline'
+                    : linkButtonClass
                 }
                 data-testid={`system-option-${c.id}`}
               >
@@ -714,7 +761,7 @@ export default async function StudioPage({ searchParams }: Readonly<{ searchPara
     return (
       <>
         <div className="flex flex-col gap-xs">
-          <h1 className="text-700 leading-600">Design System Studio</h1>
+          <h1 className="text-600 leading-400 font-semibold">Design System Studio</h1>
           <p className="text-400 text-foreground-2">Choose a tenant to work on its design system.</p>
         </div>
         <TenantsSection hostTenantId={hostTenant.id} />
@@ -728,11 +775,11 @@ export default async function StudioPage({ searchParams }: Readonly<{ searchPara
       <script type="module" src="/vendor/ds-lit.js" async />
       <div className="flex flex-col gap-xs">
         <div className="flex flex-wrap items-center justify-between gap-m">
-          <h1 className="text-700 leading-600">Design System Studio</h1>
+          <h1 className="text-600 leading-400 font-semibold">Design System Studio</h1>
           {manageUrl ? (
             <a
               href={manageUrl}
-              className="rounded-control border-thin border-stroke-2 px-m py-xs text-300 text-brand-foreground underline focus-visible:focus-ring"
+              className={linkButtonClass}
               data-testid="manage-tenants"
             >
               Manage all tenants

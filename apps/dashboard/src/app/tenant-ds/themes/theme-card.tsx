@@ -10,7 +10,7 @@ import { cn } from '@ds/react';
 import type { DesignSystem } from '@brewflocktechnologies-ui/design-tokens';
 import type { ThemeEntry } from '../../../server/themes';
 import { DesignSystemPreview } from '../preview';
-import { Swatch } from '../ui';
+import { linkClass, Swatch } from '../ui';
 
 type Preview = { status: 'idle' } | { status: 'loading' } | { status: 'ready'; system: DesignSystem } | { status: 'error'; message: string };
 
@@ -80,7 +80,7 @@ export function ThemeCard({ entry, studioUrl }: Readonly<{ entry: ThemeEntry; st
           </dl>
         ) : null}
         <p className="text-300">
-          <a href={studioUrl} className="text-brand-foreground underline">
+          <a href={studioUrl} className={linkClass}>
             Open {tenant.name}&apos;s Studio
           </a>
         </p>

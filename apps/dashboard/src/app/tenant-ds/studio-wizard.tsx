@@ -67,12 +67,16 @@ function Stepper({ steps, current, onSelect }: Readonly<{ steps: WizardStep[]; c
                   aria-hidden="true"
                   className={cn(
                     'flex size-[2rem] items-center justify-center rounded-full border-thick text-300 font-semibold',
-                    active || done ? 'border-brand bg-brand text-on-brand' : cn('border-stroke-2 bg-surface-card', mark?.className ?? 'text-foreground-1'),
+                    active
+                      ? 'border-brand bg-brand text-on-brand'
+                      : done
+                        ? 'border-success-foreground bg-success-background text-success-foreground'
+                        : cn('border-stroke-2 bg-surface-card', mark?.className ?? 'text-foreground-1'),
                   )}
                 >
                   {i + 1}
                 </span>
-                <span className={cn('text-200 whitespace-nowrap', active ? 'font-semibold text-brand-foreground' : 'text-foreground-1')}>{step.label}</span>
+                <span className={cn('text-200 whitespace-nowrap', active ? 'font-semibold text-foreground-1' : 'text-foreground-2')}>{step.label}</span>
                 {mark ? <span className="sr-only">, {mark.text}</span> : null}
               </button>
             </li>
