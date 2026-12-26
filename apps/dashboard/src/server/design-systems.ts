@@ -8,6 +8,7 @@ import { createPublishedResolver } from './published';
 import { CURRENT_TTL_SECONDS, fonts, pointerStamp, repository, store, tenantRegistry } from './storage';
 import { embedAllowsLocalhost, studioMutationsAllowed } from './embed/config';
 import { createEmbedSettingsService } from './studio/embed-settings';
+import { builtInFontFile } from './built-in-root';
 import { createStudio } from './studio/studio';
 
 export { embedRegistry } from './storage';
@@ -36,6 +37,7 @@ export const studio = createStudio({
   repository,
   fonts,
   presets,
+  builtInFont: (presetId, sha256) => builtInFontFile(presetId, sha256, process.env.DS_BUILTIN_STORE_ROOT),
   tenants: tenantRegistry,
   seed: seedTenants,
   // This worker renders the new version on its next request; others see the pointer's new stamp.
