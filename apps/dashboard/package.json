@@ -18,7 +18,7 @@
     "recompile": "tsx --env-file-if-exists=.env.development scripts/recompile.ts"
   },
   "dependencies": {
-    "@brewflocktechnologies-ui/design-tokens": "0.1.0",
+    "@brewflocktechnologies-ui/design-tokens": "0.2.0",
     "@ds/embed": "workspace:*",
     "@ds/embed-auth": "workspace:*",
     "@ds/engine": "workspace:*",

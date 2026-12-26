@@ -20,7 +20,7 @@
   "dependencies": {
     "@ds/engine": "workspace:*",
     "lit": "3.3.3",
-    "@brewflocktechnologies-ui/design-tokens": "0.1.0"
+    "@brewflocktechnologies-ui/design-tokens": "0.2.0"
   },
   "devDependencies": {
     "@size-limit/preset-small-lib": "14.3.0",
