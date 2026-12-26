@@ -416,6 +416,26 @@ describe('hint and greeting', () => {
     expect(shownWhenFocused).toBe(true);
   });
 
+  it('marks the launcher flat (no shadow) from data-launcher-flat', async () => {
+    expect(launcherOf(await mount(options({ launcherFlat: '' }))).hasAttribute('data-flat')).toBe(true);
+  });
+
+  it('marks the panel frame flat (no shadow) from data-window-flat, and only then', async () => {
+    const flat = await mount(options({ windowFlat: '' }));
+    await openPanel(flat);
+    expect(frameOf(flat)!.hasAttribute('data-flat')).toBe(true);
+  });
+
+  it('leaves the panel frame’s shadow without data-window-flat', async () => {
+    const widget = await mount();
+    await openPanel(widget);
+    expect(frameOf(widget)!.hasAttribute('data-flat')).toBe(false);
+  });
+
+  it('leaves the launcher’s shadow without data-launcher-flat', async () => {
+    expect(launcherOf(await mount()).hasAttribute('data-flat')).toBe(false);
+  });
+
   it('keeps the launcher’s defaults without data-launcher-*', async () => {
     const widget = await mount();
     const launcher = launcherOf(widget);

@@ -55,6 +55,7 @@ declare module 'react' {
         ring?: string;
         'hide-on-open'?: boolean;
         'hover-dots'?: boolean;
+        'data-flat'?: string;
         attention?: string;
         icon?: string;
         'open-icon'?: string;
@@ -125,6 +126,7 @@ declare module 'react' {
         'onds-expand-toggle'?: On<{ expanded: boolean }>;
       }>;
       'ds-welcome-card': LitElementProps<{
+        'data-flat'?: string;
         heading?: string;
         description?: string;
         'start-heading'?: string;
@@ -520,6 +522,7 @@ function ChatWindow({
         )}
         {visit.view === 'welcome' ? (
           <ds-welcome-card
+            data-flat={chat.windowFlat ? '' : undefined}
             heading={welcomeHeading(chat.welcomeHeading)}
             description={chat.welcomeDescription}
             start-heading={chat.welcomeStartHeading}
@@ -766,6 +769,7 @@ function Dock({
           )}
           data-testid="chat-preview-window"
           data-view={visit.view}
+          data-flat={chat.windowFlat ? '' : undefined}
         >
           <ChatWindow widget={widget} visit={visit} compact={compact} mode={mode} />
         </div>
@@ -796,6 +800,7 @@ function Launcher({ widget, visit, unread, label }: Readonly<{ widget: EmbedWidg
       ring={launcher.ring}
       hide-on-open={launcher.hideOnOpen}
       hover-dots={launcher.hoverDots}
+      data-flat={launcher.flat ? '' : undefined}
       attention={launcher.attention}
       icon={launcher.icon}
       open-icon={launcher.openIcon}

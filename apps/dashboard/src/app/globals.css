@@ -27,6 +27,20 @@
   }
 }
 
+/* The launcher without its shadow, as the embed's `data-launcher-flat` (widget.ts): its shadow is the shadow.16 token. */
+ds-chat-launcher[data-flat] {
+  --ds-shadow-16: 0 0 0 transparent;
+}
+
+/* As the embed's `data-window-flat` (widget.ts, panel.css): the frame and the welcome card without their shadows. */
+.chat-window[data-flat] {
+  box-shadow: none;
+}
+ds-welcome-card[data-flat] {
+  --ds-shadow-8: 0 0 0 transparent;
+  --ds-shadow-16: 0 0 0 transparent;
+}
+
 /* Expanded is wider only: the height stays. */
 /* On a phone-sized screen (compact) the embed's open panel fills the screen with no frame of its own. */
 @utility chat-window-compact {

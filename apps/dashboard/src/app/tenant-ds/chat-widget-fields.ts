@@ -116,6 +116,7 @@ export const widgetFieldSpecs: Readonly<Record<string, FieldSpec>> = Object.from
     color('welcomeTopDark', 'Top colour (dark mode)', 'Empty: the light mode colours.'),
     color('welcomeBottomDark', 'Bottom colour (dark mode)', 'Empty: the dark top colour (or the light bottom, without a dark top).'),
     choice('welcomeHeadingSize', 'Heading size', CHAT_CHOICES.welcomeHeadingSize),
+    flag('windowFlat', 'No shadow on the chat window', 'The chat window’s frame and the welcome card have no shadow. Menus and popups inside keep theirs.'),
     flag('welcomeClamp', 'Limit lines', 'The heading at most three lines and the description at most two, ending in ….'),
     text('consent', 'Consent note', CHAT_TEXT_MAX_LENGTH, { hint: 'Shown above the conversation until dismissed; empty for none.' }),
     text('quickReplies', 'Quick replies', CHAT_REPLIES_MAX * (CHAT_LABEL_MAX_LENGTH + 1), { hint: `Up to ${CHAT_REPLIES_MAX} suggested answers under the agent’s first message, separated by |; empty for none.`, placeholder: 'Track my order | Talk to a person' }),
@@ -171,6 +172,7 @@ export const widgetFieldSpecs: Readonly<Record<string, FieldSpec>> = Object.from
     choice('launcherShape', 'Launcher shape', LAUNCHER_CHOICES.shape, 'circle, rounded or square corners (the corner sizes are radius tokens).'),
     choice('launcherRing', 'Outline ring', LAUNCHER_CHOICES.ring, 'An outline in color.brand.ring: always, only on hover, or none.'),
     flag('launcherHideOnOpen', 'Hide the launcher while the chat is open', 'The chat window’s close button and Escape close it.'),
+    flag('launcherFlat', 'No shadow', 'No shadow under the launcher. A hint with the high elevation loses its shadow too.'),
     flag('launcherHoverDots', 'Loading dots on hover', 'Three moving dots replace the icon while the pointer is over the launcher.'),
     choice('launcherAttention', 'Attention motion', LAUNCHER_CHOICES.attention, 'Plays three times after load; never under reduced motion. Timing: motion.duration.attention.'),
     // Launcher hint
