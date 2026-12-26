@@ -11,7 +11,7 @@ import { normalizeHost, tenantProblems, variantProblem, type Tenant } from '../.
 import { cornerOptions, densityOptions, fontStacks, isOption, type FontStackId } from '../../studio/options';
 import { canonicalNames } from '../catalog';
 import { convertExportZip, EXPORT_ZIP_LIMITS } from './export-zip';
-import { FONT_NAME_PATTERN, MAX_FONT_BYTES, woff2Problem } from './fonts';
+import { FONT_NAME_PATTERN, MAX_FONT_BYTES, fontWeightProblem, woff2Problem } from './fonts';
 import { publishBumps, type PublishBump } from './versions';
 import { ICON_SETTING_KEYS } from '@ds/embed/config';
 import { datasetKey, WIDGET_FIELDS, WIDGET_URL_FIELDS } from './widget';
@@ -266,9 +266,17 @@ export function parseFix(form: FormData): Parsed<{ mode: ColorMode; fg: string; 
 
 // ------------------------------------------------------------------ fonts
 
-export async function parseFontUpload(form: FormData): Promise<Parsed<{ name: string; fallback: FontStackId; bytes: Uint8Array }>> {
+export async function parseFontUpload(form: FormData): Promise<Parsed<{ name: string; fallback: FontStackId; bytes: Uint8Array; weight?: string; style?: 'normal' | 'italic' }>> {
   const errors: Record<string, string> = {};
   const name = text(form, 'name') ?? '';
+  const weight = text(form, 'weight')?.trim() || undefined;
+  const style = text(form, 'style') || undefined;
+  if (weight) {
+    const problem = fontWeightProblem(weight);
+    if (problem) errors.weight = problem;
+  }
+  if (style && style !== 'normal' && style !== 'italic') errors.style = 'Choose normal or italic.';
+  if (style && !weight) errors.weight = 'Choose the weight this file is for.';
   const fallback = text(form, 'fallback');
   const upload = file(form, 'file');
   if (!checked(form, 'attest')) errors.attest = 'Confirm that your licence allows embedding this font on the web.';
@@ -284,7 +292,7 @@ export async function parseFontUpload(form: FormData): Promise<Parsed<{ name: st
     if (problem) errors.file = problem;
   }
   if (Object.keys(errors).length || !bytes) return invalid(errors);
-  return ok({ name, fallback: fallback as FontStackId, bytes });
+  return ok({ name, fallback: fallback as FontStackId, bytes, ...(weight ? { weight } : {}), ...(style ? { style: style as 'normal' | 'italic' } : {}) });
 }
 
 // ------------------------------------------------------------------ publish and rollback

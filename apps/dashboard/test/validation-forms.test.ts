@@ -1,4 +1,5 @@
 /** The form parsers with nothing, the wrong type or too much sent: each answers with the fields to fix, never throws. */
+import { woff2Bytes } from './helpers';
 import { describe, expect, it } from 'vitest';
 import {
   exportZipUpload,
@@ -54,6 +55,25 @@ describe('nothing sent', () => {
     expect(parseResetWidget(form()).ok).toBeDefined();
     expect(parsePublish(form()).ok).toBeDefined();
     expect(parseTemplate(form()).ok).toBeDefined();
+  });
+});
+
+describe('a font file with a weight', () => {
+  const upload = (extra: Record<string, string>) => {
+    const f = form({ name: 'Brewflock Sans', fallback: 'system', attest: 'on', ...extra });
+    f.set('file', new File([woff2Bytes()], 'x.woff2'));
+    return f;
+  };
+  it('reads an optional weight and style', async () => {
+    expect(await parseFontUpload(upload({}))).toMatchObject({ ok: true });
+    expect(await parseFontUpload(upload({ weight: '700' }))).toMatchObject({ ok: true, value: { weight: '700' } });
+    expect(await parseFontUpload(upload({ weight: '100 900', style: 'italic' }))).toMatchObject({ ok: true, value: { weight: '100 900', style: 'italic' } });
+  });
+  it('refuses a weight that is not one, a style without a weight and an unknown style', async () => {
+    failed(await parseFontUpload(upload({ weight: 'bold' })));
+    failed(await parseFontUpload(upload({ weight: '1200' })));
+    failed(await parseFontUpload(upload({ style: 'italic' })));
+    failed(await parseFontUpload(upload({ weight: '400', style: 'oblique' })));
   });
 });
 

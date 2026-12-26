@@ -17,11 +17,23 @@ import type { FontStackId } from '../../studio/options';
 export const studioFlows = ['template', 'seed', 'dtcg', 'shadcn'] as const;
 export type StudioFlow = (typeof studioFlows)[number];
 
-/** An uploaded web font: the file is in the font store under its SHA-256. */
+/** One file of an uploaded family: the file is in the font store under its SHA-256. */
+export interface FontFaceRef {
+  sha256: string;
+  /** `font-weight` descriptor: one weight (`700`) or a variable range (`100 900`). Absent: the CSS default, 400. */
+  weight?: string;
+  /** `font-style` descriptor. Absent: `normal`. */
+  style?: 'normal' | 'italic';
+}
+
+/** An uploaded web font family: one file, or one file per weight and style. */
 export interface FontRef {
   /** Display name; the CSS family is namespaced as `ds-<tenant>-<slug of name>`. */
   name: string;
+  /** The first file. Kept for records written before families had several (read them with `fontFaces`). */
   sha256: string;
+  /** Every file of the family. Absent in records written before: then the family is the one file in `sha256`. */
+  faces?: FontFaceRef[];
   /** System stack used until (and if) the font loads. */
   fallback: FontStackId;
   /** When the uploader attested a web-embedding licence. */

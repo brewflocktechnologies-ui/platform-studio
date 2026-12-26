@@ -214,7 +214,7 @@ export async function applyFixAction(_prev: ActionState, form: FormData): Promis
 export async function uploadFontAction(_prev: ActionState, form: FormData): Promise<ActionState> {
   return run(form, () => parseFontUpload(form), async (tenant, font, systemId) => {
     await studio.setFont(tenant, systemId, font);
-    return `${font.name} is the draft's base font.`;
+    return font.weight ? `${font.name} ${font.weight}${font.style === 'italic' ? ' italic' : ''} is part of the draft's base font.` : `${font.name} is the draft's base font.`;
   });
 }
 

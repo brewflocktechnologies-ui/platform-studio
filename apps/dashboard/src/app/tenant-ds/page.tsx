@@ -8,7 +8,7 @@ import { presets } from '../../server/catalog';
 import { embedRegistry, embedSettings, repository, resolvePublished, store, studio, tenantRegistry } from '../../server/design-systems';
 import { platformOrigin } from '../../server/embed/config';
 import { adminStudioUrl, editedTenant, isStudioAdminRequest, studioTenant, tenantStudioUrl } from '../../server/studio-access';
-import { draftFontFaceCss, fontFamilyName } from '../../server/studio/fonts';
+import { draftFontFaceCss, fontFaces, fontFamilyName } from '../../server/studio/fonts';
 import { mappingChoices, sourcePaths } from '../../server/studio/inputs';
 import type { StudioDraft, VersionRecord } from '../../server/studio/repository';
 import { MAPPING_FIELD_PREFIX } from '../../server/studio/validation';
@@ -399,12 +399,17 @@ async function draftParts(tenant: Tenant, systemId: string, otherTenant?: string
     ) : null,
     font: (
       <>
-        <Card headingLevel={2} title="Font" subtitle="Upload a web font for the base font family. Only .woff2 files you are licensed to embed.">
+        <Card headingLevel={2} title="Font" subtitle="Upload a web font for the base font family: one file, or one file per weight under the same name. Only .woff2 files you are licensed to embed.">
           <div className="flex flex-col gap-m">
             {draft.font ? (
               <p className="text-300" data-testid="draft-font">
-                Current: {draft.font.name}, CSS family <span className="font-monospace">{fontFamilyName(systemId, draft.font.name)}</span>, falling back to{' '}
-                {fontStacks[draft.font.fallback].label}.
+                Current: {draft.font.name}, CSS family <span className="font-monospace">{fontFamilyName(systemId, draft.font.name)}</span>
+                {fontFaces(draft.font).length > 1 || fontFaces(draft.font)[0]?.weight
+                  ? ` (${fontFaces(draft.font)
+                      .map((f) => `${f.weight ?? '400'}${f.style === 'italic' ? ' italic' : ''}`)
+                      .join(', ')})`
+                  : ''}
+                , falling back to {fontStacks[draft.font.fallback].label}.
               </p>
             ) : null}
             <FontForm />

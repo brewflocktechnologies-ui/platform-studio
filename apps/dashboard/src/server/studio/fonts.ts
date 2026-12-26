@@ -16,7 +16,7 @@ import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/p
 import { join } from 'node:path';
 import { assertValidSystemId, type DesignSystemFont } from '@brewflocktechnologies-ui/design-tokens';
 import { fontStacks } from '../../studio/options';
-import type { FontRef } from './repository';
+import type { FontFaceRef, FontRef } from './repository';
 
 export const MAX_FONT_BYTES = 2 * 1024 * 1024;
 /** Per tenant, across draft and published fonts. */
@@ -27,6 +27,21 @@ const WOFF2_HEADER_BYTES = 48;
 /** sfnt flavors a WOFF2 may wrap: TrueType (0x00010000 or `true`) and CFF (`OTTO`). */
 const WOFF2_FLAVORS = new Set([0x00010000, 0x74727565, 0x4f54544f]);
 /** A display name: letters, digits, spaces and dashes, starting with a letter. */
+/** `font-weight` of a face: 1–1000, or a variable range such as `100 900` (the manifest's own rule). */
+export function fontWeightProblem(weight: string): string | undefined {
+  const m = /^(\d{1,4})(?: (\d{1,4}))?$/.exec(weight);
+  const [lo, hi] = [Number(m?.[1]), Number(m?.[2] ?? m?.[1])];
+  return m && lo >= 1 && hi <= 1000 && lo <= hi ? undefined : 'Use a weight from 1 to 1000, or a range such as "100 900".';
+}
+
+/** The files of a family: its `faces`, or the single file of a record written before families had several. */
+export function fontFaces(font: FontRef): FontFaceRef[] {
+  return font.faces?.length ? font.faces : [{ sha256: font.sha256 }];
+}
+
+/** Two faces are the same slot when weight and style agree (an absent weight is 400, an absent style is normal). */
+export const sameFace = (a: FontFaceRef, b: FontFaceRef) => (a.weight ?? '400') === (b.weight ?? '400') && (a.style ?? 'normal') === (b.style ?? 'normal');
+
 export const FONT_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9 -]{0,39}$/;
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 
@@ -66,19 +81,38 @@ const checkedSha = (sha256: string) => {
   return sha256;
 };
 
-/** The manifest entry for a tenant font (public URL, relative to the CDN root). */
+const manifestFace = (tenantId: string, name: string, face: FontFaceRef): DesignSystemFont => ({
+  family: fontFamilyName(tenantId, name),
+  src: `/fonts/${tenantId}/${checkedSha(face.sha256)}.woff2`,
+  ...(face.weight ? { weight: face.weight } : {}),
+  ...(face.style ? { style: face.style } : {}),
+  display: 'swap',
+});
+
+/** The manifest entry for a tenant font's first file (public URL, relative to the CDN root). */
 export function manifestFont(tenantId: string, font: FontRef): DesignSystemFont {
-  return { family: fontFamilyName(tenantId, font.name), src: `/fonts/${tenantId}/${checkedSha(font.sha256)}.woff2`, display: 'swap' };
+  return manifestFace(tenantId, font.name, fontFaces(font)[0]!);
 }
 
-/** `@font-face` for a draft's font in the Studio preview, loaded through the Studio-only route. */
+/** The manifest entries of a tenant font family, one per file. */
+export function manifestFonts(tenantId: string, font: FontRef): DesignSystemFont[] {
+  return fontFaces(font).map((face) => manifestFace(tenantId, font.name, face));
+}
+
+/** `@font-face` rules for a draft's font in the Studio preview (one per file), loaded through the Studio-only route. */
 export function draftFontFaceCss(systemId: string, font: FontRef, otherTenant?: string): string {
   // A variant system's draft font is looked up by its system id (validated by the route); the default system's is the host tenant's.
   const params = new URLSearchParams();
   if (otherTenant) params.set('tenant', otherTenant);
   if (systemId.includes('--')) params.set('system', systemId);
   const query = params.size ? `?${params}` : '';
-  return `@font-face{font-family:"${fontFamilyName(systemId, font.name)}";src:url("/tenant-ds/fonts/${checkedSha(font.sha256)}.woff2${query}") format("woff2");font-display:swap}`;
+  return fontFaces(font)
+    .map(
+      (face) =>
+        `@font-face{font-family:"${fontFamilyName(systemId, font.name)}";src:url("/tenant-ds/fonts/${checkedSha(face.sha256)}.woff2${query}") format("woff2");` +
+        `${face.weight ? `font-weight:${face.weight};` : ''}${face.style ? `font-style:${face.style};` : ''}font-display:swap}`,
+    )
+    .join('');
 }
 
 export class FontQuotaError extends Error {

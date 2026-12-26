@@ -11,7 +11,10 @@ import {
   fontFamilyName,
   fontFamilyValue,
   FsFontStore,
+  fontFaces,
+  fontWeightProblem,
   manifestFont,
+  manifestFonts,
   MAX_FONT_BYTES,
   woff2Problem,
 } from '../src/server/studio/fonts';
@@ -82,6 +85,41 @@ describe('font families', () => {
       `@font-face{font-family:"ds-initech-brand-sans";src:url("/tenant-ds/fonts/${'a'.repeat(64)}.woff2") format("woff2");font-display:swap}`,
     );
     expect(() => draftFontFaceCss('initech', { ...font, sha256: '../../etc/passwd' })).toThrow(/Invalid font hash/);
+  });
+
+  describe('several files, one family', () => {
+    const family: FontRef = {
+      ...font,
+      faces: [
+        { sha256: 'a'.repeat(64), weight: '400' },
+        { sha256: 'b'.repeat(64), weight: '700' },
+        { sha256: 'c'.repeat(64), weight: '400', style: 'italic' },
+      ],
+    };
+
+    it('a record written before has the one file in sha256', () => {
+      expect(fontFaces(font)).toEqual([{ sha256: font.sha256 }]);
+      expect(manifestFonts('initech', font)).toEqual([manifestFont('initech', font)]);
+    });
+
+    it('the manifest lists one valid entry per file, with its weight and style', () => {
+      const entries = manifestFonts('initech', family);
+      expect(entries.map((e) => [e.weight, e.style])).toEqual([['400', undefined], ['700', undefined], ['400', 'italic']]);
+      expect(new Set(entries.map((e) => e.family))).toEqual(new Set(['ds-initech-brand-sans']));
+      for (const entry of entries) expect(designSystemFontProblem('initech', entry)).toBeUndefined();
+    });
+
+    it('the draft preview has one rule per file with its descriptors', () => {
+      const css = draftFontFaceCss('initech', family);
+      expect(css.match(/@font-face/g)).toHaveLength(3);
+      expect(css).toContain(`${'b'.repeat(64)}.woff2") format("woff2");font-weight:700;font-display:swap}`);
+      expect(css).toContain('font-weight:400;font-style:italic;font-display:swap}');
+    });
+
+    it('checks the weight like the manifest does', () => {
+      for (const ok of ['400', '1', '1000', '100 900']) expect(fontWeightProblem(ok)).toBeUndefined();
+      for (const bad of ['0', '1001', 'bold', '900 100', '100  900', '400;}']) expect(fontWeightProblem(bad)).toMatch(/weight/);
+    });
   });
 });
 
