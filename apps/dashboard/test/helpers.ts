@@ -52,7 +52,11 @@ export const acme: Tenant = { id: 'acme', host: 'acme.localhost', systemId: 'def
 export const globex: Tenant = { id: 'globex', host: 'globex.localhost', systemId: 'default', systems: ['default'], name: 'Globex' };
 export const seedTenants: readonly Tenant[] = [DEFAULT_TENANT, acme, globex];
 
-export function tempStudio({ wrapRepository = (r: StudioRepository) => r, dir = mkdtempSync(join(tmpdir(), 'ds-studio-')) } = {}) {
+export function tempStudio({
+  wrapRepository = (r: StudioRepository) => r,
+  dir = mkdtempSync(join(tmpdir(), 'ds-studio-')),
+  builtInFont,
+}: { wrapRepository?: (r: StudioRepository) => StudioRepository; dir?: string; builtInFont?: (presetId: string, sha256: string) => Promise<Uint8Array | undefined> } = {}) {
   const store = new FsDesignSystemStore(join(dir, 'ds'));
   const fsRepository = new FsStudioRepository(join(dir, 'studio'), { lockTimeoutMs: 5_000 });
   const repository = wrapRepository(fsRepository);
@@ -66,6 +70,7 @@ export function tempStudio({ wrapRepository = (r: StudioRepository) => r, dir = 
     fonts,
     presets,
     tenants,
+    builtInFont,
     onCurrentChanged: (id) => changed.push(id),
     now: () => new Date((clock += 1000)),
     log: () => undefined,

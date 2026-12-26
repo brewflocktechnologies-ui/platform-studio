@@ -122,11 +122,11 @@ describe('Google (Material 3) inputs', () => {
     expect(report.contrast.length).toBeGreaterThan(0);
     expect(report.contrast.filter((c) => !c.pass)).toEqual([]);
     expect(report.passed).toBe(true);
-    // 56 authored per mode; 20 (success and warning, spacing, sizes, strokes, monospace, bold) come from Default and 26 are
+    // 56 authored per mode; 22 (success and warning, spacing, sizes, strokes, monospace, bold, and the two Default now authors) come from Default and 24 are
     // derived from Google's own values (size.unit, status borders, the canonical 1.2.0 message, info and motion tokens, and
     // the 1.3.0 gradient, ring and motion tokens: an existing import needs no change for a new canonical minor).
-    expect(report.provenance.light).toMatchObject({ authored: 56, generated: 0, base: 20, derived: 26 });
-    expect(report.provenance.dark).toMatchObject({ authored: 56, generated: 0, base: 20, derived: 26 });
+    expect(report.provenance.light).toMatchObject({ authored: 56, generated: 0, base: 22, derived: 24 });
+    expect(report.provenance.dark).toMatchObject({ authored: 56, generated: 0, base: 22, derived: 24 });
     expect(system!.manifest).toMatchObject({ id: 'google', label: 'Google', extends: 'default', version: '1.0.0' });
 
     expect(await studio.publish(tenant, tenant.id, 'minor')).toBe('1.0.0');

@@ -13,7 +13,7 @@ import { compileDesignSystem, publish, type CompileResult } from '@brewflocktech
 import { DEFAULT_TENANT, isVariantOf, tenantProblems, variantProblem, type Tenant, type TenantRegistry } from '../../tenants';
 import type { FontStackId } from '../../studio/options';
 import { canonicalNames } from '../catalog';
-import { FontQuotaError, fontFaces, sameFace, type FontStore } from './fonts';
+import { FONT_NAME_PATTERN, FontQuotaError, fontFaces, sameFace, type FontStore } from './fonts';
 import { compileInputFor, mappingFor, mergePins, sourcePaths, templateInput } from './inputs';
 import { LockTimeoutError, type FontFaceRef, type FontRef, type StudioDraft, type StudioInput, type StudioRepository, type VersionRecord } from './repository';
 import { DEFAULT_BUMP, nextVersion, sortVersionsDescending, type PublishBump } from './versions';
@@ -33,6 +33,8 @@ export interface StudioDeps {
   /** Presets a draft may extend. */
   presets: readonly DesignSystem[];
   tenants: TenantRegistry;
+  /** A font file a built-in preset ships (`/fonts/<preset>/<sha256>.woff2` in its manifest), or undefined when it has none. */
+  builtInFont?: (presetId: string, sha256: string) => Promise<Uint8Array | undefined>;
   /** The registry's seed tenants: part of the deployment, so never deleted here. Default: Platform only. */
   seed?: readonly Tenant[];
   /** Called after a system's `current` pointer moved (publish, rollback, recompile). */
@@ -62,7 +64,7 @@ const withoutTimestamp = ({ updatedAt: _, ...input }: StudioDraft): StudioInput 
 const MAX_TENANT_SYSTEMS = 20;
 const shaOfFontSrc = (src: string) => /\/([0-9a-f]{64})\.woff2$/.exec(src)?.[1];
 
-export function createStudio({ store, repository, fonts, presets, tenants, seed = [DEFAULT_TENANT], onCurrentChanged, now = () => new Date(), log = console.error }: StudioDeps) {
+export function createStudio({ store, repository, fonts, presets, tenants, builtInFont, seed = [DEFAULT_TENANT], onCurrentChanged, now = () => new Date(), log = console.error }: StudioDeps) {
   const compiled = new Map<string, Promise<CompileResult>>();
 
   /** Compiles `input` as the design system `systemId` of `tenant`, at `version`, reusing an identical earlier compile. */
@@ -84,6 +86,35 @@ export function createStudio({ store, repository, fonts, presets, tenants, seed 
     const draft = await repository.getDraft(systemId);
     if (!draft) throw new StudioError('Start a draft first: pick a template, use the brand wizard or import a design system.');
     return draft;
+  }
+
+  /**
+   * The web font a built-in preset ships (Default's Brewflock Sans), as the base font of a draft started from it: its files
+   * are copied into the system's own font store, so the draft publishes them under its own family like an uploaded font.
+   * Undefined when the preset has no font, its files are not at hand or the quota refuses them: the draft then starts without one.
+   */
+  async function presetFont(presetId: string, systemId: string): Promise<FontRef | undefined> {
+    const declared = presets.find((p) => p.manifest.id === presetId)?.manifest.fonts;
+    if (!declared?.length || !builtInFont) return undefined;
+    const name = declared[0]!.family
+      .slice(`ds-${presetId}-`.length)
+      .split('-')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+    if (!FONT_NAME_PATTERN.test(name)) return undefined;
+    try {
+      const faces: FontFaceRef[] = [];
+      for (const font of declared) {
+        const sha = shaOfFontSrc(font.src);
+        const bytes = sha ? await builtInFont(presetId, sha) : undefined;
+        if (!bytes) return undefined;
+        faces.push({ sha256: await fonts.putDraft(systemId, bytes), ...(font.weight ? { weight: font.weight } : {}), ...(font.style ? { style: font.style } : {}) });
+      }
+      return { name, sha256: faces[0]!.sha256, ...(faces.length > 1 || faces[0]!.weight || faces[0]!.style ? { faces } : {}), fallback: 'system', attestedAt: now().toISOString() };
+    } catch (error) {
+      if (!(error instanceof FontQuotaError)) log(`[studio] the font of preset "${presetId}" could not be copied`, error);
+      return undefined;
+    }
   }
 
   const saveDraft = (systemId: string, input: StudioInput) => repository.saveDraft(systemId, { ...input, updatedAt: now().toISOString() });
@@ -168,9 +199,11 @@ export function createStudio({ store, repository, fonts, presets, tenants, seed 
     /** Replaces the draft's source. Pins and mapping belonged to the old source and are dropped; the font and the label are kept. */
     async startDraft(_tenant: Tenant, systemId: string, input: StudioInput): Promise<void> {
       const previous = await repository.getDraft(systemId);
+      // A template starts from the preset as it is, font included; an uploaded font is kept over it.
+      const font = previous?.font ?? (input.flow === 'template' && input.extends ? await presetFont(input.extends, systemId) : undefined);
       await saveDraft(systemId, {
         ...input,
-        ...(previous?.font ? { font: previous.font } : {}),
+        ...(font ? { font } : {}),
         ...(input.label === undefined && previous?.label !== undefined ? { label: previous.label } : {}),
       });
     },
@@ -185,7 +218,8 @@ export function createStudio({ store, repository, fonts, presets, tenants, seed 
       const systemId = variantSystemId(tenant.id, variant);
       if (tenant.systems.includes(systemId) || (await repository.getDraft(systemId))) throw new StudioError(`A design system named "${variant}" already exists.`);
       if (tenant.systems.length >= MAX_TENANT_SYSTEMS) throw new StudioError(`A tenant can have at most ${MAX_TENANT_SYSTEMS} design systems.`);
-      await saveDraft(systemId, { ...templateInput('default'), label });
+      const font = await presetFont('default', systemId);
+      await saveDraft(systemId, { ...templateInput('default'), ...(font ? { font } : {}), label });
       return systemId;
     },
 
