@@ -263,6 +263,54 @@ describe('fonts', () => {
     expect(await fonts.get('initech', used)).toBeDefined();
   });
 
+  it('files of one name and different weights form a family; the manifest lists each and each becomes public', async () => {
+    const { studio, tenant, store, fonts, repository } = await onboarded();
+    await studio.startDraft(tenant, tenant.id, seed);
+    // A file uploaded without a weight is the regular face once a bold one joins it.
+    await studio.setFont(tenant, tenant.id, { name: 'Brewflock Sans', fallback: 'system', bytes: woff2Bytes(64, 21) });
+    await studio.setFont(tenant, tenant.id, { name: 'brewflock sans', fallback: 'system', bytes: woff2Bytes(64, 22), weight: '700' });
+    await studio.setFont(tenant, tenant.id, { name: 'Brewflock Sans', fallback: 'system', bytes: woff2Bytes(64, 23), weight: '600' });
+    const draft = (await repository.getDraft('initech'))!.font!;
+    expect(draft.name).toBe('Brewflock Sans');
+    expect(draft.faces!.map((f) => f.weight).sort()).toEqual(['400', '600', '700']);
+
+    await studio.publish(tenant, tenant.id, 'minor');
+    const manifest = parseArtifacts((await store.getVersion('initech', '1.0.0'))!).manifest;
+    expect(manifest.fonts!.map((f) => f.weight).sort()).toEqual(['400', '600', '700']);
+    for (const face of draft.faces!) expect(await fonts.get('initech', face.sha256)).toBeDefined();
+  });
+
+  it('uploading the same weight again replaces that face; another name replaces the family', async () => {
+    const { studio, tenant, fonts, repository } = await onboarded();
+    await studio.startDraft(tenant, tenant.id, seed);
+    await studio.setFont(tenant, tenant.id, { name: 'Brand', fallback: 'system', bytes: woff2Bytes(64, 31), weight: '400' });
+    await studio.setFont(tenant, tenant.id, { name: 'Brand', fallback: 'system', bytes: woff2Bytes(64, 32), weight: '700' });
+    const before = (await repository.getDraft('initech'))!.font!;
+    expect(before.faces).toHaveLength(2);
+    await studio.setFont(tenant, tenant.id, { name: 'Brand', fallback: 'system', bytes: woff2Bytes(64, 33), weight: '700' });
+    const after = (await repository.getDraft('initech'))!.font!;
+    expect(after.faces!.map((f) => f.weight)).toEqual(['400', '700']);
+    // The replaced bold file is gone; the regular one stays.
+    expect(await fonts.getDraft('initech', before.faces![1]!.sha256)).toBeUndefined();
+    expect(await fonts.getDraft('initech', before.faces![0]!.sha256)).toBeDefined();
+
+    await studio.setFont(tenant, tenant.id, { name: 'Other', fallback: 'system', bytes: woff2Bytes(64, 34), weight: '400' });
+    expect((await repository.getDraft('initech'))!.font!.faces).toHaveLength(1);
+    expect(await fonts.getDraft('initech', before.faces![0]!.sha256)).toBeUndefined();
+  });
+
+  it('a record written before families had several files still publishes and is kept', async () => {
+    const { studio, tenant, store, repository, fonts } = await onboarded();
+    await studio.startDraft(tenant, tenant.id, seed);
+    await studio.setFont(tenant, tenant.id, { name: 'Brand Sans', fallback: 'system', bytes: woff2Bytes(64, 41) });
+    const draft = (await repository.getDraft('initech'))!;
+    expect(draft.font!.faces).toBeUndefined();
+    await studio.publish(tenant, tenant.id, 'minor');
+    const fontsOut = parseArtifacts((await store.getVersion('initech', '1.0.0'))!).manifest.fonts!;
+    expect(fontsOut).toEqual([{ family: 'ds-initech-brand-sans', src: `/fonts/initech/${draft.font!.sha256}.woff2`, display: 'swap' }]);
+    expect(await fonts.get('initech', draft.font!.sha256)).toBeDefined();
+  });
+
   it('the per-tenant quota is a clear error', async () => {
     const { studio, tenant, fonts } = await onboarded();
     await studio.startDraft(tenant, tenant.id, seed);

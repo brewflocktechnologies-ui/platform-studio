@@ -178,6 +178,7 @@ export const chatWidgetCatalog: readonly CatalogTab[] = [
             title: 'Effects & Shadows',
             description: 'Box shadow, inner glow, glassmorphism, and neon effects.',
             rows: [
+              { label: 'No shadow', paths: [], keys: ['launcherFlat'], tokens: ['shadow.16'] },
               { label: 'Box Shadow Blur & Spread', paths: ['bubble.boxShadowBlur', 'bubble.boxShadowSpread'], tokens: ['shadow.16'] },
               { label: 'Box Shadow Offset (X, Y)', paths: ['bubble.boxShadowOffsetX', 'bubble.boxShadowOffsetY'], tokens: ['shadow.16'] },
               { label: 'Box Shadow Opacity', paths: ['bubble.boxShadowOpacity'], tokens: ['shadow.16'] },
@@ -449,7 +450,7 @@ export const chatWidgetCatalog: readonly CatalogTab[] = [
             description: 'Outer shadow and border outline of the chat window frame.',
             rows: [
               { label: 'Shadow Blur & Color', paths: ['chatWindow.widgetShadowBlur', 'chatWindow.widgetShadowColor'], tokens: ['shadow.16'] },
-              { label: 'Shadow Enabled', paths: ['chatWindow.widgetShadow'], tokens: ['shadow.16'] },
+              { label: 'Shadow Enabled', paths: ['chatWindow.widgetShadow'], keys: ['windowFlat'], tokens: ['shadow.16', 'shadow.8'], note: 'One switch for the frame and the welcome card.' },
               { label: 'Enable Border Outline', paths: ['chatWindow.widgetBorderEnabled'], tokens: ['stroke.width.thin', 'color.stroke.2'] },
               { label: 'Border Width & Color', paths: ['chatWindow.widgetBorderWidth', 'chatWindow.widgetBorderColor'], tokens: ['stroke.width.thin', 'color.stroke.2'] },
             ],

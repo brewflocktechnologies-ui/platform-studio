@@ -112,6 +112,20 @@ describe('a tenant host', () => {
     expect(published).toContain('data-testid="version-1.0.0"');
   });
 
+  it('lists every token of the draft with its light and dark value on the Contrast step', async () => {
+    const tenant = (await ctx.tenants.find(initech.host))!;
+    await ctx.studio.startDraft(tenant, tenant.id, seedInput({ primary: '#1D4ED8', corner: 'rounded', density: 'compact' }));
+    const compiled = (await ctx.studio.compileDraft(tenant, tenant.id))!.result.system!;
+    const markup = await page();
+    const rows = markup.match(/data-testid="token-row"/g) ?? [];
+    expect(rows).toHaveLength(Object.keys({ ...compiled.tokens.light, ...compiled.tokens.dark }).length);
+    // A colour appears as a swatch with its value in each mode; the name is the canonical one.
+    expect(markup).toContain('color.brand.background');
+    expect(markup).toContain(compiled.tokens.light['color.brand.background']);
+    expect(markup).toContain(compiled.tokens.dark['color.brand.foreground']);
+    expect(markup).toContain('All tokens (');
+  });
+
   it('blocks publishing for a draft that fails the contrast gate, and says which step', async () => {
     const tenant = (await ctx.tenants.find(initech.host))!;
     await ctx.studio.startDraft(tenant, tenant.id, importInput('shadcn', { format: 'shadcn-css', css: fixture('shadcn-low-contrast.css') }, 'default'));

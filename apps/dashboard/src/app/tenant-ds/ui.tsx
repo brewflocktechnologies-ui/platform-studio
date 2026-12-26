@@ -115,12 +115,18 @@ export function CheckboxField({ label, hint, error, ...props }: Omit<ComponentPr
   );
 }
 
-/** The one table style of the Studio page: shaded header, hairline rows. Wide tables scroll inside their card. */
+/** The one table style of the Studio page: muted header over a hairline, hairline rows. Wide tables scroll inside their card. */
 export const tableClass = 'w-full text-300';
-export const headRowClass = 'bg-background-2 text-200 text-foreground-1';
-export const headCellClass = 'px-m py-xs text-start font-semibold';
+export const headRowClass = 'border-b-thin border-stroke-2 text-200 text-foreground-3';
+export const headCellClass = 'px-m py-xs text-start font-medium';
 export const rowClass = 'border-t-thin border-stroke-2 align-top';
 export const cellClass = 'px-m py-s';
+
+/** An inline link: body-coloured text, the accent only in its underline. */
+export const linkClass = 'text-foreground-1 underline decoration-brand underline-offset-4 hover:text-brand-foreground focus-visible:focus-ring';
+/** A link that is an action: a bordered pill, like a secondary button. */
+export const linkButtonClass =
+  'inline-flex items-center rounded-control border-thin border-stroke-1 bg-surface-card px-m py-xs text-300 font-medium text-foreground-1 no-underline whitespace-nowrap hover:border-brand focus-visible:focus-ring';
 
 export function TableScroll({ children }: Readonly<{ children: ReactNode }>) {
   return <div className="overflow-x-auto rounded-surface border-thin border-stroke-2">{children}</div>;

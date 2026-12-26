@@ -29,6 +29,15 @@ const VERSIONS_TABLE = 'versions-table';
 const TENANTS_TABLE = 'tenants-table';
 
 const fontOptions = Object.entries(fontStacks).map(([value, { label }]) => ({ value, label }));
+const weightOptions = [
+  { value: '', label: 'Single file (replaces the family)' },
+  ...[100, 200, 300, 400, 500, 600, 700, 800, 900].map((w) => ({ value: String(w), label: String(w) })),
+  { value: '100 900', label: 'Variable, 100 to 900' },
+];
+const styleOptions = [
+  { value: '', label: 'Normal' },
+  { value: 'italic', label: 'Italic' },
+];
 
 export function TenantForm() {
   const { state, pending, action, onSubmit, formRef, errors } = useFormAction(createTenantAction);
@@ -217,6 +226,16 @@ export function FontForm() {
           {(control) => <input {...control} type="file" name="file" accept=".woff2,font/woff2" className={controlClass} />}
         </Field>
         <SelectField label="Fallback while loading" name="fallback" options={fontOptions} error={errors.fallback} />
+      </div>
+      <div className="grid gap-m md:grid-cols-3">
+        <SelectField
+          label="Weight of this file"
+          name="weight"
+          options={weightOptions}
+          error={errors.weight}
+          hint="Upload one file per weight with the same font name to build a family."
+        />
+        <SelectField label="Style" name="style" options={styleOptions} error={errors.style} />
       </div>
       <CheckboxField
         name="attest"

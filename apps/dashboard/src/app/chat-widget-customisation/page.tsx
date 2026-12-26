@@ -8,6 +8,7 @@ import { systemWidget } from '../../server/studio/embed-settings';
 import { defaultWidget, emptyFieldValues, readStoredWidget, storedWidget, widgetSnippet, widgetValues } from '../../server/studio/widget';
 import { ChatWidgetEditor } from '../tenant-ds/chat-widget-form';
 import { SystemProvider } from '../tenant-ds/system-context';
+import { linkButtonClass } from '../tenant-ds/ui';
 
 export const metadata: Metadata = {
   title: 'Chat widget Customisation · Canonical DS Dashboard',
@@ -60,7 +61,7 @@ export default async function CustomisationPage({ searchParams }: Readonly<{ sea
       */}
       <div className="flex flex-col gap-xxl lg:fixed lg:inset-x-0 lg:top-20 lg:bottom-0 lg:mx-auto lg:max-w-300 lg:px-xxl" data-testid="customisation-page">
         <div className="flex flex-col gap-xs">
-          <h1 className="text-700 leading-600">Chat widget Customisation</h1>
+          <h1 className="text-600 leading-400 font-semibold">Chat widget Customisation</h1>
           <p className="text-400 text-foreground-2">
             {tenant.name} on <span className="font-monospace">{tenant.host}</span>. The old customisation form&apos;s settings, in their old places. The widget&apos;s copy and
             features are edited here and reach your sites through the snippet (Code Snippet tab); its looks are your design system&apos;s tokens, edited in the Studio.
@@ -83,7 +84,7 @@ export default async function CustomisationPage({ searchParams }: Readonly<{ sea
                   className={
                     c.id === systemId
                       ? 'rounded-control bg-brand px-m py-xs text-300 font-semibold text-on-brand'
-                      : 'rounded-control border-thin border-stroke-2 px-m py-xs text-300 text-brand-foreground underline'
+                      : linkButtonClass
                   }
                   data-testid={`system-option-${c.id}`}
                 >

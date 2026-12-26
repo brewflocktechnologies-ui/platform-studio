@@ -13,9 +13,9 @@ import { compileDesignSystem, publish, type CompileResult } from '@brewflocktech
 import { DEFAULT_TENANT, isVariantOf, tenantProblems, variantProblem, type Tenant, type TenantRegistry } from '../../tenants';
 import type { FontStackId } from '../../studio/options';
 import { canonicalNames } from '../catalog';
-import { FontQuotaError, type FontStore } from './fonts';
+import { FontQuotaError, fontFaces, sameFace, type FontStore } from './fonts';
 import { compileInputFor, mappingFor, mergePins, sourcePaths, templateInput } from './inputs';
-import { LockTimeoutError, type FontRef, type StudioDraft, type StudioInput, type StudioRepository, type VersionRecord } from './repository';
+import { LockTimeoutError, type FontFaceRef, type FontRef, type StudioDraft, type StudioInput, type StudioRepository, type VersionRecord } from './repository';
 import { DEFAULT_BUMP, nextVersion, sortVersionsDescending, type PublishBump } from './versions';
 
 /** An expected failure with a message for the user (bad state, not a bug). */
@@ -112,7 +112,7 @@ export function createStudio({ store, repository, fonts, presets, tenants, seed 
     try {
       const keep = new Set<string>();
       const draftFont = (await repository.getDraft(systemId))?.font;
-      if (draftFont) keep.add(draftFont.sha256);
+      for (const face of draftFont ? fontFaces(draftFont) : []) keep.add(face.sha256);
       for (const version of await store.listVersions(systemId)) {
         const artifacts = await store.getVersion(systemId, version);
         if (!artifacts) continue;
@@ -248,8 +248,16 @@ export function createStudio({ store, repository, fonts, presets, tenants, seed 
       await saveDraft(systemId, { ...withoutTimestamp(draft), pins: mergePins(draft.pins, { [pair.mode]: { [suggestion.token]: suggestion.suggested } }) });
     },
 
-    /** Stores a validated WOFF2 file (private until published) and makes it the draft's base font family. */
-    async setFont(_tenant: Tenant, systemId: string, font: { name: string; fallback: FontStackId; bytes: Uint8Array }): Promise<void> {
+    /**
+     * Stores a validated WOFF2 file (private until published) and makes it the draft's base font family. With a `weight` and
+     * the family's own name the file is added as one more face of the family (or replaces the face of that weight and
+     * style); otherwise it replaces the family with this single file.
+     */
+    async setFont(
+      _tenant: Tenant,
+      systemId: string,
+      font: { name: string; fallback: FontStackId; bytes: Uint8Array; weight?: string; style?: 'normal' | 'italic' },
+    ): Promise<void> {
       const draft = await requireDraft(systemId);
       let sha256: string;
       try {
@@ -258,7 +266,13 @@ export function createStudio({ store, repository, fonts, presets, tenants, seed 
         if (error instanceof FontQuotaError) throw new StudioError(`${error.message} Fonts no draft or version uses are removed when you publish.`);
         throw error;
       }
-      const ref: FontRef = { name: font.name, sha256, fallback: font.fallback, attestedAt: now().toISOString() };
+      const face: FontFaceRef = { sha256, ...(font.weight ? { weight: font.weight } : {}), ...(font.style ? { style: font.style } : {}) };
+      const current = draft.font;
+      const joins = current && font.weight && current.name.toLowerCase() === font.name.toLowerCase();
+      const faces = joins ? [...fontFaces(current).filter((f) => !sameFace(f, face)), face] : [face];
+      // A family of several files names each weight: the file uploaded before weights existed is the regular one.
+      const named = faces.length > 1 ? faces.map((f) => ({ ...f, weight: f.weight ?? '400' })) : faces;
+      const ref: FontRef = { name: joins ? current.name : font.name, sha256: named[0]!.sha256, ...(named.length > 1 || named[0]!.weight || named[0]!.style ? { faces: named } : {}), fallback: font.fallback, attestedAt: now().toISOString() };
       await saveDraft(systemId, { ...withoutTimestamp(draft), font: ref });
       await collectFonts(systemId);
     },
@@ -280,7 +294,7 @@ export function createStudio({ store, repository, fonts, presets, tenants, seed 
           await publish(store, compileInputFor(tenant, systemId, version, input), {
             presets,
             beforeCurrent: async ({ system }) => {
-              if (input.font) await fonts.publish(systemId, input.font.sha256);
+              for (const face of input.font ? fontFaces(input.font) : []) await fonts.publish(systemId, face.sha256);
               await repository.saveVersion(systemId, {
                 version,
                 publishedAt: now().toISOString(),

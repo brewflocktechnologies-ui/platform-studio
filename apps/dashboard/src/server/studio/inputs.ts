@@ -7,7 +7,7 @@ import { colorModes } from '@brewflocktechnologies-ui/design-tokens';
 import { importSource, type CompileInput, type ImportInput, type ModeValues, type Seed, type TokenMapping } from '@brewflocktechnologies-ui/design-tokens/compile';
 import { variantName, type Tenant } from '../../tenants';
 import { canonicalNames } from '../catalog';
-import { fontFamilyValue, manifestFont } from './fonts';
+import { fontFamilyValue, manifestFonts } from './fonts';
 import type { StudioInput } from './repository';
 
 /** The base every seed extends: it supplies what brand basics do not (type scale, strokes, shadows). */
@@ -38,7 +38,7 @@ export function compileInputFor(tenant: Pick<Tenant, 'id' | 'name'>, systemId: s
     ...(input.mapping ? { mapping: input.mapping } : {}),
     ...(pins ? { pins } : {}),
     ...(input.generate ? { generate: input.generate } : {}),
-    ...(input.font ? { fonts: [manifestFont(systemId, input.font)] } : {}),
+    ...(input.font ? { fonts: manifestFonts(systemId, input.font) } : {}),
   };
 }
 
